@@ -3,7 +3,7 @@ Command-line interface: ``visu-predict <command> [options]`` (or ``python -m vis
 
     visu-predict download                              # METR-LA + PEMS-BAY into ./data
     visu-predict baselines --dataset METR-LA           # persistence / historical average
-    visu-predict train --dataset METR-LA               # train + test the V19 model
+    visu-predict train --dataset METR-LA               # train + test the V19 model (or --model d2stgnn)
     visu-predict evaluate runs/<run>                   # re-score a trained run
     visu-predict calibrate runs/<run>                  # correct a trained run's forecasts
     visu-predict aggregate runs/                       # mean +/- sd over seeds
@@ -50,7 +50,7 @@ def add_data_args(p: argparse.ArgumentParser) -> None:
     g.add_argument("--run-name", default=None, help="sub-folder for this run (default: generated from the options)")
     g.add_argument("--device", default=None, help="cuda, cpu, mps, ... (default: cuda if available)")
     g.add_argument("--seed", type=int, default=42, help="random seed")
-    g.add_argument("--batch-size", type=int, default=16, help="training batch size")
+    g.add_argument("--batch-size", type=int, default=None, help="training batch size (recipe: 16, d2stgnn 32)")
     g.add_argument("--in-steps", type=int, default=12, help="input window length in steps")
     g.add_argument("--out-steps", type=int, default=12, help="forecast horizon in steps")
     g.add_argument("--weather", action="store_true", help="add weather inputs (build them with `visu-predict weather`)")
@@ -69,8 +69,10 @@ def add_data_args(p: argparse.ArgumentParser) -> None:
 
 
 def add_train_args(p: argparse.ArgumentParser) -> None:
-    p.add_argument("--model", choices=["st_transformer", "legacy", "baselines"], default="st_transformer",
-                   help="st_transformer = V19; legacy = V18 (needs the [legacy] extra)")
+    p.add_argument("--model", choices=["st_transformer", "d2stgnn", "legacy", "baselines"], default="st_transformer",
+                   help="st_transformer = V19; d2stgnn = D2STGNN, a graph network to average with V19 (needs "
+                        "adj_<dataset>.pkl or .npy, takes --dropout, --history-lags and the training options); "
+                        "legacy = V18 (needs the [legacy] extra)")
     m = p.add_argument_group("model (st_transformer)")
     m.add_argument("--dim-input", type=int, default=24, help="value embedding size")
     m.add_argument("--dim-tod", type=int, default=24, help="time-of-day embedding size")
@@ -96,22 +98,28 @@ def add_train_args(p: argparse.ArgumentParser) -> None:
     lg.add_argument("--legacy-d-model", type=int, default=256, help="V18 model width")
     lg.add_argument("--legacy-layers", type=int, default=4, help="V18 encoder layers")
     lg.add_argument("--legacy-heads", type=int, default=8, help="V18 attention heads")
-    t = p.add_argument_group("training (unset options follow the per-dataset recipe)")
-    t.add_argument("--epochs", type=int, default=None, help="maximum epochs (recipe: 200 METR-LA, 300 PEMS-BAY)")
-    t.add_argument("--patience", type=int, default=None, help="early-stopping patience (recipe: 30 / 20)")
-    t.add_argument("--lr", type=float, default=None, help="learning rate (recipe: 1e-3)")
-    t.add_argument("--weight-decay", type=float, default=None, help="weight decay (recipe: 3e-4 / 1e-4)")
+    t = p.add_argument_group("training (unset options follow the recipe of the model and dataset)")
+    t.add_argument("--epochs", type=int, default=None,
+                   help="maximum epochs (recipe: 200 METR-LA, 300 PEMS-BAY, d2stgnn 79)")
+    t.add_argument("--patience", type=int, default=None,
+                   help="early-stopping patience (recipe: 30 METR-LA, 20 PEMS-BAY, d2stgnn 79)")
+    t.add_argument("--lr", type=float, default=None, help="learning rate (recipe: 1e-3, d2stgnn 2e-3)")
+    t.add_argument("--weight-decay", type=float, default=None,
+                   help="weight decay (recipe: 3e-4 METR-LA, 1e-4 PEMS-BAY, d2stgnn 1e-5)")
     t.add_argument("--milestones", type=int, nargs="*", default=None,
-                   help="epochs where the learning rate drops (recipe: 20 30 / 10 30)")
-    t.add_argument("--lr-decay", type=float, default=0.1, help="learning-rate factor at each milestone")
+                   help="epochs where the learning rate drops (recipe: 20 30 METR-LA, 10 30 PEMS-BAY, "
+                        "d2stgnn 1 30 38 46 54 62 70)")
+    t.add_argument("--lr-decay", type=float, default=None,
+                   help="learning-rate factor at each milestone (recipe: 0.1, d2stgnn 0.5)")
     t.add_argument("--optimizer", choices=["adam", "adamw"], default=None, help="(recipe: adam)")
     t.add_argument("--scheduler", choices=["multistep", "cosine", "none"], default=None, help="(recipe: multistep)")
     t.add_argument("--warmup-epochs", type=int, default=None, help="linear warm-up epochs (recipe: 0)")
-    t.add_argument("--clip-grad", type=float, default=0.0, help="gradient-norm clipping (0 = off)")
+    t.add_argument("--clip-grad", type=float, default=None,
+                   help="gradient-norm clipping, 0 = off (recipe: 0, d2stgnn 5)")
     t.add_argument("--loss", choices=["masked_mae", "masked_huber"], default="masked_mae", help="training loss")
-    t.add_argument("--curriculum-batches", type=int, default=0,
-                   help="near steps first: the loss starts with step 1 and takes in one more step every "
-                        "N batches (0 = all steps from the start)")
+    t.add_argument("--curriculum-batches", type=int, default=None,
+                   help="near steps first: the loss starts with step 1 and takes in one more step every N batches, "
+                        "0 = all steps from the start (recipe: 0, d2stgnn 6 epochs)")
     t.add_argument("--health-windows", type=int, default=0,
                    help="after every epoch, forecast N training windows and log the share of readings above the "
                         "forecast (train_above, healthy: 49 to 51.5%%); results.json gets the typical miss per "
@@ -211,6 +219,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = command("ensemble", "score the average of several runs' predictions")
     p.add_argument("runs", nargs="+", help="run folders with saved predictions")
+    p.add_argument("--weights", type=float, nargs="+", default=None, metavar="W",
+                   help="one weight per run, in the same order (default: all equal); choose them with --split val")
     p.add_argument("--split", choices=["test", "val"], default="test", help="which predictions to average")
     p.add_argument("--corrected", action="store_true", help="use the predictions of `visu-predict calibrate`")
     p.add_argument("--json", metavar="FILE", default=None, help="also write the result to this file")
@@ -311,7 +321,7 @@ def cmd_aggregate(a) -> int:
 def cmd_ensemble(a) -> int:
     from .analysis import ensemble, format_ensemble
 
-    result = ensemble(a.runs, a.split, a.corrected)
+    result = ensemble(a.runs, a.split, a.corrected, a.weights)
     print(format_ensemble(result))
     if a.json:
         with open(a.json, "w") as f:

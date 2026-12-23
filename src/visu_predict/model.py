@@ -488,6 +488,10 @@ def build_model(model_class: str, config: dict[str, Any], adj: np.ndarray | None
     """Rebuild a model from the ``model_class`` / ``model_config`` stored in a checkpoint."""
     if model_class == "STTransformer":
         return STTransformer(**config, adj=adj)
+    if model_class == "D2STGNN":
+        from .d2stgnn import D2STGNN
+
+        return D2STGNN(**config, adj=adj)
     if model_class == "LegacyTransformerAdapter":
         from .legacy.adapter import LegacyTransformerAdapter
 

@@ -167,7 +167,7 @@ def build_scheduler(opt: torch.optim.Optimizer, cfg: STTrainConfig):
 
 
 def compile_model(model: nn.Module, backend: str = "inductor") -> nn.Module:
-    """``torch.compile``, where it gives the right training pass.
+    """``torch.compile`` for V19, where it gives the right training pass.
 
     With dropout, some PyTorch versions compile a training pass that computes something else than the
     model that is evaluated, and training ends in biased weights (docs/architecture.md, "Training with
@@ -234,7 +234,7 @@ def load_checkpoint(path: str, adj: np.ndarray | None = None, device: str = "cpu
     Checkpoints written by this version carry the model class and config.
     For older ones pass ``model_class`` / ``model_config`` explicitly (the
     CLI reads them from the run's ``results.json``). ``adj`` is needed only
-    for models trained with ``graph_bias``.
+    for D2STGNN and for models trained with ``graph_bias``.
     """
     ck = torch.load(path, map_location=device, weights_only=False)
     model_class = model_class or ck.get("model_class")

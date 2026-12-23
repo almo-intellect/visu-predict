@@ -17,6 +17,7 @@ from typing import Any
 
 import torch
 
+from .d2stgnn import D2STGNN
 from .data import STDataBundle, load_st_benchmark
 from .metrics import format_horizon_table
 from .model import STTransformer
@@ -38,6 +39,11 @@ RECIPES = {
     "PEMS-BAY": (1e-4, (10, 30), 300, 20),
 }
 DEFAULT_RECIPE = (3e-4, (20, 30), 200, 30)
+# Options with a default that depends on the model only. D2STGNN is trained as its authors did on METR-LA, where the
+# loss also takes in one more forecast step every 6 epochs (--curriculum-batches, set when the batches are known).
+SHARED_RECIPE: dict[str, Any] = {"batch_size": 16, "lr_decay": 0.1, "clip_grad": 0.0, "curriculum_batches": 0}
+D2STGNN_RECIPE: dict[str, Any] = {"batch_size": 32, "lr_decay": 0.5, "clip_grad": 5.0}
+D2STGNN_CURRICULUM_EPOCHS = 6
 
 # Argument defaults, used to rebuild models of runs whose results.json predates an option.
 MODEL_DEFAULTS: dict[str, Any] = {
@@ -52,6 +58,13 @@ MODEL_DEFAULTS: dict[str, Any] = {
 
 def default_device() -> str:
     return "cuda" if torch.cuda.is_available() else "cpu"
+
+
+def fill_recipe(a: argparse.Namespace) -> None:
+    """Give the options that were left out the value for the chosen model, in ``a`` itself, so that a run records them."""
+    for option, value in (D2STGNN_RECIPE if getattr(a, "model", None) == "d2stgnn" else SHARED_RECIPE).items():
+        if getattr(a, option, None) is None:
+            setattr(a, option, value)
 
 
 def load_data(a: argparse.Namespace, eval_batch_size=None) -> STDataBundle:
@@ -76,6 +89,16 @@ def make_model(a: argparse.Namespace, data: STDataBundle) -> torch.nn.Module:
             data.num_nodes, data.steps_per_day, a.out_steps, d_model=a.legacy_d_model,
             nhead=a.legacy_heads, num_layers=a.legacy_layers,
         )
+    if a.model == "d2stgnn":
+        if data.adj is None:
+            raise SystemExit(f"--model d2stgnn needs the roads between the sensors: adj_{a.dataset}.pkl or .npy in "
+                             "the data folder (see DATA.md)")
+        codes = 12 if a.dataset == "PEMS-BAY" else 10
+        return D2STGNN(
+            data.num_nodes, data.adj, in_steps=a.in_steps, out_steps=a.out_steps, steps_per_day=data.steps_per_day,
+            num_day_types=data.num_day_types, input_dim=data.input_dim, sensor_dim=codes, calendar_dim=codes,
+            dropout=a.dropout,
+        )
     return STTransformer(
         num_nodes=data.num_nodes, in_steps=a.in_steps, out_steps=a.out_steps,
         steps_per_day=data.steps_per_day, num_day_types=data.num_day_types,
@@ -97,6 +120,10 @@ def build_train_config(a: argparse.Namespace) -> STTrainConfig:
         # the V18 recipe: AdamW 1e-4, cosine with 10 warm-up epochs, 100 epochs
         defaults = dict(lr=1e-4, weight_decay=1e-2, optimizer="adamw", scheduler="cosine",
                         warmup_epochs=10, max_epochs=100, patience=30, milestones=milestones)
+    elif a.model == "d2stgnn":
+        # the authors' settings for METR-LA. No early stopping: the loss covers all steps only from epoch 67 on
+        defaults = dict(lr=2e-3, weight_decay=1e-5, optimizer="adam", scheduler="multistep", warmup_epochs=0,
+                        max_epochs=79, patience=79, milestones=(1, 30, 38, 46, 54, 62, 70))
     else:
         defaults = dict(lr=1e-3, weight_decay=wd, optimizer="adam", scheduler="multistep",
                         warmup_epochs=0, max_epochs=epochs, patience=patience, milestones=milestones)
@@ -131,6 +158,7 @@ def default_run_name(a: argparse.Namespace) -> str:
 
 def run_baselines(a: argparse.Namespace) -> dict:
     """Persistence and historical-average scores on the test split."""
+    fill_recipe(a)
     run_dir = os.path.join(a.out_dir, a.run_name or f"{a.dataset}_baselines")
     os.makedirs(run_dir, exist_ok=True)
     log = RunLogger(run_dir)
@@ -152,6 +180,14 @@ def run_train(a: argparse.Namespace) -> dict:
         if a.no_test:
             raise SystemExit("the baselines are scored on the test split, which --no-test keeps unseen")
         return run_baselines(a)
+    if a.model == "d2stgnn":
+        if a.compile:
+            raise SystemExit("--compile has been checked for V19 only, and PyTorch can compile a wrong training pass "
+                             "(docs/architecture.md): leave it out for --model d2stgnn")
+        for option in ("weather", "norm_first", "graph_bias", "decoupled", "day_branch"):
+            if getattr(a, option):
+                raise SystemExit(f"--{option.replace('_', '-')} belongs to V19, --model d2stgnn cannot use it")
+    fill_recipe(a)
     run_name = a.run_name or default_run_name(a)
     run_dir = os.path.join(a.out_dir, run_name)
     os.makedirs(run_dir, exist_ok=True)
@@ -162,6 +198,8 @@ def run_train(a: argparse.Namespace) -> dict:
     t0 = time.time()
     data = load_data(a)
     log(f"data: {json.dumps(data.info)} (loaded in {time.time() - t0:.1f}s)")
+    if a.curriculum_batches is None:
+        a.curriculum_batches = D2STGNN_CURRICULUM_EPOCHS * len(data.train)
     seed_everything(a.seed)           # before the model exists, so that a seed fixes the start weights too
     model = make_model(a, data)
     cfg = build_train_config(a)

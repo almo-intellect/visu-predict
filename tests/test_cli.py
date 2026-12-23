@@ -9,6 +9,7 @@ from conftest import SMALL_MODEL
 
 from visu_predict import __version__
 from visu_predict.analysis import EXECUTION_ARGS, RECIPE_ARGS, _config_key, aggregate, find_runs
+from visu_predict.benchmark import fill_recipe
 from visu_predict.cli import build_parser, main
 from visu_predict.training import save_predictions
 
@@ -236,7 +237,8 @@ def test_variants_can_be_compared_on_validation_only(syn, tmp_path, capsys):
 
 @pytest.mark.slow
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a CUDA GPU")
-@pytest.mark.parametrize("options", [[], ["--decoupled"], ["--day-branch"]], ids=["v19", "decoupled", "day_branch"])
+@pytest.mark.parametrize("options", [[], ["--decoupled"], ["--day-branch"], ["--model", "d2stgnn"]],
+                         ids=["v19", "decoupled", "day_branch", "d2stgnn"])
 def test_the_whole_path_on_a_gpu(syn, tmp_path, options):
     """The only test that leaves the CPU. Run it on a new GPU before long training there."""
     root, _ = syn
@@ -269,7 +271,9 @@ def test_runs_made_before_an_option_existed_group_with_runs_that_leave_it_off(tm
 
 def test_another_way_of_training_makes_another_group():
     def options(text):
-        return vars(build_parser().parse_args(["train", "--dataset", "METR-LA", *text.split()]))
+        a = build_parser().parse_args(["train", "--dataset", "METR-LA", *text.split()])
+        fill_recipe(a)
+        return vars(a)
 
     def group(text):
         return _config_key({"args": options(text)}, "")
@@ -277,7 +281,7 @@ def test_another_way_of_training_makes_another_group():
     assert group("--seed 43 --precision bf16 --no-test --health-windows 8 --resume") == group("")
     # 0 switches most options off, which is their default; for those that follow the recipe it is a setting
     for text in ("--weight-decay 0", "--milestones", "--patience 0", "--warmup-epochs 0", "--epochs 0", "--lr 0",
-                 "--dropout 0", "--compile"):
+                 "--dropout 0", "--compile", "--model d2stgnn"):
         assert group(text) != group(""), text
     unset = {name for name, value in options("").items() if value is None}
     assert unset - EXECUTION_ARGS - RECIPE_ARGS == {"optimizer", "scheduler", "weather_file", "holiday_country"}   # names

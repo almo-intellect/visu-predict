@@ -7,9 +7,9 @@ Seed statistics and prediction ensembles for finished runs.
   model-to-model gaps, so single runs should not be compared. Use
   ``split="val"`` while choosing between variants.
 * :func:`ensemble` averages the saved test (or validation) predictions of
-  several runs (``--save-predictions``) and scores the average under the same
-  masked protocol. Each member is re-scored first, so the fp16 storage error
-  of the prediction files is reported alongside.
+  several runs (``--save-predictions``), equally or with given weights, and
+  scores the average under the same masked protocol. Each member is re-scored
+  first, so the fp16 storage error of the prediction files is reported alongside.
 
 With ``corrected=True`` both use what ``visu-predict calibrate`` wrote:
 ``correction.json`` and ``*_predictions_corrected.npz``.
@@ -177,12 +177,17 @@ def _command_for(path: str, split: str, corrected: bool) -> str:
     return f"visu-predict calibrate {run} {frozen}{'--score test' if split == 'test' else '--save-predictions'}"
 
 
-def ensemble(run_dirs: Sequence[str], split: str = "test", corrected: bool = False) -> dict:
-    """Score the mean of the runs' saved predictions of ``split``."""
+def ensemble(run_dirs: Sequence[str], split: str = "test", corrected: bool = False,
+             weights: Sequence[float] | None = None) -> dict:
+    """Score the mean of the runs' saved predictions of ``split``. ``weights`` has one number per run (default:
+    all equal); only their ratios matter. Choose them on validation."""
     if len(run_dirs) < 2:
         raise ValueError("an ensemble needs at least two runs")
+    weights = [1.0] * len(run_dirs) if weights is None else [float(w) for w in weights]
+    if len(weights) != len(run_dirs) or min(weights) < 0 or sum(weights) <= 0:
+        raise ValueError(f"{len(run_dirs)} runs need {len(run_dirs)} weights, none below 0 and not all 0, not {weights}")
     label0, acc, members = None, None, {}
-    for r in run_dirs:
+    for r, weight in zip(run_dirs, weights, strict=True):
         path = os.path.join(r, f"{split}_predictions{'_corrected' if corrected else ''}.npz")
         if not os.path.exists(path):
             raise FileNotFoundError(f"{path} not found - create it with `{_command_for(path, split, corrected)}`")
@@ -195,26 +200,29 @@ def ensemble(run_dirs: Sequence[str], split: str = "test", corrected: bool = Fal
             label0 = y
         elif y.shape != label0.shape or not np.array_equal(y, label0, equal_nan=True):
             raise ValueError(f"{r}: {split} labels differ from {run_dirs[0]} - not the same {split} set")
-        acc = p.copy() if acc is None else acc + p
+        acc = weight * p if acc is None else acc + weight * p
         name = os.path.basename(os.path.normpath(r))
         members[name] = {"recomputed": score(p, y)}
         res = _load(r, corrected) if os.path.exists(os.path.join(r, "results.json")) else {}
         if split in res:
             members[name]["recorded"] = {k: {m: res[split][k][m] for m in METRICS} for k in HORIZON_KEYS}
         del p, y
-    ens = score(acc / len(run_dirs), label0)
+    ens = score(acc / sum(weights), label0)
     deviation = max((abs(v["recomputed"][k][m] - v["recorded"][k][m])
                      for v in members.values() if "recorded" in v
                      for k in HORIZON_KEYS for m in ("mae", "mape")), default=None)
     mean_members = {k: {m: float(np.mean([v["recomputed"][k][m] for v in members.values()]))
                         for m in METRICS} for k in HORIZON_KEYS}
-    return {"runs": [os.path.basename(os.path.normpath(r)) for r in run_dirs], "ensemble": ens,
+    return {"runs": [os.path.basename(os.path.normpath(r)) for r in run_dirs],
+            "weights": [w / sum(weights) for w in weights], "ensemble": ens,
             "mean_of_members": mean_members, "members": members, "storage_deviation": deviation,
             **({"corrected": True} if corrected else {})}
 
 
 def format_ensemble(result: dict) -> str:
-    rows = [(name, v["recomputed"]) for name, v in result["members"].items()]
+    equal = len(set(result["weights"])) == 1
+    rows = [(name if equal else f"{name} (weight {weight:.3g})", result["members"][name]["recomputed"])
+            for name, weight in zip(result["runs"], result["weights"], strict=True)]
     rows += [("mean of runs", result["mean_of_members"]), ("ENSEMBLE", result["ensemble"])]
     lines = ["| | 15 min MAE / MAPE | 30 min MAE / MAPE | 60 min MAE / MAPE | average MAE / MAPE |",
              "|---|---|---|---|---|"]
