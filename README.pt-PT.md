@@ -29,7 +29,8 @@ treinos com sementes (seeds) diferentes: cinco no METR-LA, três no PEMS-BAY.
 | **V19** | **2,64 / 2,95 / 3,33** | **1,30 / 1,60 / 1,87** |
 | **V19 + histórico** (ontem, semana anterior, últimos 14 dias) | | **1,27 / 1,53 / 1,75** |
 | V19, média das previsões das suas sementes | 2,61 / 2,91 / 3,27 | 1,29 / 1,58 / 1,84 |
-| **V19 + D2STGNN**, média das previsões dos 2 modelos | **2,55 / 2,88 / 3,28** | |
+| **V19 + D2STGNN**, média das previsões dos 2 modelos | **2,55 / 2,88 / 3,28** | **1,25 / 1,55 / 1,82** |
+| **V19 + D2STGNN, ambos com histórico**, média das previsões dos 2 modelos | | **1,23 / 1,50 / 1,73** |
 | D2STGNN (VLDB 2022) | 2,56 / 2,90 / 3,35 | 1,24 / 1,55 / 1,85 |
 | STAEformer (CIKM 2023) | 2,65 / 2,97 / 3,34 | 1,31 / 1,62 / 1,88 |
 | Graph WaveNet (IJCAI 2019) | 2,69 / 3,07 / 3,53 | 1,30 / 1,63 / 1,95 |
@@ -42,8 +43,9 @@ treinos com sementes (seeds) diferentes: cinco no METR-LA, três no PEMS-BAY.
 - **Face à literatura:** entre os melhores modelos revistos por pares a 60 minutos no METR-LA, e cerca de
   0,1 mph atrás dos melhores a 15 minutos. Com histórico no PEMS-BAY, é segundo a 30 e a 60 minutos.
 - **Com um segundo modelo:** o pacote também treina o [D2STGNN](docs/architecture.md#a-second-model-d2stgnn), que se
-  baseia no grafo da rede viária. No METR-LA, a média das suas previsões com as de um V19 tem erros menores a 30 e
-  a 60 minutos do que qualquer modelo individual revisto por pares e comparável, e está ao nível dos melhores a 15.
+  baseia no grafo da rede viária. No METR-LA, e com histórico no PEMS-BAY, a média das suas previsões com as de um
+  V19 tem erros menores a 30 e a 60 minutos do que qualquer modelo individual revisto por pares e comparável, e está
+  ao nível dos melhores a 15.
 - **Treinado de novo em dezembro de 2026.** A versão 0.2.0 indicava 2,70 / 3,01 / 3,38 e
   1,35 / 1,65 / 1,90, porque o `--compile` tinha
   [estragado o treino](docs/architecture.md#training-with---compile).

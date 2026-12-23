@@ -36,8 +36,11 @@ All new options are off by default.
   `ensemble --split val` averages validation predictions.
 - **D2STGNN as a second model** (`train --model d2stgnn`, `visu_predict.D2STGNN`): a network that follows the
   road graph (Shao et al., VLDB 2022), to be averaged with V19. Unset options follow its authors' settings.
-  Averaged with one V19 it lowers the METR-LA test error from 2.925 to 2.851.
+  Averaged with one V19 it lowers the test error from 2.925 to 2.851 on METR-LA, from 1.542 to 1.491 on PEMS-BAY
+  and from 1.469 to 1.439 on PEMS-BAY with history.
 - `ensemble --weights`: one weight per run instead of a plain average.
+- `--curriculum-after`: near steps first only after some epochs on all steps, with a fresh start of the learning
+  rate, as D2STGNN's authors train it on PEMS-BAY.
 - Two experimental changes to the network. Neither improves V19 on METR-LA (validation, two seeds):
   - `--decoupled` (`STTransformer(decoupled=True)`): blocks of one spatial and one temporal layer
     that split the signal between them, after D2STGNN.

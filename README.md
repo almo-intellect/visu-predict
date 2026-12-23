@@ -28,7 +28,8 @@ seeds: five on METR-LA, three on PEMS-BAY.
 | **V19** | **2.64 / 2.95 / 3.33** | **1.30 / 1.60 / 1.87** |
 | **V19 + history** (yesterday, last week, last 14 days) | | **1.27 / 1.53 / 1.75** |
 | V19, average of its seeds | 2.61 / 2.91 / 3.27 | 1.29 / 1.58 / 1.84 |
-| **V19 + D2STGNN**, average of 2 models | **2.55 / 2.88 / 3.28** | |
+| **V19 + D2STGNN**, average of 2 models | **2.55 / 2.88 / 3.28** | **1.25 / 1.55 / 1.82** |
+| **V19 + D2STGNN, both with history**, average of 2 models | | **1.23 / 1.50 / 1.73** |
 | D2STGNN (VLDB 2022) | 2.56 / 2.90 / 3.35 | 1.24 / 1.55 / 1.85 |
 | STAEformer (CIKM 2023) | 2.65 / 2.97 / 3.34 | 1.31 / 1.62 / 1.88 |
 | Graph WaveNet (IJCAI 2019) | 2.69 / 3.07 / 3.53 | 1.30 / 1.63 / 1.95 |
@@ -41,8 +42,8 @@ seeds: five on METR-LA, three on PEMS-BAY.
 - **Against the field:** among the best reviewed models at 60 minutes on METR-LA, and about 0.1 mph
   behind the best at 15 minutes. With history on PEMS-BAY, second at 30 and 60 minutes.
 - **With a second model:** the package can also train [D2STGNN](docs/architecture.md#a-second-model-d2stgnn), a network
-  that follows the road graph. On METR-LA its average with one V19 has lower errors at 30 and 60 minutes than any
-  reviewed single model with comparable scoring, and is level with the best at 15.
+  that follows the road graph. On METR-LA, and with history on PEMS-BAY, its average with one V19 has lower errors
+  at 30 and 60 minutes than any reviewed single model with comparable scoring, and is level with the best at 15.
 - **Trained again in December 2026.** Version 0.2.0 reported 2.70 / 3.01 / 3.38 and 1.35 / 1.65 / 1.90,
   because `--compile` had [spoilt its training](docs/architecture.md#training-with---compile).
 

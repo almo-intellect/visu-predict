@@ -19,9 +19,18 @@ from it are in [experiments.md](experiments.md), and their outcome comes first.
 
 3. **V19's network did not get better.** None of the five changes to V19 in the table below reached its mark, which
    was set before the first run.
-4. **A second network closes the gap at 15 minutes.** D2STGNN, trained here once on METR-LA, repeats the errors of
-   its paper. Averaged with one V19 it gives 2.554 / 2.882 / 3.281, level with the best confirmed values at 15
-   minutes and better at 30 and 60 ([stage E](experiments.md#stage-e-23-december-2026-d2stgnn-beside-v19)).
+4. **A second network closes the gap at 15 minutes.** D2STGNN, trained here once per dataset, repeats the errors of
+   its paper. Averages of it and one V19, in the terms of the table above
+   ([stage E](experiments.md#stage-e-23-december-2026-d2stgnn-beside-v19),
+   [stage F](experiments.md#stage-f-23-december-2026-d2stgnn-beside-v19-on-pems-bay)):
+
+   | | Test error at 15 / 30 / 60 | Difference to the best confirmed values |
+   |---|---|---|
+   | METR-LA | 2.554 / 2.882 / 3.281 | -0.001 / -0.021 / -0.062 |
+   | PEMS-BAY, one hour of input | 1.252 / 1.549 / 1.816 | -0.001 / -0.017 / -0.039 |
+   | PEMS-BAY with history, against STEP | 1.226 / 1.498 / 1.727 | -0.036 / -0.050 / -0.054 |
+
+   They are averages of two models, so they do not count as single models in a ranking.
 
 Expected and measured gain in average MAE (minus: worse). Changes were judged on validation:
 
@@ -34,7 +43,8 @@ Expected and measured gain in average MAE (minus: worse). Changes were judged on
 | Near steps first (METR-LA) | 0 to 0.03 | -0.007 |
 | Decoupled blocks inside V19 (METR-LA) | 0 to 0.05 | -0.060 |
 | One-day branch (METR-LA) | 0 to 0.03 | -0.190 trained from scratch, 0.006 added to a finished V19 |
-| D2STGNN averaged with V19 (METR-LA), against V19 models alone | 0.02 to 0.06 | 0.040, and 0.037 on test |
+| D2STGNN averaged with V19, against V19 models alone (METR-LA) | 0.02 to 0.06 | 0.040, and 0.037 on test |
+| The same on PEMS-BAY, with one hour of input / with history | 0.01 to 0.04 / 0 to 0.02 | 0.030 / 0.025, and 0.034 / 0.019 on test |
 
 **From here on, the text is as it was before the experiments.** "V19" means the models of version 0.2.0.
 

@@ -179,19 +179,27 @@ visu-predict ensemble runs/<D2STGNN run> runs/<V19 run> --weights 0.5 0.5
   into the future, one state for every 3 steps, and the forecast is made from the sum over all layers.
 - **Settings.** Options that are left out follow the authors' settings for METR-LA: batch 32, Adam with
   learning rate 0.002 (halved after epochs 1, 30, 38, 46, 54, 62 and 70), weight decay 1e-5, clipping at 5,
-  79 epochs. The loss starts with the first step and takes in one more every 6 epochs. On PEMS-BAY the
-  authors first train 30 epochs on all steps. That is not built in.
+  79 epochs. The loss starts with the first step and takes in one more every 6 epochs. On PEMS-BAY, as the
+  authors do, the first 30 epochs cover all steps. Then the learning rate starts again and the near steps come
+  first, with one more step every 3 epochs (`--curriculum-after 30`).
 - **What it needs.** The adjacency matrix, `adj_<dataset>.pkl` or `.npy`. `--history-lags`, `calibrate`,
   `evaluate` and `aggregate` work as for V19. `--weather`, `--compile` (checked for V19 only) and the options
   of V19's network are refused.
 - **Same network as the authors'.** [`d2stgnn.py`](../src/visu_predict/d2stgnn.py) was written after their
   code. With the same weights both give the same forecasts and gradients on METR-LA windows (to 1e-13 mph in
   double precision), and with dropout on the same average and spread.
-- **Size and time.** 0.39 M parameters on METR-LA, a third of V19. A training step takes 34 ms on an RTX 5090
-  (the authors' code: 58 ms), an epoch 28 s, the whole training about 37 minutes.
-- **Effect on METR-LA.** Trained once, it repeats the errors of its paper: 2.556 / 2.905 / 3.349 on test. Averaged
-  with one V19 the average error is 2.851, against 2.925 for one V19 and 2.874 for ten V19 averaged
-  ([all numbers](results.md#metr-la-207-sensors)). On PEMS-BAY it has not been trained.
+- **Size and time.** 0.39 M parameters on METR-LA and 0.40 M on PEMS-BAY, less than a third of V19. The whole training takes
+  37 and 78 minutes on an RTX 5090. A step takes 34 and 47 ms there (the authors' code: 58 and 91 ms).
+- **History.** `visu-predict calibrate runs/<D2STGNN run> --history on` adds the last 14 days after training. Such a
+  result must be listed with 14 days of input.
+- **Effect.** Trained once per dataset, it repeats the errors of its paper. Averaged with one V19 it lowers the average
+  test error ([all numbers](results.md)):
+
+  | | One V19 | V19 + D2STGNN | Several V19 averaged |
+  |---|---|---|---|
+  | METR-LA | 2.925 | **2.851** | 2.874 (ten) |
+  | PEMS-BAY | 1.542 | **1.491** | 1.519 (three) |
+  | PEMS-BAY with history | 1.469 | **1.439** | 1.454 (three) |
 
 ## Choosing on validation, scoring test once
 

@@ -9,10 +9,11 @@ are in the [report](README.md).
 2. **How good is V19 without the fault?** Average test error 2.925 instead of 2.979 on METR-LA, 1.542 instead
    of 1.583 on PEMS-BAY, and 1.469 instead of 1.525 on PEMS-BAY with lags.
 3. **Can its network get better?** Not with the changes tested here. None of them passed.
-4. **Does a second network beside it help?** Yes. D2STGNN reaches its published errors here, and averaged with a
-   single V19 it brings the METR-LA error down to 2.851. With all ten V19 it is 2.837.
-5. **Cost:** 24 full trainings, six short ones and all checks took about 7 hours of rented GPU time and
-   USD 3.10. The limit was 6.00.
+4. **Does a second network beside it help?** Yes, on both datasets. D2STGNN reaches its published errors here.
+   Averaged with a single V19 it brings the test error from 2.925 to 2.851 on METR-LA, from 1.542 to 1.491 on
+   PEMS-BAY, and from 1.469 to 1.439 on PEMS-BAY with history.
+5. **Cost:** 25 full trainings, six short ones and all checks took about 8.5 hours of rented GPU time and
+   USD 3.77. The limit was 6.00.
 
 ## Questions, in order
 
@@ -32,7 +33,8 @@ are in the [report](README.md).
 | | Set-up, idle time, traffic (15%) | | | 0.70 |
 | | **Total** | **up to 23** | **about 9.5** | **about 5.50, limit 6.00** |
 
-Stage E (D2STGNN) was added after stage D: one run, up to 3 GPU hours and USD 1.60, inside the same limit.
+Stages E and F (D2STGNN on METR-LA and on PEMS-BAY) were added after stage D: one run each, up to 3 GPU hours and USD 1.60,
+then up to 2 hours and USD 1.00, inside the same limit.
 
 **Where the times come from.** They are calculated, not measured on the card that will be used.
 Known: 109 ms per PEMS-BAY step without `--compile` on an L4 GPU, and 64 s per PEMS-BAY epoch
@@ -62,7 +64,7 @@ epochs 10 and 14, 16 epochs. The old runs show no validation gain beyond that po
 schedule itself is new.
 
 **Run lists.** [`configs/experiments_2026_12/`](../../../configs/experiments_2026_12) has the exact options of
-stages B, C, D and E.
+stages B to F.
 
 **The correction.** A network with two hidden layers of 96 and about 13,000 weights, the same for
 all sensors. It reads V19's 12 forecasts and the older readings, both minus the last valid
@@ -201,6 +203,43 @@ V19 alone?**
 - **D2STGNN without correction.** The correction changes nothing (validation error 2.677 with and without).
 - **Final average: weight 0.6 for D2STGNN and 0.04 for each of the ten V19.** It passes the mark: 2.649 on
   validation against 2.688 for the ten V19 alone, 0.040 better.
+
+## Stage F. D2STGNN on PEMS-BAY
+
+**Planned on 23 December 2026 at 16:17 UTC, after stage E and before its training started.** The same question on
+PEMS-BAY, where V19 also has a version that reads days of history.
+
+- **Training.** Once, seed 42, one hour of input, with the authors' settings for this dataset. They differ from stage E
+  in three points: embeddings of 12 instead of 10, 30 epochs on all steps first, and then a fresh start of the learning
+  rate at 0.002 with one more forecast step every 3 epochs. So all 12 steps count again from epoch 64 on. Before
+  training, the rate and the number of steps in every epoch are compared with the authors' own training code.
+- **Correction.** Two are fitted on training windows. The one without history is used under the old rule, if it gains
+  0.005 or more. The one with history (yesterday, last week, the last 14 days) is meant for the average with the V19
+  models that read history, and is used there if it gains 0.005 or more.
+- **Averages.** One hour of input and history are judged separately, because they are ranked separately:
+
+  | | One hour of input | With history |
+  |---|---|---|
+  | V19 models | the three B3 | the three B4 with their correction |
+  | Partner test, half each | D2STGNN and one V19 against two V19 | the same |
+  | Final average | the three V19 and D2STGNN | the same |
+  | Best so far on validation | 1.512 | 1.473 |
+
+- **Weight.** As in stage E: the one among 0, 0.1, ... 1 with the lowest validation error.
+- **Mark.** At least 0.010 better than the best so far, for each column alone. It is lower than on METR-LA (0.015)
+  because the errors are only about half as large.
+- **Test set.** Once, after the choice is written down here.
+- **Expectation before the run.** D2STGNN alone near 1.25 / 1.57 / 1.88, as another team measured it (its paper: 1.24 /
+  1.55 / 1.85). The final averages gain 0.01 to 0.04 with one hour of input and 0 to 0.02 with history.
+
+**Choice, written down on 23 December 2026 at 17:42 UTC, before the test set was opened for this stage.** Both final
+averages pass the mark on validation:
+
+| | One hour of input | With history |
+|---|---|---|
+| D2STGNN | without correction (it gains 0.002) | with the history correction (it gains 0.026) |
+| Weights | 0.5 for D2STGNN, 1/6 for each of the three B3 | 0.5 for D2STGNN, 1/6 for each of the three B4 |
+| Validation error | 1.483 against 1.512, **0.030 better** | 1.448 against 1.473, **0.025 better** |
 
 ## Not in this round
 
@@ -479,8 +518,52 @@ training readings above the forecast, largest typical miss 0.11 mph.
   0.061 at 15 minutes and 0.033 at 30. At 60 minutes there is none (0.005 worse).
 - **Two models are enough for most of it.** D2STGNN with a single V19 is 0.023 better than ten V19, and 0.014 behind
   all eleven models.
-- **Limits.** This is one training of D2STGNN, so how much its seeds differ is not known (V19's differ by 0.008). On
-  PEMS-BAY it was not trained.
+- **Limits.** This is one training of D2STGNN, so how much its seeds differ is not known (V19's differ by 0.008).
+
+### Stage F, 23 December 2026: D2STGNN beside V19 on PEMS-BAY
+
+**In short.** The same picture as on METR-LA, and it also holds for the version with days of history.
+
+**Checks before training.** With the settings for this dataset, both codes again give the same forecasts and gradients. The
+learning rate and the number of forecast steps are the same as in the authors' training code in all 79 epochs, on both
+datasets.
+
+**Training.** 79 epochs in 78 minutes on an RTX 5090, for USD 0.66 with set-up and scoring. Lowest validation error in epoch
+72; from epoch 64 on it lay between 1.511 and 1.523. After the first 30 epochs it had been 1.539. 51.2% of the training
+readings lie above the forecast (healthy). The largest typical miss above 40 mph is 0.154, just over the limit of 0.15.
+
+**Validation error**, on which the choice was made:
+
+| Model | One hour: 15 / 30 / 60 min | Average | With history: 15 / 30 / 60 min | Average |
+|---|---|---|---|---|
+| One V19 (mean of three) | 1.317 / 1.601 / 1.847 | 1.537 | 1.291 / 1.554 / 1.762 | 1.487 |
+| Two V19 averaged (mean of three pairs) | 1.307 / 1.583 / 1.817 | 1.518 | 1.284 / 1.543 / 1.746 | 1.476 |
+| Three V19 averaged | 1.303 / 1.577 / 1.807 | 1.512 | 1.281 / 1.539 / 1.740 | 1.473 |
+| D2STGNN | 1.270 / 1.574 / 1.840 | 1.511 | 1.257 / 1.550 / 1.790 | 1.485 |
+| D2STGNN and one V19, half each (mean over the three) | 1.267 / 1.551 / 1.797 | 1.489 | 1.247 / 1.515 / 1.731 | 1.451 |
+| **D2STGNN, weight 0.5, and three V19** | 1.263 / 1.545 / 1.786 | **1.483** | 1.244 / 1.511 / 1.726 | **1.448** |
+
+"With history": the V19 models with lags and their correction, and D2STGNN with the history correction, although it
+was trained on one hour of input.
+
+**Test error**, scored once:
+
+| Model | One hour: 15 / 30 / 60 min | Average | With history: 15 / 30 / 60 min | Average |
+|---|---|---|---|---|
+| One V19 (mean of three) | 1.304 / 1.604 / 1.873 | 1.542 | 1.267 / 1.533 / 1.751 | 1.469 |
+| Three V19 averaged | 1.290 / 1.581 / 1.836 | 1.519 | 1.257 / 1.518 / 1.728 | 1.454 |
+| D2STGNN | 1.252 / 1.565 / 1.852 | 1.509 | 1.239 / 1.538 / 1.794 | 1.478 |
+| D2STGNN and one V19, half each (mean over the three) | 1.252 / 1.549 / 1.816 | 1.491 | 1.226 / 1.498 / 1.727 | 1.439 |
+| **D2STGNN, weight 0.5, and three V19** | 1.248 / 1.543 / 1.806 | **1.485** | 1.224 / 1.494 / 1.721 | **1.435** |
+
+- **D2STGNN repeats published numbers here too:** its paper has 1.24 / 1.55 / 1.85, a re-run by another team 1.253 / 1.566 /
+  1.881.
+- **The gains lie in the expected ranges.** Over the three V19: 0.034 mph with one hour of input (expected 0.01 to 0.04) and
+  0.019 with history (0 to 0.02).
+- **Two models are nearly as good as four,** 0.006 and 0.004 behind.
+- **History can be added after training.** The correction with 14 days of history lowers D2STGNN's test error from 1.509 to
+  1.478. That is nearly half of what the lags bring V19 (0.067).
+- **Limits.** One training again, so the spread between seeds of D2STGNN is not known.
 
 ### Changes to the plan, with reasons
 
@@ -500,4 +583,5 @@ training readings above the forecast, largest typical miss 0.11 mph.
 8. **Stage E was added after stage D.** It was the first candidate on the list "Not in this round".
 9. **While D2STGNN trained,** its newest state was scored on validation after every epoch, for a live display.
    Nothing was chosen with it.
+10. **Stage F was added after stage E,** because the average helped on METR-LA.
 
