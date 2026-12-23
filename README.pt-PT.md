@@ -21,27 +21,33 @@ O repositório inclui:
 
 ## Resultados em resumo
 
-MAE de teste em mph a 15 / 30 / 60 minutos (quanto menor, melhor). As linhas V19 são médias
-de três treinos com sementes (seeds) diferentes.
+MAE de teste em mph a 15 / 30 / 60 minutos (quanto menor, melhor). As linhas V19 são médias de
+treinos com sementes (seeds) diferentes: cinco no METR-LA, três no PEMS-BAY.
 
 | Modelo | METR-LA | PEMS-BAY |
 |---|---|---|
-| **V19** | **2,70 / 3,01 / 3,38** | **1,35 / 1,65 / 1,90** |
-| V19 + históricos do dia e da semana anteriores | 2,73 / 3,07 / 3,46 | 1,33 / 1,58 / 1,80 |
-| V19, ensemble dos 3 treinos | 2,66 / 2,97 / 3,33 | 1,32 / 1,61 / 1,85 |
+| **V19** | **2,64 / 2,95 / 3,33** | **1,30 / 1,60 / 1,87** |
+| **V19 + histórico** (ontem, semana anterior, últimos 14 dias) | | **1,27 / 1,53 / 1,75** |
+| V19, média das previsões das suas sementes | 2,61 / 2,91 / 3,27 | 1,29 / 1,58 / 1,84 |
+| D2STGNN (VLDB 2022) | 2,56 / 2,90 / 3,35 | 1,24 / 1,55 / 1,85 |
 | STAEformer (CIKM 2023) | 2,65 / 2,97 / 3,34 | 1,31 / 1,62 / 1,88 |
 | Graph WaveNet (IJCAI 2019) | 2,69 / 3,07 / 3,53 | 1,30 / 1,63 / 1,95 |
 | DCRNN (ICLR 2018) | 2,77 / 3,15 / 3,60 | 1,38 / 1,74 / 2,07 |
 | V18 (modelo VISU anterior) | 3,64 / 3,79 / 4,11 | 2,15 / 2,24 / 2,39 |
 | Repetir a última leitura | 4,02 / 5,09 / 6,80 | 1,59 / 2,17 / 3,04 |
 
-- **Face ao V18:** o erro médio desce 22% no METR-LA e 30% no PEMS-BAY, com cerca de metade
+- **Face ao V18:** o erro médio desce 23% no METR-LA e 32% no PEMS-BAY, com cerca de metade
   dos parâmetros.
-- **Face à literatura:** fica a poucos por cento dos melhores modelos revistos por pares.
+- **Face à literatura:** entre os melhores modelos revistos por pares a 60 minutos no METR-LA, e cerca de
+  0,1 mph atrás dos melhores a 15 minutos. Com histórico no PEMS-BAY, é segundo a 30 e a 60 minutos.
+- **Treinado de novo em dezembro de 2026.** A versão 0.2.0 indicava 2,70 / 3,01 / 3,38 e
+  1,35 / 1,65 / 1,90, porque o `--compile` tinha
+  [estragado o treino](docs/architecture.md#training-with---compile).
 
 As tabelas completas (RMSE, MAPE, dispersão entre sementes), a comparação com os modelos
-publicados, a classificação no METR-LA e as ablações estão em
-**[docs/results.md](docs/results.md)** (em inglês).
+publicados, a classificação e as ablações estão em **[docs/results.md](docs/results.md)** (em inglês). A
+comparação do V19 com o estado da arte, e o que se tentou para o melhorar, está no
+[estudo de dezembro de 2026](docs/research/2026-12-v19-vs-sota/README.md) (em inglês).
 
 ## Início rápido
 
@@ -55,7 +61,8 @@ visu-predict train --dataset METR-LA        # treina e testa o V19; resultados e
 
 - **GPU.** O treino usa a GPU automaticamente. Se for preciso, instale primeiro uma versão
   do PyTorch com CUDA (ver [pytorch.org](https://pytorch.org/get-started/locally/)). Numa
-  A100 ou L4, acrescente `--precision bf16 --compile` para treinar mais depressa.
+  A100 ou L4, acrescente `--precision bf16` para treinar mais depressa. Evite `--compile` por
+  agora: com algumas versões do PyTorch, [estraga o treino](docs/architecture.md#training-with---compile).
 - **CPU.** Chega para os testes e para experimentar, mas um treino completo precisa de GPU
   (entre uma e algumas horas).
 - **Sem GPU local?** Use o [notebook do Colab](notebooks/benchmark_colab.ipynb).
@@ -64,11 +71,12 @@ Cada treino escreve em `runs/<nome-do-treino>/`:
 
 | Ficheiro | Conteúdo |
 |---|---|
-| `results.json` | MAE / RMSE / MAPE de teste por horizonte, opções de treino, tempos |
+| `results.json` | MAE / RMSE / MAPE de validação e de teste por horizonte, opções de treino, tempos |
 | `train_log.txt`, `history.json` | registo por época (gravado a cada época, para poder ser acompanhado no Google Drive) |
 | `best.pt` | melhores pesos, autossuficiente (inclui a configuração do modelo e a normalização) |
 | `last.pt` | estado completo do treino, usado por `--resume` |
-| `test_predictions.npz` | com `--save-predictions`; necessário para `visu-predict ensemble` |
+| `val_predictions.npz`, `test_predictions.npz` | com `--save-predictions`; necessários para `visu-predict ensemble` |
+| `correction.pt`, `correction.json` | escritos por `visu-predict calibrate` |
 
 ## Comandos
 
@@ -78,6 +86,7 @@ Cada treino escreve em `runs/<nome-do-treino>/`:
 | `visu-predict baselines --dataset D` | Avalia as referências ingénuas (repetir a última leitura, média histórica) |
 | `visu-predict train --dataset D` | Treina com paragem antecipada e mostra as métricas de teste |
 | `visu-predict evaluate runs/<treino>` | Volta a avaliar um treino e, se pedido, guarda as previsões |
+| `visu-predict calibrate runs/<treino>` | Corrige as previsões de um treino com uma pequena rede ajustada aos dados de treino |
 | `visu-predict aggregate runs/` | Média ± desvio-padrão de treinos que só diferem na semente |
 | `visu-predict ensemble runs/a runs/b ...` | Avalia a média das previsões de vários treinos |
 | `visu-predict queue --queue ficheiro.json` | Corre muitos treinos, alguns de cada vez numa GPU, e retoma os interrompidos |
@@ -93,6 +102,7 @@ Todos os comandos têm `--help`. Opções frequentes do `train`:
 | `--graph-bias` | informação da rede viária na atenção |
 | `--model legacy` | treina o V18 com o mesmo protocolo |
 | `--epochs`, `--lr` | altera a receita de treino |
+| `--no-test` | avalia só na validação, para [não tocar no teste](docs/architecture.md#choosing-on-validation-scoring-test-once) enquanto se comparam variantes |
 
 ## Os seus próprios dados
 
@@ -154,9 +164,10 @@ velocidades originais e janelas de teste iguais às da literatura. Detalhes em
 
 ```bash
 visu-predict download
-visu-predict queue --queue configs/paper_runs.json --max-concurrent 3   # os 17 treinos
+visu-predict queue --queue configs/v19_runs.json --max-concurrent 1   # os 16 treinos
 visu-predict aggregate runs/
-visu-predict ensemble runs/METR-LA_st_base runs/METR-LA_st_base_s43 runs/METR-LA_st_base_s44
+visu-predict calibrate runs/PEMS-BAY_v19_lags_s* --score test          # V19 + histórico
+visu-predict ensemble runs/METR-LA_v19_s*
 ```
 
 A fila salta os treinos já terminados e retoma os interrompidos, por isso basta voltar a
@@ -172,17 +183,19 @@ src/visu_predict/
 ├── training.py      # ciclo de treino, paragem antecipada, checkpoints, avaliação, referências
 ├── metrics.py       # MAE / RMSE / MAPE com máscara, por horizonte
 ├── benchmark.py     # comandos train / baselines / evaluate
+├── calibration.py   # correção das previsões de um modelo treinado
 ├── analysis.py      # estatísticas entre sementes e ensembles
 ├── job_queue.py     # fila de treinos
 ├── weather.py       # criação dos ficheiros ERA5
 ├── download.py      # transferência dos dados
 ├── cli.py           # comando `visu-predict`
 └── legacy/          # TrafficTransformer V18 (pip install "visu-predict[legacy]")
-configs/paper_runs.json   # todos os treinos por trás de docs/results.md
+configs/                  # v19_runs.json: os treinos por trás de docs/results.md; paper_runs.json: os da 0.2.0
 notebooks/                # notebook do Colab
 results/                  # métricas dos treinos publicados
-docs/                     # resultados e arquitetura
-tests/                    # testes pytest (CPU, cerca de 30 s)
+tools/                    # verificação do treino compilado em treinos já terminados
+docs/                     # resultados, arquitetura e estudos
+tests/                    # testes pytest (CPU, 1 a 2 min)
 ```
 
 ## Versões
@@ -201,8 +214,8 @@ tests/                    # testes pytest (CPU, cerca de 30 s)
 ```bash
 git clone https://github.com/almo-intellect/visu-predict && cd visu-predict
 pip install -e ".[dev,legacy]"
-pytest                 # cerca de 30 s em CPU; VISU_DATA_DIR=<pasta dos dados> acrescenta os testes com dados reais
-ruff check src tests
+pytest                 # 1 a 2 min em CPU; VISU_DATA_DIR=<pasta dos dados> acrescenta os testes com dados reais
+ruff check src tests tools
 ```
 
 Ver [CONTRIBUTING.md](CONTRIBUTING.md).

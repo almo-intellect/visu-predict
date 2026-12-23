@@ -5,6 +5,62 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+All new options are off by default.
+
+### Added
+- Validation-only scoring, so the test split stays unseen while variants are compared:
+  `train --no-test`, `evaluate --split val` and `aggregate --split val`. `results.json` now
+  also holds the validation metrics (`val`, `val_per_step`), and `--save-predictions` also
+  writes `val_predictions.npz`.
+- `evaluate --record` adds the metrics of a split to `results.json` for `aggregate`, for example
+  the test metrics of a run trained with `--no-test`. Such a run is scored on the test split only
+  with an explicit `--split test`.
+- `--scaler observed`: input mean and standard deviation without the zero (missing) readings.
+- `--holdout-days`: keeps the last days of training windows out of training and returns them
+  as `data.holdout`.
+- `--curriculum-batches`: the loss starts with the first forecast step and takes in one more
+  step every N batches (`loss_steps` in `history.json`).
+- `--health-windows`: share of training readings above the forecast after every epoch
+  (`train_above`), and the typical miss per speed band at the end (`bias` in `results.json`,
+  from `metrics.bias_profile`). The log shows the largest one above 40 mph next to its limit.
+- `results.json` records the package, PyTorch, CUDA and Python versions, the GPU and the
+  source commit (`environment`). The commit comes from the variable `VISU_COMMIT` or from git.
+- `WindowBatcher.at()`: a batcher over chosen windows of the same data.
+- `visu-predict calibrate`: corrects the forecasts of a finished run with a small network that is
+  fitted on training windows or on held-out days, never on validation or test labels. It writes
+  `correction.pt` and `correction.json` into the run folder. `--frozen` scores a stored correction
+  instead of fitting a new one. In Python: `fit_correction`, `Correction.apply`, `save` and `load`.
+- `aggregate --corrected` and `ensemble --corrected` use the corrected results, and
+  `ensemble --split val` averages validation predictions.
+- Two experimental changes to the network. Neither improves V19 on METR-LA (validation, two seeds):
+  - `--decoupled` (`STTransformer(decoupled=True)`): blocks of one spatial and one temporal layer
+    that split the signal between them, after D2STGNN.
+  - `--day-branch` (`STTransformer(day_branch=True)`): a small convolution network that reads the
+    last 24 hours of every sensor and adds to the forecast, after LHMformer. Its input is the
+    batch key `day`, from `load_st_benchmark(day_input=True)`.
+
+### Changed
+- `train` sets the seed before it builds the model, so a seed now fixes the start weights too.
+- `aggregate` no longer averages runs trained with `--compile` and runs trained without it.
+- Prediction files hold the name of their split, and `ensemble` refuses those of another split.
+- `last.pt` also records the data options, so `evaluate` can score a run that is still training.
+- **V19 was trained again without the fault of `--compile`** (see Fixed). Average test MAE: METR-LA 2.925
+  (was 2.979), PEMS-BAY 1.542 (was 1.583), PEMS-BAY with history 1.469 (was 1.525). READMEs and
+  `docs/results.md` show the new numbers and keep the old ones for reference. New files:
+  `configs/v19_runs.json` (the runs) and `results/experiments_2026_12.json` (all their metrics).
+- Research report and experiments of December 2026: V19 against the state of the art
+  (`docs/research/2026-12-v19-vs-sota/`).
+
+### Fixed
+- **`--compile` no longer spoils the training.** PyTorch 2.11 compiled a wrong training pass for V19,
+  and 13 of the 16 published V19 runs ended in biased weights. The package now switches off the
+  compiler step behind it (`training.compile_model`) and refuses `--compile` with PyTorch 2.12 and
+  2.13, where that does not help. READMEs and notebook no longer recommend `--compile`.
+  `tools/check_training_pass.py` tests other PyTorch versions.
+- `aggregate` groups runs made with an older version with new runs of the same configuration.
+
 ## [0.2.0] - 2026-10-01 - V19
 
 The repository now holds V19 of the VISU traffic model. The 0.1.0 package (V14)
@@ -55,5 +111,6 @@ is available under the `v0.1.0` tag.
 - GitHub Actions CI matrix on Python 3.10 / 3.11 / 3.12.
 - Bilingual README (English and European Portuguese).
 
+[Unreleased]: https://github.com/almo-intellect/visu-predict/compare/v0.2.0...HEAD
 [0.2.0]: https://github.com/almo-intellect/visu-predict/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/almo-intellect/visu-predict/releases/tag/v0.1.0
