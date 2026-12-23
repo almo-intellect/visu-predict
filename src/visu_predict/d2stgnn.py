@@ -191,7 +191,7 @@ class DecoupledLayer(nn.Module):
 
 class D2STGNN(nn.Module):
     """Decoupled dynamic spatial-temporal graph network. The defaults are the authors' settings for METR-LA;
-    for PEMS-BAY they use ``sensor_dim`` and ``calendar_dim`` 12.
+    for PEMS-BAY they use ``sensor_dim`` and ``calendar_dim`` 12 (``visu-predict train`` chooses them by dataset).
 
     Inputs and output are those of :class:`visu_predict.model.STTransformer`. ``exo`` must be None. Of history
     lags, the graphs of a window use none. The constructor arguments (except ``adj``) are kept in ``self.config``.

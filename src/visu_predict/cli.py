@@ -119,7 +119,10 @@ def add_train_args(p: argparse.ArgumentParser) -> None:
     t.add_argument("--loss", choices=["masked_mae", "masked_huber"], default="masked_mae", help="training loss")
     t.add_argument("--curriculum-batches", type=int, default=None,
                    help="near steps first: the loss starts with step 1 and takes in one more step every N batches, "
-                        "0 = all steps from the start (recipe: 0, d2stgnn 6 epochs)")
+                        "0 = all steps from the start (recipe: 0, d2stgnn 6 epochs, on PEMS-BAY 3)")
+    t.add_argument("--curriculum-after", type=int, default=None, metavar="EPOCHS",
+                   help="with --curriculum-batches: train this many epochs on all steps first; then the learning rate "
+                        "starts again and the near steps come first (recipe: 0, d2stgnn on PEMS-BAY 30)")
     t.add_argument("--health-windows", type=int, default=0,
                    help="after every epoch, forecast N training windows and log the share of readings above the "
                         "forecast (train_above, healthy: 49 to 51.5%%); results.json gets the typical miss per "

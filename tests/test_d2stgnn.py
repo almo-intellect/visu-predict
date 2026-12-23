@@ -120,7 +120,8 @@ def test_the_whole_path(syn, tmp_path):
     recorded = _read(run, "results.json")
     # the settings of the authors, recorded with the run
     batches = recorded["data"]["train_windows"] // 32
-    assert recorded["args"] | {"batch_size": 32, "lr_decay": 0.5, "clip_grad": 5.0, "curriculum_batches": 6 * batches} == recorded["args"]
+    settings = {"batch_size": 32, "lr_decay": 0.5, "clip_grad": 5.0, "curriculum_batches": 6 * batches, "curriculum_after": 0}
+    assert recorded["args"] | settings == recorded["args"]
     assert recorded["model_class"] == "D2STGNN" and [h["loss_steps"] for h in _read(run, "history.json")] == [1, 1]
     config = recorded["train_config"]
     assert (config["lr"], config["weight_decay"], config["milestones"]) == (2e-3, 1e-5, [1, 30, 38, 46, 54, 62, 70])
@@ -144,6 +145,17 @@ def test_the_whole_path(syn, tmp_path):
     assert result["ensemble"]["all"]["mae"] == pytest.approx(np.abs(mixed - label)[label != 0].mean(), abs=1e-4)
 
 
+@pytest.mark.slow
+def test_pems_bay_has_its_own_settings(make_dataset, tmp_path):
+    root, _ = make_dataset("PEMS-BAY")
+    run = _train(root, str(tmp_path / "runs"), "bay", "--dataset", "PEMS-BAY", "--model", "d2stgnn", "--epochs", "1")
+    recorded = _read(run, "results.json")
+    assert recorded["model_config"]["sensor_dim"] == recorded["model_config"]["calendar_dim"] == 12
+    assert recorded["args"]["curriculum_after"] == 30
+    assert recorded["args"]["curriculum_batches"] == 3 * (recorded["data"]["train_windows"] // 32)
+    assert _read(run, "history.json")[0]["loss_steps"] == 12
+
+
 def test_v19_keeps_its_own_settings(syn, tmp_path, monkeypatch):
     seen = {}
     monkeypatch.setattr("visu_predict.benchmark.fit", lambda model, data, cfg, *a, **k: seen.update(
@@ -153,7 +165,8 @@ def test_v19_keeps_its_own_settings(syn, tmp_path, monkeypatch):
     assert (seen["model"], seen["batch"]) == ("STTransformer", 16)
     assert (cfg.lr, cfg.lr_decay, cfg.clip_grad, cfg.curriculum_batches, cfg.max_epochs) == (1e-3, 0.1, 0.0, 0, 200)
     # as version 0.2.0 recorded them, so that `aggregate` still groups old and new runs
-    assert seen["args"] | {"batch_size": 16, "lr_decay": 0.1, "clip_grad": 0.0, "curriculum_batches": 0} == seen["args"]
+    settings = {"batch_size": 16, "lr_decay": 0.1, "clip_grad": 0.0, "curriculum_batches": 0, "curriculum_after": 0}
+    assert seen["args"] | settings == seen["args"]
 
 
 def test_what_it_cannot_use_is_refused_before_training(syn, tmp_path):

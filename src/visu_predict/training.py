@@ -67,6 +67,7 @@ class STTrainConfig:
     evaluate_test: bool = True              # False while choosing between variants: the test split stays unseen
     horizons: Sequence[int] = (3, 6, 12)
     curriculum_batches: int = 0             # K: the loss starts with step 1 and adds one step every K batches (0 = off)
+    curriculum_after: int = 0               # E: only after E epochs on all steps; the learning rate then starts again at lr
     health_windows: int = 0                 # K: forecast bias on K training windows after every epoch (0 = off)
 
 
@@ -321,7 +322,12 @@ def fit(
         # the plain model: a fault of the compiled pass must not hide in its own forecasts
         return bias_profile(*predict(model, probe, scaler, device, eval_precision), cfg.null_val)
 
+    batches_before = cfg.curriculum_after * min(len(data.train), cfg.max_train_batches or len(data.train))
+
     for epoch in range(start_epoch, cfg.max_epochs):
+        if cfg.curriculum_batches > 0 and epoch == cfg.curriculum_after > 0:
+            for group in opt.param_groups:      # the scheduler goes on from here, as it works on the present rate
+                group["lr"] = cfg.lr
         model.train()
         t0 = time.time()
         loss_sum = torch.zeros((), device=device)
@@ -333,7 +339,9 @@ def fit(
                 out = _forward(fwd_model, batch)
             pred, target = scaler.inverse_transform(out.float()), batch["y"]
             if cfg.curriculum_batches > 0:
-                loss_steps = min(target.shape[1], 1 + batches_done // cfg.curriculum_batches)
+                loss_steps = target.shape[1]
+                if epoch >= cfg.curriculum_after:
+                    loss_steps = min(loss_steps, 1 + (batches_done - batches_before) // cfg.curriculum_batches)
                 pred, target = pred[:, :loss_steps], target[:, :loss_steps]
             loss = loss_fn(pred, target, cfg.null_val)
             opt.zero_grad(set_to_none=True)

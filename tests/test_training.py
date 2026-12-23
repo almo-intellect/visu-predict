@@ -114,6 +114,24 @@ def test_curriculum_adds_forecast_steps_across_restarts(syn, tmp_path):
         assert json.load(f)[0]["loss_steps"] == 12
 
 
+def test_near_steps_first_can_wait_for_some_epochs_on_all_steps(syn, tmp_path):
+    root, _ = syn
+    model = STTransformer(num_nodes=6, **TINY)
+    options = dict(lr=1e-3, lr_decay=0.5, milestones=(1, 2, 4), curriculum_after=2, max_train_batches=None,
+                   save_predictions=False, evaluate_test=False, resume=True)
+    for epochs in (2, 5):                                       # interrupted just before the second part begins
+        data = load_st_benchmark(root, "SYN", batch_size=400)   # 3 batches per epoch
+        fit(model, data, _cfg(max_epochs=epochs, curriculum_batches=3, **options), str(tmp_path / "run"), "cpu")
+    with open(tmp_path / "run" / "history.json") as f:
+        history = json.load(f)
+    assert [h["loss_steps"] for h in history] == [12, 12, 1, 2, 3]
+    assert np.allclose([h["lr"] for h in history], [1e-3, 5e-4, 1e-3, 1e-3, 5e-4])      # starts again in epoch 3
+
+    fit(model, data, _cfg(max_epochs=3, curriculum_batches=0, **options), str(tmp_path / "off"), "cpu")
+    with open(tmp_path / "off" / "history.json") as f:
+        assert np.allclose([h["lr"] for h in json.load(f)], [1e-3, 5e-4, 2.5e-4])       # alone it does nothing
+
+
 def test_health_check_measures_the_bias_on_training_windows(syn, tmp_path):
     root, _ = syn
     # the learning rate jumps after epoch 1, which spoils the weights: the best ones are not the last ones

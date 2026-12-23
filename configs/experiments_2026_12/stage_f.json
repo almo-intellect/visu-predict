@@ -1,0 +1,3 @@
+[
+ {"name": "PEMS-BAY_d2stgnn_s42", "args": "--dataset PEMS-BAY --model d2stgnn --seed 42 --precision fp32 --epochs 79 --health-windows 512 --no-test --save-predictions"}
+]

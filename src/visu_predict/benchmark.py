@@ -39,11 +39,13 @@ RECIPES = {
     "PEMS-BAY": (1e-4, (10, 30), 300, 20),
 }
 DEFAULT_RECIPE = (3e-4, (20, 30), 200, 30)
-# Options with a default that depends on the model only. D2STGNN is trained as its authors did on METR-LA, where the
-# loss also takes in one more forecast step every 6 epochs (--curriculum-batches, set when the batches are known).
-SHARED_RECIPE: dict[str, Any] = {"batch_size": 16, "lr_decay": 0.1, "clip_grad": 0.0, "curriculum_batches": 0}
+# Options that no dataset changes for V19 and V18
+SHARED_RECIPE: dict[str, Any] = {"batch_size": 16, "lr_decay": 0.1, "clip_grad": 0.0, "curriculum_batches": 0,
+                                 "curriculum_after": 0}
+# D2STGNN is trained as its authors do it. Its loss takes in one more forecast step every few epochs, on PEMS-BAY
+# after 30 epochs on all steps: (size of its embeddings, epochs on all steps first, epochs per step)
 D2STGNN_RECIPE: dict[str, Any] = {"batch_size": 32, "lr_decay": 0.5, "clip_grad": 5.0}
-D2STGNN_CURRICULUM_EPOCHS = 6
+D2STGNN_BY_DATASET = {"METR-LA": (10, 0, 6), "PEMS-BAY": (12, 30, 3)}
 
 # Argument defaults, used to rebuild models of runs whose results.json predates an option.
 MODEL_DEFAULTS: dict[str, Any] = {
@@ -93,7 +95,7 @@ def make_model(a: argparse.Namespace, data: STDataBundle) -> torch.nn.Module:
         if data.adj is None:
             raise SystemExit(f"--model d2stgnn needs the roads between the sensors: adj_{a.dataset}.pkl or .npy in "
                              "the data folder (see DATA.md)")
-        codes = 12 if a.dataset == "PEMS-BAY" else 10
+        codes = D2STGNN_BY_DATASET.get(a.dataset, D2STGNN_BY_DATASET["METR-LA"])[0]
         return D2STGNN(
             data.num_nodes, data.adj, in_steps=a.in_steps, out_steps=a.out_steps, steps_per_day=data.steps_per_day,
             num_day_types=data.num_day_types, input_dim=data.input_dim, sensor_dim=codes, calendar_dim=codes,
@@ -121,7 +123,7 @@ def build_train_config(a: argparse.Namespace) -> STTrainConfig:
         defaults = dict(lr=1e-4, weight_decay=1e-2, optimizer="adamw", scheduler="cosine",
                         warmup_epochs=10, max_epochs=100, patience=30, milestones=milestones)
     elif a.model == "d2stgnn":
-        # the authors' settings for METR-LA. No early stopping: the loss covers all steps only from epoch 67 on
+        # No early stopping: the loss covers all steps only from epoch 67 on (PEMS-BAY 64)
         defaults = dict(lr=2e-3, weight_decay=1e-5, optimizer="adam", scheduler="multistep", warmup_epochs=0,
                         max_epochs=79, patience=79, milestones=(1, 30, 38, 46, 54, 62, 70))
     else:
@@ -140,7 +142,7 @@ def build_train_config(a: argparse.Namespace) -> STTrainConfig:
         loss=a.loss, precision=a.precision, seed=a.seed, compile=a.compile, resume=a.resume,
         save_predictions=a.save_predictions, evaluate_test=not a.no_test, log_every=a.log_every,
         max_train_batches=a.max_train_batches, max_eval_batches=a.max_eval_batches,
-        curriculum_batches=a.curriculum_batches, health_windows=a.health_windows,
+        curriculum_batches=a.curriculum_batches, curriculum_after=a.curriculum_after, health_windows=a.health_windows,
     )
 
 
@@ -198,8 +200,10 @@ def run_train(a: argparse.Namespace) -> dict:
     t0 = time.time()
     data = load_data(a)
     log(f"data: {json.dumps(data.info)} (loaded in {time.time() - t0:.1f}s)")
-    if a.curriculum_batches is None:
-        a.curriculum_batches = D2STGNN_CURRICULUM_EPOCHS * len(data.train)
+    if a.model == "d2stgnn":            # in batches, so it had to wait for the data
+        _, first, per_step = D2STGNN_BY_DATASET.get(a.dataset, D2STGNN_BY_DATASET["METR-LA"])
+        a.curriculum_after = first if a.curriculum_after is None else a.curriculum_after
+        a.curriculum_batches = per_step * len(data.train) if a.curriculum_batches is None else a.curriculum_batches
     seed_everything(a.seed)           # before the model exists, so that a seed fixes the start weights too
     model = make_model(a, data)
     cfg = build_train_config(a)
