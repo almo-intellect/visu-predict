@@ -15,7 +15,9 @@ flushed per epoch, so a run directory on Google Drive can be monitored live.
 import json
 import math
 import os
+import platform
 import random
+import subprocess
 import time
 from collections.abc import Sequence
 from contextlib import nullcontext
@@ -26,8 +28,16 @@ import numpy as np
 import torch
 import torch.nn as nn
 
+from . import __version__
 from .data import STDataBundle, ZScoreScaler
-from .metrics import format_horizon_table, horizon_metrics, masked_huber_loss, masked_mae_loss, masked_metrics
+from .metrics import (
+    bias_profile,
+    format_horizon_table,
+    horizon_metrics,
+    masked_huber_loss,
+    masked_mae_loss,
+    masked_metrics,
+)
 from .model import build_model
 
 
@@ -54,7 +64,10 @@ class STTrainConfig:
     compile: bool = False
     resume: bool = False
     save_predictions: bool = False
+    evaluate_test: bool = True              # False while choosing between variants: the test split stays unseen
     horizons: Sequence[int] = (3, 6, 12)
+    curriculum_batches: int = 0             # K: the loss starts with step 1 and adds one step every K batches (0 = off)
+    health_windows: int = 0                 # K: forecast bias on K training windows after every epoch (0 = off)
 
 
 # =============================================================================
@@ -85,6 +98,31 @@ class RunLogger:
 
 def count_parameters(model: nn.Module) -> int:
     return sum(p.numel() for p in model.parameters() if p.requires_grad)
+
+
+def _source_commit() -> str | None:
+    """Commit of this code: ``VISU_COMMIT`` if set, else asked from git (``-dirty`` =
+    tracked files were changed after it), else None."""
+    if os.environ.get("VISU_COMMIT"):
+        return os.environ["VISU_COMMIT"]
+    folder, name = os.path.split(os.path.abspath(__file__))
+
+    def git(*args: str) -> str:
+        return subprocess.check_output(["git", "-C", folder, *args], stderr=subprocess.DEVNULL, text=True, timeout=30)
+
+    try:
+        git("ls-files", "--error-unmatch", name)    # fails for an installed copy inside some other repository
+        return git("describe", "--always", "--dirty", "--abbrev=40", "--exclude=*").strip()
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def describe_environment(device: str) -> dict[str, str | None]:
+    """Versions, GPU and source commit behind a run."""
+    on_gpu = device.startswith("cuda") and torch.cuda.is_available()
+    return {"package": __version__, "torch": str(torch.__version__), "cuda": torch.version.cuda,
+            "gpu": torch.cuda.get_device_name(device) if on_gpu else None,
+            "python": platform.python_version(), "commit": _source_commit()}
 
 
 def _atomic_save(obj, path: str) -> None:
@@ -128,8 +166,29 @@ def build_scheduler(opt: torch.optim.Optimizer, cfg: STTrainConfig):
     return base
 
 
+def compile_model(model: nn.Module, backend: str = "inductor") -> nn.Module:
+    """``torch.compile``, where it gives the right training pass.
+
+    With dropout, some PyTorch versions compile a training pass that computes something else than the
+    model that is evaluated, and training ends in biased weights (docs/architecture.md, "Training with
+    --compile"). 2.11 does it when it reorders the loops of merged kernels, which is switched off here.
+    That does not help 2.12 and 2.13. Clean: 2.9.1, 2.10, 2.14.1, 2.15 and 2.16. Check other versions
+    with tools/check_training_pass.py.
+    """
+    from torch._inductor import config
+
+    version = tuple(int(part) for part in torch.__version__.split("+")[0].split(".")[:2])
+    if (2, 12) <= version < (2, 14) and backend == "inductor":
+        raise RuntimeError(f"PyTorch {torch.__version__} compiles a wrong training pass for this model. "
+                           "Leave out --compile, or use another PyTorch version, for example 2.16.")
+    if hasattr(config, "loop_ordering_after_fusion"):
+        config.loop_ordering_after_fusion = False
+    return torch.compile(model, backend=backend)
+
+
 def _forward(model: nn.Module, batch: dict[str, torch.Tensor]) -> torch.Tensor:
-    return model(batch["x"], batch["tod"], batch["dow"], batch.get("exo"))
+    day = {"day": batch["day"]} if "day" in batch else {}       # the V18 adapter has no such argument
+    return model(batch["x"], batch["tod"], batch["dow"], batch.get("exo"), **day)
 
 
 @torch.no_grad()
@@ -151,17 +210,20 @@ def predict(model: nn.Module, batcher, scaler, device: str, precision: str = "fp
 
 def evaluate(model: nn.Module, data: STDataBundle, device: str = "cpu", precision: str = "fp32",
              horizons: Sequence[int] = (3, 6, 12), null_val: float = 0.0,
-             max_batches: int | None = None) -> tuple[dict, torch.Tensor, torch.Tensor]:
-    """Test-set metrics per horizon, plus the predictions and labels (original scale)."""
+             max_batches: int | None = None, split: str = "test") -> tuple[dict, torch.Tensor, torch.Tensor]:
+    """Metrics per horizon on the test split (or ``split="val"``), plus the
+    predictions and labels (original scale)."""
+    if split not in ("val", "test"):
+        raise ValueError(f"split must be 'val' or 'test', not {split!r}")
     model = model.to(device)
-    tp, tl = predict(model, data.test, data.scaler, device, precision, max_batches)
-    return horizon_metrics(tp, tl, horizons, null_val), tp, tl
+    preds, labels = predict(model, getattr(data, split), data.scaler, device, precision, max_batches)
+    return horizon_metrics(preds, labels, horizons, null_val), preds, labels
 
 
-def save_predictions(path: str, preds: torch.Tensor, labels: torch.Tensor) -> None:
-    """Save test predictions and labels as fp16 (about 25 MB for METR-LA)."""
+def save_predictions(path: str, preds: torch.Tensor, labels: torch.Tensor, split: str = "test") -> None:
+    """Save predictions and labels as fp16 (about 25 MB for the METR-LA test split) with the name of their split."""
     np.savez_compressed(path, pred=preds.numpy().astype(np.float16),
-                        label=labels.numpy().astype(np.float16))
+                        label=labels.numpy().astype(np.float16), split=split)
 
 
 def load_checkpoint(path: str, adj: np.ndarray | None = None, device: str = "cpu",
@@ -198,9 +260,12 @@ def fit(
     device: str = "cuda",
     extra_info: dict | None = None,
 ) -> dict:
-    """Train with early stopping, then evaluate the best weights on test."""
+    """Train with early stopping, then score the best weights on validation and test
+    (on validation only with ``cfg.evaluate_test=False``)."""
     log = RunLogger(run_dir)
     seed_everything(cfg.seed)
+    environment = describe_environment(device)
+    log(f"environment: {json.dumps(environment)}")      # for every session: a resumed run may have moved
 
     if device.startswith("cuda"):
         allow_tf32 = cfg.precision in ("tf32", "bf16", "fp16")
@@ -208,7 +273,7 @@ def fit(
         torch.backends.cudnn.allow_tf32 = allow_tf32
 
     model = model.to(device)
-    fwd_model = torch.compile(model) if cfg.compile else model
+    fwd_model = compile_model(model) if cfg.compile else model
     opt = build_optimizer(model, cfg)
     sched = build_scheduler(opt, cfg)
     loss_fn = masked_huber_loss if cfg.loss == "masked_huber" else masked_mae_loss
@@ -219,8 +284,10 @@ def fit(
     last_path = os.path.join(run_dir, "last.pt")
     best_path = os.path.join(run_dir, "best.pt")
     model_meta = {"model_class": type(model).__name__, "model_config": getattr(model, "config", None)}
+    # what a checkpoint needs to be evaluated on its own, also while there is no results.json yet
+    about = {"scaler": data.scaler.state_dict(), "data": data.info, "no_test": not cfg.evaluate_test, **model_meta}
 
-    start_epoch, best_val, bad_epochs = 0, math.inf, 0
+    start_epoch, best_val, bad_epochs, batches_done = 0, math.inf, 0, 0
     history: list[dict] = []
     if cfg.resume and os.path.exists(last_path):
         ck = torch.load(last_path, map_location=device, weights_only=False)
@@ -230,6 +297,7 @@ def fit(
             sched.load_state_dict(ck["scheduler"])
         start_epoch = ck["epoch"] + 1
         best_val, bad_epochs, history = ck["best_val"], ck["bad_epochs"], ck["history"]
+        batches_done = ck.get("batches_done", start_epoch * len(data.train))
         # the shuffling generator lives on the CPU; map_location may have
         # moved its saved state to the GPU
         data.train.generator.set_state(ck["batch_rng"].cpu())
@@ -240,18 +308,34 @@ def fit(
             f"{data.test.num_samples} | batch {data.train.batch_size}")
 
     scaler = data.scaler
+    # final passes and the health check in full precision (tf32 matmuls at most), whatever
+    # the training precision, so reported metrics carry no bf16 rounding noise
+    eval_precision = "tf32" if cfg.precision in ("bf16", "fp16") else cfg.precision
+    probe = None
+    if cfg.health_windows > 0:
+        starts = data.train.starts.cpu().numpy()        # evenly spaced ones, so clock times are mixed
+        starts = starts[np.linspace(0, len(starts) - 1, min(cfg.health_windows, len(starts))).astype(int)]
+        probe = data.train.at(starts, data.val.batch_size)
+
+    def health() -> dict[str, Any]:
+        # the plain model: a fault of the compiled pass must not hide in its own forecasts
+        return bias_profile(*predict(model, probe, scaler, device, eval_precision), cfg.null_val)
+
     for epoch in range(start_epoch, cfg.max_epochs):
         model.train()
         t0 = time.time()
         loss_sum = torch.zeros((), device=device)
-        seen = 0
+        seen = loss_steps = 0
         for i, batch in enumerate(data.train):
             if cfg.max_train_batches is not None and i >= cfg.max_train_batches:
                 break
             with _autocast(device, cfg.precision):
                 out = _forward(fwd_model, batch)
-            pred = scaler.inverse_transform(out.float())
-            loss = loss_fn(pred, batch["y"], cfg.null_val)
+            pred, target = scaler.inverse_transform(out.float()), batch["y"]
+            if cfg.curriculum_batches > 0:
+                loss_steps = min(target.shape[1], 1 + batches_done // cfg.curriculum_batches)
+                pred, target = pred[:, :loss_steps], target[:, :loss_steps]
+            loss = loss_fn(pred, target, cfg.null_val)
             opt.zero_grad(set_to_none=True)
             if grad_scaler is not None:
                 grad_scaler.scale(loss).backward()
@@ -268,6 +352,7 @@ def fit(
             bsz = batch["y"].shape[0]
             loss_sum += loss.detach() * bsz
             seen += bsz
+            batches_done += 1
             if cfg.log_every and (i + 1) % cfg.log_every == 0:
                 log(f"  epoch {epoch + 1} batch {i + 1}/{len(data.train)} "
                     f"loss {loss.item():.4f} ({time.time() - t0:.0f}s)")
@@ -283,24 +368,30 @@ def fit(
         improved = vm["mae"] < best_val - 1e-5
         if improved:
             best_val, bad_epochs = vm["mae"], 0
-            _atomic_save({"model": model.state_dict(), "epoch": epoch, "val_mae": best_val,
-                          "scaler": scaler.state_dict(), "data": data.info, **model_meta}, best_path)
+            _atomic_save({"model": model.state_dict(), "epoch": epoch, "val_mae": best_val, **about}, best_path)
         else:
             bad_epochs += 1
 
+        extra, notes = {}, ""
+        if cfg.curriculum_batches > 0:
+            extra["loss_steps"] = loss_steps
+            notes += f"loss_steps {loss_steps} | "
+        if probe is not None:
+            extra["train_above"] = health()["share_above"]
+            notes += f"train_above {extra['train_above']:.1f}% | "
         rec = {"epoch": epoch + 1, "train_loss": train_loss, "val_mae": vm["mae"],
-               "val_rmse": vm["rmse"], "val_mape": vm["mape"], "lr": lr_now,
+               "val_rmse": vm["rmse"], "val_mape": vm["mape"], "lr": lr_now, **extra,
                "epoch_time_s": round(time.time() - t0, 1), "train_time_s": round(train_time, 1)}
         history.append(rec)
         log(f"Epoch {epoch + 1:3d} | train {train_loss:.4f} | val MAE {vm['mae']:.4f} "
-            f"RMSE {vm['rmse']:.4f} MAPE {vm['mape']:.2f}% | lr {lr_now:.1e} | "
+            f"RMSE {vm['rmse']:.4f} MAPE {vm['mape']:.2f}% | lr {lr_now:.1e} | {notes}"
             f"{rec['epoch_time_s']:.0f}s{' *' if improved else ''}")
 
         _atomic_save({"model": model.state_dict(), "optimizer": opt.state_dict(),
                       "scheduler": sched.state_dict() if sched is not None else None,
                       "epoch": epoch, "best_val": best_val, "bad_epochs": bad_epochs,
-                      "history": history, "batch_rng": data.train.generator.get_state(),
-                      "scaler": scaler.state_dict(), **model_meta},
+                      "history": history, "batches_done": batches_done,
+                      "batch_rng": data.train.generator.get_state(), **about},
                      last_path)
         with open(os.path.join(run_dir, "history.json"), "w") as f:
             json.dump(history, f, indent=1)
@@ -309,36 +400,42 @@ def fit(
             log(f"Early stopping at epoch {epoch + 1} (no val improvement for {cfg.patience} epochs)")
             break
 
-    # ---- Test with the best weights ------------------------------------
+    # ---- Score the best weights ----------------------------------------
     if os.path.exists(best_path):
         ck = torch.load(best_path, map_location=device, weights_only=False)
         model.load_state_dict(ck["model"])
         best_epoch = ck["epoch"] + 1
     else:
         best_epoch = len(history)
-    # final test pass in full precision (tf32 matmuls at most), whatever the
-    # training precision, so reported metrics carry no bf16 rounding noise
-    eval_precision = "tf32" if cfg.precision in ("bf16", "fp16") else cfg.precision
-    tp, tl = predict(model, data.test, scaler, device, eval_precision, cfg.max_eval_batches)
-    test = horizon_metrics(tp, tl, cfg.horizons, cfg.null_val)
-    log(format_horizon_table(test, title=f"TEST (best epoch {best_epoch})"))
-
-    if cfg.save_predictions:
-        save_predictions(os.path.join(run_dir, "test_predictions.npz"), tp, tl)
+    scores: dict[str, dict] = {}
+    for split in ("val", "test") if cfg.evaluate_test else ("val",):
+        scores[split], preds, labels = evaluate(model, data, device, eval_precision, cfg.horizons,
+                                                cfg.null_val, cfg.max_eval_batches, split)
+        name = "TEST" if split == "test" else "VALIDATION"
+        log(format_horizon_table(scores[split], title=f"{name} (best epoch {best_epoch})"))
+        if cfg.save_predictions:
+            save_predictions(os.path.join(run_dir, f"{split}_predictions.npz"), preds, labels, split)
 
     peak_mem = (torch.cuda.max_memory_allocated() / 2**30
                 if device.startswith("cuda") and torch.cuda.is_available() else None)
-    results = {
-        "test": {k: v for k, v in test.items() if k != "per_step"},
-        "test_per_step": test["per_step"],
+    results: dict[str, Any] = {}
+    for split, metrics in scores.items():
+        results[split] = {k: v for k, v in metrics.items() if k != "per_step"}
+        results[f"{split}_per_step"] = metrics["per_step"]
+    results |= {
         "best_epoch": best_epoch, "best_val_mae": best_val,
         "epochs_run": len(history), "params": n_params,
         "mean_epoch_time_s": float(np.mean([h["epoch_time_s"] for h in history])) if history else None,
         "peak_gpu_mem_gb": peak_mem,
         "train_config": {k: (list(v) if isinstance(v, tuple) else v) for k, v in asdict(cfg).items()},
-        "data": data.info,
+        "data": data.info, "environment": environment,
         **model_meta,
     }
+    if probe is not None:
+        bias = results["bias"] = {"windows": probe.num_samples, **health()}
+        log(f"Health check on {bias['windows']} training windows: {bias['share_above']:.1f}% of the readings above "
+            f"the forecast (healthy: 49 to 51.5), largest median miss of a speed band above 40 mph "
+            f"{bias['max_abs_miss_above_40']:.3f} (healthy: at most 0.15), of any band {bias['max_abs_miss']:.3f}")
     if extra_info:
         results.update(extra_info)
     with open(os.path.join(run_dir, "results.json"), "w") as f:

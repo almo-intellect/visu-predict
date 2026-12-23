@@ -1,0 +1,14 @@
+[
+ {"name": "METR-LA_v19_s42",       "args": "--dataset METR-LA --milestones 20 22 --epochs 24 --seed 42 --precision bf16 --health-windows 512 --no-test --save-predictions"},
+ {"name": "PEMS-BAY_v19_s42",      "args": "--dataset PEMS-BAY --milestones 10 14 --epochs 16 --seed 42 --precision bf16 --health-windows 512 --no-test --save-predictions"},
+ {"name": "METR-LA_v19_obs_s42",   "args": "--dataset METR-LA --scaler observed --milestones 20 22 --epochs 24 --seed 42 --precision bf16 --health-windows 512 --no-test --save-predictions"},
+ {"name": "PEMS-BAY_v19_lags_s42", "args": "--dataset PEMS-BAY --history-lags 288 2016 --milestones 10 14 --epochs 16 --seed 42 --precision bf16 --health-windows 512 --no-test --save-predictions"},
+ {"name": "METR-LA_v19_s43",       "args": "--dataset METR-LA --milestones 20 22 --epochs 24 --seed 43 --precision bf16 --health-windows 512 --no-test --save-predictions"},
+ {"name": "PEMS-BAY_v19_s43",      "args": "--dataset PEMS-BAY --milestones 10 14 --epochs 16 --seed 43 --precision bf16 --health-windows 512 --no-test --save-predictions"},
+ {"name": "METR-LA_v19_obs_s43",   "args": "--dataset METR-LA --scaler observed --milestones 20 22 --epochs 24 --seed 43 --precision bf16 --health-windows 512 --no-test --save-predictions"},
+ {"name": "PEMS-BAY_v19_lags_s43", "args": "--dataset PEMS-BAY --history-lags 288 2016 --milestones 10 14 --epochs 16 --seed 43 --precision bf16 --health-windows 512 --no-test --save-predictions"},
+ {"name": "METR-LA_v19_s44",       "args": "--dataset METR-LA --milestones 20 22 --epochs 24 --seed 44 --precision bf16 --health-windows 512 --no-test --save-predictions"},
+ {"name": "PEMS-BAY_v19_s44",      "args": "--dataset PEMS-BAY --milestones 10 14 --epochs 16 --seed 44 --precision bf16 --health-windows 512 --no-test --save-predictions"},
+ {"name": "METR-LA_v19_obs_s44",   "args": "--dataset METR-LA --scaler observed --milestones 20 22 --epochs 24 --seed 44 --precision bf16 --health-windows 512 --no-test --save-predictions"},
+ {"name": "PEMS-BAY_v19_lags_s44", "args": "--dataset PEMS-BAY --history-lags 288 2016 --milestones 10 14 --epochs 16 --seed 44 --precision bf16 --health-windows 512 --no-test --save-predictions"}
+]

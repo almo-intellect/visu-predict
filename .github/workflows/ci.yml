@@ -30,7 +30,7 @@ jobs:
           pip install -e ".[dev,legacy]"
 
       - name: Lint
-        run: ruff check src tests
+        run: ruff check src tests tools
 
       - name: Test
         run: pytest -q

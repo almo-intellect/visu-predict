@@ -4,7 +4,9 @@ Train, evaluate and baseline one model under the standard protocol.
 These functions back the ``visu-predict train / baselines / evaluate``
 commands (see :mod:`visu_predict.cli`). Each training run writes
 ``<out>/<run-name>/{train_log.txt, history.json, results.json, best.pt, last.pt}``
-and, with ``--save-predictions``, ``test_predictions.npz``.
+and, with ``--save-predictions``, ``val_predictions.npz`` and ``test_predictions.npz``.
+With ``--no-test`` only the validation split is scored, for choosing between variants;
+``evaluate --split test --record`` adds the test metrics when the choice is final.
 """
 
 import argparse
@@ -27,6 +29,7 @@ from .training import (
     load_checkpoint,
     naive_baselines,
     save_predictions,
+    seed_everything,
 )
 
 # STAEformer-style recipe per dataset: (weight_decay, milestones, max_epochs, patience)
@@ -43,7 +46,7 @@ MODEL_DEFAULTS: dict[str, Any] = {
     "t_layers": 3, "s_layers": 3, "dropout": 0.1, "norm_first": False, "graph_bias": False,
     "graph_max_hops": 6, "legacy_d_model": 256, "legacy_layers": 4, "legacy_heads": 8,
     "weather": False, "weather_file": None, "holidays": False, "holiday_country": None,
-    "history_lags": [],
+    "history_lags": [], "scaler": "all", "holdout_days": 0, "decoupled": False, "day_branch": False,
 }
 
 
@@ -57,7 +60,8 @@ def load_data(a: argparse.Namespace, eval_batch_size=None) -> STDataBundle:
         out_steps=a.out_steps, use_weather=a.weather, weather_file=a.weather_file,
         use_holidays=a.holidays, holiday_country=a.holiday_country,
         device=a.device, seed=a.seed, history_lags=a.history_lags,
-        eval_batch_size=eval_batch_size,
+        eval_batch_size=eval_batch_size, scaler=a.scaler, holdout_days=a.holdout_days,
+        day_input=getattr(a, "day_branch", False),      # a model option, which `baselines` does not have
     )
 
 
@@ -83,6 +87,7 @@ def make_model(a: argparse.Namespace, data: STDataBundle) -> torch.nn.Module:
         num_temporal_layers=a.t_layers, num_spatial_layers=a.s_layers,
         dropout=a.dropout, norm_first=a.norm_first, adj=data.adj,
         graph_bias=a.graph_bias, graph_max_hops=a.graph_max_hops,
+        decoupled=a.decoupled, day_branch=a.day_branch,
     )
 
 
@@ -106,8 +111,9 @@ def build_train_config(a: argparse.Namespace) -> STTrainConfig:
         milestones=tuple(pick(a.milestones, "milestones")), lr_decay=a.lr_decay,
         warmup_epochs=pick(a.warmup_epochs, "warmup_epochs"), clip_grad=a.clip_grad,
         loss=a.loss, precision=a.precision, seed=a.seed, compile=a.compile, resume=a.resume,
-        save_predictions=a.save_predictions, log_every=a.log_every,
+        save_predictions=a.save_predictions, evaluate_test=not a.no_test, log_every=a.log_every,
         max_train_batches=a.max_train_batches, max_eval_batches=a.max_eval_batches,
+        curriculum_batches=a.curriculum_batches, health_windows=a.health_windows,
     )
 
 
@@ -115,7 +121,7 @@ def default_run_name(a: argparse.Namespace) -> str:
     tag = a.model
     if a.model == "st_transformer":
         tag += ("_gb" if a.graph_bias else "") + ("_wx" if a.weather else "") + ("_hol" if a.holidays else "")
-        tag += "_hist" if a.history_lags else ""
+        tag += ("_hist" if a.history_lags else "") + ("_dec" if a.decoupled else "") + ("_day" if a.day_branch else "")
     return f"{a.dataset}_{tag}_s{a.seed}_{time.strftime('%Y%m%d_%H%M%S')}"
 
 
@@ -143,6 +149,8 @@ def run_baselines(a: argparse.Namespace) -> dict:
 def run_train(a: argparse.Namespace) -> dict:
     """Train one model with early stopping and report test metrics."""
     if a.model == "baselines":        # kept for queue files written for the old runner
+        if a.no_test:
+            raise SystemExit("the baselines are scored on the test split, which --no-test keeps unseen")
         return run_baselines(a)
     run_name = a.run_name or default_run_name(a)
     run_dir = os.path.join(a.out_dir, run_name)
@@ -154,6 +162,7 @@ def run_train(a: argparse.Namespace) -> dict:
     t0 = time.time()
     data = load_data(a)
     log(f"data: {json.dumps(data.info)} (loaded in {time.time() - t0:.1f}s)")
+    seed_everything(a.seed)           # before the model exists, so that a seed fixes the start weights too
     model = make_model(a, data)
     cfg = build_train_config(a)
     log(f"model: {type(model).__name__} with {count_parameters(model):,} parameters")
@@ -178,14 +187,22 @@ def _training_args(run_dir: str) -> dict[str, Any]:
 
 
 def run_evaluate(a: argparse.Namespace) -> dict:
-    """Re-score a trained run (or checkpoint) on the test split."""
+    """Re-score a trained run (or checkpoint) on the test or validation split. ``--record`` adds
+    the metrics to its results.json, unless they are there already."""
     ckpt = a.run if a.run.endswith((".pt", ".pth")) else os.path.join(a.run, "best.pt")
     if not os.path.exists(ckpt):
         raise SystemExit(f"checkpoint not found: {ckpt}")
     run_dir = os.path.dirname(os.path.abspath(ckpt))
+    results_path = os.path.join(run_dir, "results.json")
+    if a.record and (ckpt == a.run or not os.path.exists(results_path)):
+        raise SystemExit("--record needs the folder of a finished run: the metrics go into its results.json")
     ck = torch.load(ckpt, map_location="cpu", weights_only=False)
     saved = {**MODEL_DEFAULTS, **_training_args(run_dir)}
     info = ck.get("data", {}) or {}
+    if a.split is None and saved.get("no_test", ck.get("no_test")):
+        raise SystemExit("this run was trained with --no-test, so the test split may still be unseen: "
+                         "choose with --split val or --split test")
+    split = a.split or "test"
 
     # data options must match training; take them from the run unless overridden
     ns = argparse.Namespace(**saved)
@@ -195,6 +212,8 @@ def run_evaluate(a: argparse.Namespace) -> dict:
     ns.data_dir, ns.device, ns.seed = a.data_dir, a.device, saved.get("seed", 42)
     ns.batch_size = saved.get("batch_size", 16)
     ns.history_lags = saved.get("history_lags") or info.get("history_lags") or []
+    ns.scaler = info.get("scaler_readings") or saved["scaler"]
+    ns.day_branch = saved["day_branch"] or (ck.get("model_config") or {}).get("day_branch", False)
     data = load_data(ns, eval_batch_size=a.batch_size)
     if ns.weather and not data.exo_dim:
         raise SystemExit("this run was trained with --weather but no weather file was found in "
@@ -210,19 +229,26 @@ def run_evaluate(a: argparse.Namespace) -> dict:
               f"({data.scaler.mean:.4f}) - is this the same dataset file?")
 
     precision = a.precision or ("tf32" if a.device.startswith("cuda") else "fp32")
-    metrics, preds, labels = evaluate(model, data, a.device, precision)
-    print(format_horizon_table(metrics, title=f"{ns.dataset} | {os.path.basename(run_dir)} "
+    metrics, preds, labels = evaluate(model, data, a.device, precision, split=split)
+    split_name = "test" if split == "test" else "validation"
+    print(format_horizon_table(metrics, title=f"{ns.dataset} {split_name} | {os.path.basename(run_dir)} "
                                               f"(epoch {ck.get('epoch', -1) + 1})"))
     out = {k: v for k, v in metrics.items() if k != "per_step"}
-    ref_path = os.path.join(run_dir, "results.json")
-    if os.path.exists(ref_path):
-        with open(ref_path, encoding="utf-8") as f:
-            ref = json.load(f).get("test")
-        if ref and "all" in ref:
+    if os.path.exists(results_path):
+        with open(results_path, encoding="utf-8") as f:
+            results = json.load(f)
+        ref = results.get(split)
+        if ref and "all" in ref:                # a recorded result is compared, never replaced
             diff = out["all"]["mae"] - ref["all"]["mae"]
-            print(f"recorded test MAE {ref['all']['mae']:.4f}, now {out['all']['mae']:.4f} ({diff:+.4f})")
+            print(f"recorded {split_name} MAE {ref['all']['mae']:.4f}, now {out['all']['mae']:.4f} ({diff:+.4f})")
+        elif a.record:
+            results |= {split: out, f"{split}_per_step": metrics["per_step"]}
+            with open(results_path + ".tmp", "w") as f:
+                json.dump(results, f, indent=1)
+            os.replace(results_path + ".tmp", results_path)
+            print(f"{split_name} metrics added to {results_path}")
     if a.save_predictions:
-        save_predictions(a.save_predictions, preds, labels)
+        save_predictions(a.save_predictions, preds, labels, split)
         print(f"predictions -> {a.save_predictions}")
     if a.json:
         with open(a.json, "w") as f:

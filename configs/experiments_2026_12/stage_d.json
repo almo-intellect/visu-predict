@@ -1,0 +1,6 @@
+[
+ {"name": "METR-LA_v19_obs_s45", "args": "--dataset METR-LA --scaler observed --milestones 20 22 --epochs 24 --seed 45 --precision bf16 --health-windows 512 --no-test --save-predictions"},
+ {"name": "METR-LA_v19_s45",     "args": "--dataset METR-LA --milestones 20 22 --epochs 24 --seed 45 --precision bf16 --health-windows 512 --no-test --save-predictions"},
+ {"name": "METR-LA_v19_obs_s46", "args": "--dataset METR-LA --scaler observed --milestones 20 22 --epochs 24 --seed 46 --precision bf16 --health-windows 512 --no-test --save-predictions"},
+ {"name": "METR-LA_v19_s46",     "args": "--dataset METR-LA --milestones 20 22 --epochs 24 --seed 46 --precision bf16 --health-windows 512 --no-test --save-predictions"}
+]

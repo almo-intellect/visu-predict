@@ -1,0 +1,10 @@
+[
+ {"name": "METR-LA_c1_curriculum_s42", "args": "--dataset METR-LA --curriculum-batches 2000 --milestones 24 28 --epochs 30 --seed 42 --precision bf16 --health-windows 512 --no-test --save-predictions",
+  "note": "If B2 wins stage B, first add --scaler observed to the six METR-LA runs of this list. Do not pass it with --common: PEMS-BAY_c4 would get it too."},
+ {"name": "METR-LA_c2_decoupled_s42",  "args": "--dataset METR-LA --decoupled --milestones 20 22 --epochs 24 --seed 42 --precision bf16 --health-windows 512 --no-test --save-predictions"},
+ {"name": "METR-LA_c3_day_s42",        "args": "--dataset METR-LA --day-branch --milestones 20 22 --epochs 24 --seed 42 --precision bf16 --health-windows 512 --no-test --save-predictions"},
+ {"name": "PEMS-BAY_c4_holdout_s42",   "args": "--dataset PEMS-BAY --history-lags 288 2016 --holdout-days 19 --milestones 10 14 --epochs 16 --seed 42 --precision bf16 --health-windows 512 --no-test --save-predictions"},
+ {"name": "METR-LA_c1_curriculum_s43", "args": "--dataset METR-LA --curriculum-batches 2000 --milestones 24 28 --epochs 30 --seed 43 --precision bf16 --health-windows 512 --no-test --save-predictions"},
+ {"name": "METR-LA_c2_decoupled_s43",  "args": "--dataset METR-LA --decoupled --milestones 20 22 --epochs 24 --seed 43 --precision bf16 --health-windows 512 --no-test --save-predictions"},
+ {"name": "METR-LA_c3_day_s43",        "args": "--dataset METR-LA --day-branch --milestones 20 22 --epochs 24 --seed 43 --precision bf16 --health-windows 512 --no-test --save-predictions"}
+]

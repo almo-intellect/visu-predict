@@ -4,7 +4,7 @@ visu_predict.legacy - the V18 ``TrafficTransformer`` package (formerly ``traffic
 Kept so that earlier experiments stay reproducible and so the V18 model can be
 scored under the V19 benchmark protocol (``visu-predict train --model legacy``).
 It is not recommended for new work: under the standard protocol V18 is worse
-than simply repeating the last reading at 15 minutes (see docs/results.md).
+than simply repeating the last reading at 15 minutes on PEMS-BAY (see docs/results.md).
 Needs the optional dependencies: ``pip install "visu-predict[legacy]"``.
 
 Modules are organized in a strict layered dependency hierarchy:

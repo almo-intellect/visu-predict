@@ -18,7 +18,7 @@ followed by temporal self-attention (over the 12 steps of each sensor) and
 spatial self-attention (over all sensors at each step), and a "mixed"
 output projection that maps each sensor's (T x D) history to its 12-step
 forecast. This is the design family of STAEformer (Liu et al., CIKM 2023),
-re-implemented here with two optional extensions:
+re-implemented here with optional extensions:
 
 * ``graph_bias``: Graphormer-style structural prior for spatial attention -
   a learnable per-head bias indexed by shortest-path hop distance on the
@@ -26,10 +26,15 @@ re-implemented here with two optional extensions:
   plain full attention and learns how much topology to use.
 * ``exo_dim``: exogenous city-level covariates (weather, events) embedded per
   timestep and broadcast to all sensors.
+* ``decoupled``: blocks of one spatial and one temporal layer that split the
+  signal between them, instead of all temporal layers before all spatial ones.
+* ``day_branch``: a small convolution network that reads the last 24 hours of
+  every sensor and adds to the forecast.
 
-All weights except the node / adaptive embeddings are shared across sensors,
-so a trained backbone can be moved to a network with a different number of
-sensors by re-initialising only those embeddings (:meth:`STTransformer.adapt_to_graph`).
+All weights except the sensor embeddings (node, adaptive, those of ``decoupled``)
+are shared across sensors, so a trained backbone can be moved to a network with a
+different number of sensors by re-initialising only those embeddings
+(:meth:`STTransformer.adapt_to_graph`).
 """
 
 import math
@@ -152,6 +157,111 @@ class GraphDistanceBias(nn.Module):
         return b.permute(2, 0, 1).contiguous()                   # (H, N, N)
 
 
+class Subtract(nn.Module):
+    """Subtracts from the signal what a layer has found in it: ``LayerNorm(h - ReLU(Linear(found)))``."""
+
+    def __init__(self, dim: int) -> None:
+        super().__init__()
+        self.proj = nn.Linear(dim, dim)
+        self.norm = nn.LayerNorm(dim)
+
+    def forward(self, h: torch.Tensor, found: torch.Tensor) -> torch.Tensor:
+        return self.norm(h - F.relu(self.proj(found)))
+
+
+class Decoupling(nn.Module):
+    """Attention layers in blocks that split the signal, after D2STGNN (Shao et al., VLDB 2022).
+
+    In each block a gate, one value per token from the calendar and two sensor embeddings,
+    passes on the part of the signal that spreads between sensors. What the spatial layer finds
+    in it is subtracted, the rest goes through the temporal layer, and its result is subtracted
+    before the next block. The forecast is made from the results of all layers.
+    """
+
+    def __init__(self, num_nodes: int, in_steps: int, out_dim: int, dim: int, calendar_dim: int,
+                 num_blocks: int) -> None:
+        super().__init__()
+        self.sensor_embeddings = nn.ParameterList(
+            [nn.init.xavier_uniform_(nn.Parameter(torch.empty(num_nodes, 16))) for _ in range(2)])
+        self.gates = nn.ModuleList([
+            nn.Sequential(nn.Linear(calendar_dim + 2 * 16, 64), nn.ReLU(), nn.Linear(64, 1), nn.Sigmoid())
+            for _ in range(num_blocks)])
+        # one fewer than there are layers: nothing would read what the last one leaves
+        self.subtract = nn.ModuleList([Subtract(dim) for _ in range(2 * num_blocks - 1)])
+        self.branches = nn.ModuleList([
+            nn.Sequential(nn.Linear(dim, 32), nn.Flatten(2), nn.Linear(in_steps * 32, 256))
+            for _ in range(2 * num_blocks)])
+        self.head = nn.Sequential(nn.ReLU(), nn.Linear(256, 512), nn.ReLU(), nn.Linear(512, out_dim))
+
+    def forward(self, h: torch.Tensor, calendar: list[torch.Tensor], spatial_layers: nn.ModuleList,
+                temporal_layers: nn.ModuleList, bias: torch.Tensor | None = None) -> torch.Tensor:
+        """``h`` (B, T, N, D) and the calendar embeddings (B, T, K) -> (B, N, out_dim)."""
+        B, T, N, _ = h.shape
+        key = torch.cat([*(c[:, :, None, :].expand(B, T, N, -1) for c in calendar),
+                         *(e.expand(B, T, N, -1) for e in self.sensor_embeddings)], dim=-1)
+        found: list[torch.Tensor] = []
+        for i, gate in enumerate(self.gates):
+            if i > 0:
+                h = self.subtract[2 * i - 1](h, found[-1])
+            found.append(spatial_layers[i](gate(key) * h, axis=2, bias=bias))
+            h = self.subtract[2 * i](h, found[-1])
+            found.append(temporal_layers[i](h, axis=1))
+        # in fp32, like the output head of STTransformer
+        with torch.autocast(device_type=h.device.type, enabled=False):
+            return self.head(sum(branch(f.float().transpose(1, 2))
+                                 for branch, f in zip(self.branches, found, strict=True)))
+
+
+class Residual(nn.Module):
+    """``skip(x) + body(x)``, where the skip is ``x`` itself unless a module is given."""
+
+    def __init__(self, *body: nn.Module, skip: nn.Module | None = None) -> None:
+        super().__init__()
+        self.body = nn.Sequential(*body)
+        self.skip = nn.Identity() if skip is None else skip
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.skip(x) + self.body(x)
+
+
+class DayBranch(nn.Module):
+    """A second forecast from the last 24 hours of each sensor, after LHMformer (CIKM 2025).
+
+    Dilated convolutions along the day, then a linear map from its steps to the input steps of
+    the model. The result is joined with the model's adaptive embedding and goes through an MLP.
+    All weights are shared across sensors.
+    """
+
+    def __init__(self, steps_per_day: int, in_steps: int, out_dim: int, adaptive_dim: int) -> None:
+        super().__init__()
+
+        def block(channels: int, dilation: int, skip: nn.Module | None = None) -> Residual:
+            def conv(inputs: int) -> nn.Conv1d:
+                return nn.Conv1d(inputs, channels, kernel_size=3, padding=dilation, dilation=dilation)
+            return Residual(nn.GELU(), conv(4), nn.GELU(), conv(channels), skip=skip)
+
+        # With 288 steps per day, the last two blocks (dilation 512 and 1024) reach past both ends of the
+        # day and so work on each step alone. They are kept as published.
+        self.convs = nn.Sequential(*(block(4, 2 ** i) for i in range(10)), block(24, 2 ** 10, nn.Conv1d(4, 24, 1)))
+        self.time_proj = nn.Linear(steps_per_day, in_steps)
+        self.mlp = nn.Sequential(
+            nn.Linear(in_steps * (24 + adaptive_dim), 256),
+            *(Residual(nn.Linear(256, 256), nn.ReLU(), nn.Dropout(0.3)) for _ in range(2)))
+        self.out = nn.Linear(256, out_dim)
+
+    def forward(self, day: torch.Tensor, adaptive: torch.Tensor | None) -> torch.Tensor:
+        """``day`` (B, steps_per_day, N, 4) and the adaptive embedding (T, N, A) -> (B, N, out_dim)."""
+        B, S, N, C = day.shape
+        z = self.convs(day.permute(0, 2, 3, 1).reshape(B * N, C, S))        # one series per sensor
+        z = self.time_proj(z).transpose(1, 2).reshape(B, N, -1, 24)         # (B, N, T, 24)
+        if adaptive is not None:
+            z = torch.cat([z, adaptive.transpose(0, 1).expand(B, -1, -1, -1)], dim=-1)
+        z = self.mlp(z.flatten(2))
+        # in fp32, like the output head of STTransformer
+        with torch.autocast(device_type=z.device.type, enabled=False):
+            return self.out(z.float())
+
+
 # =============================================================================
 # STTransformer
 # =============================================================================
@@ -164,6 +274,7 @@ class STTransformer(nn.Module):
         tod (B, T)                time-of-day slot index
         dow (B, T)                day-type index
         exo (B, T, exo_dim)       optional exogenous covariates
+        day (B, S, N, 4)          last 24 hours (S = steps_per_day), only for ``day_branch``
     Output: (B, out_steps, N) in the scaled space (inverse-transform outside).
 
     The constructor arguments (except ``adj``) are kept in ``self.config`` and
@@ -195,6 +306,8 @@ class STTransformer(nn.Module):
         adj: np.ndarray | None = None,
         graph_bias: bool = False,
         graph_max_hops: int = 6,
+        decoupled: bool = False,
+        day_branch: bool = False,
     ) -> None:
         super().__init__()
         self.config: dict[str, Any] = {
@@ -207,7 +320,7 @@ class STTransformer(nn.Module):
             "feed_forward_dim": feed_forward_dim, "num_heads": num_heads,
             "num_temporal_layers": num_temporal_layers, "num_spatial_layers": num_spatial_layers,
             "dropout": dropout, "norm_first": norm_first, "graph_bias": graph_bias,
-            "graph_max_hops": graph_max_hops,
+            "graph_max_hops": graph_max_hops, "decoupled": decoupled, "day_branch": day_branch,
         }
         self.num_nodes = num_nodes
         self.in_steps = in_steps
@@ -254,8 +367,19 @@ class STTransformer(nn.Module):
             if adj is None:
                 raise ValueError("graph_bias=True requires an adjacency matrix")
             self.graph_bias = GraphDistanceBias(adj, num_heads, graph_max_hops)
-        self.final_norm = nn.LayerNorm(self.model_dim) if norm_first else nn.Identity()
-        self.output_proj = nn.Linear(in_steps * self.model_dim, out_steps * output_dim)
+        self.decoupling = None
+        if decoupled:
+            if num_temporal_layers != num_spatial_layers:
+                raise ValueError("decoupled=True needs as many temporal as spatial layers, not "
+                                 f"{num_temporal_layers} and {num_spatial_layers}")
+            self.decoupling = Decoupling(num_nodes, in_steps, out_steps * output_dim, self.model_dim,
+                                         tod_embedding_dim + dow_embedding_dim, num_spatial_layers)
+        else:
+            self.final_norm = nn.LayerNorm(self.model_dim) if norm_first else nn.Identity()
+            self.output_proj = nn.Linear(in_steps * self.model_dim, out_steps * output_dim)
+        self.day_branch = None
+        if day_branch:
+            self.day_branch = DayBranch(steps_per_day, in_steps, out_steps * output_dim, adaptive_embedding_dim)
 
     # ------------------------------------------------------------------
     def embed(self, x: torch.Tensor, tod: torch.Tensor, dow: torch.Tensor,
@@ -277,21 +401,29 @@ class STTransformer(nn.Module):
         return torch.cat(feats, dim=-1)
 
     def forward(self, x: torch.Tensor, tod: torch.Tensor, dow: torch.Tensor,
-                exo: torch.Tensor | None = None) -> torch.Tensor:
+                exo: torch.Tensor | None = None, day: torch.Tensor | None = None) -> torch.Tensor:
         B, T, N, _ = x.shape
         h = self.embed(x, tod, dow, exo)                          # (B, T, N, D)
-        for layer in self.temporal_layers:
-            h = layer(h, axis=1)
         bias = self.graph_bias() if self.graph_bias is not None else None
-        for layer in self.spatial_layers:
-            h = layer(h, axis=2, bias=bias)
-        h = self.final_norm(h)
-        out = h.transpose(1, 2).reshape(B, N, T * self.model_dim)
-        # Output head in fp32 even under bf16/fp16 autocast: predictions are
-        # scaled back by std (~10-20 mph), so bf16 rounding (~0.4 %) would add
-        # visible noise to MAE.
-        with torch.autocast(device_type=out.device.type, enabled=False):
-            out = self.output_proj(out.float())
+        if self.decoupling is not None:
+            calendar = [e(i) for e, i in ((self.tod_embedding, tod), (self.dow_embedding, dow)) if e is not None]
+            out = self.decoupling(h, calendar, self.spatial_layers, self.temporal_layers, bias)
+        else:
+            for layer in self.temporal_layers:
+                h = layer(h, axis=1)
+            for layer in self.spatial_layers:
+                h = layer(h, axis=2, bias=bias)
+            h = self.final_norm(h)
+            out = h.transpose(1, 2).reshape(B, N, T * self.model_dim)
+            # Output head in fp32 even under bf16/fp16 autocast: predictions are
+            # scaled back by std (~10-20 mph), so bf16 rounding (~0.4 %) would add
+            # visible noise to MAE.
+            with torch.autocast(device_type=out.device.type, enabled=False):
+                out = self.output_proj(out.float())
+        if self.day_branch is not None:
+            if day is None:
+                raise ValueError("model was built with day_branch=True but no day input given")
+            out = out + self.day_branch(day, self.adaptive_embedding)
         out = out.view(B, N, self.out_steps, self.output_dim)
         return out.transpose(1, 2).squeeze(-1)                   # (B, out, N)
 
@@ -307,15 +439,16 @@ class STTransformer(nn.Module):
                        freeze_shared: bool = False) -> "STTransformer":
         """Prepare a trained model for a different road network (transfer).
 
-        Only the sensor-specific parameters depend on N: the node embedding
-        and the spatio-temporal adaptive embedding are re-initialised for the
-        new sensors. Everything else - value/time embeddings, all attention
-        and feed-forward layers, the output head and the hop-distance bias
+        Only the sensor-specific parameters depend on N: the node embedding,
+        the spatio-temporal adaptive embedding and the two sensor embeddings
+        of ``decoupled`` are re-initialised for the new sensors. Everything
+        else - value/time embeddings, all attention and feed-forward layers,
+        the output head, the one-day branch and the hop-distance bias
         tables (indexed by graph distance, not by sensor) - is kept. With
         ``freeze_shared=True`` only the new sensor embeddings (and the graph
         bias tables) remain trainable, for few-shot fine-tuning.
         """
-        device = self.output_proj.weight.device
+        device = self.input_proj.weight.device
         self.num_nodes = num_nodes
         self.config["num_nodes"] = num_nodes
         if self.node_embedding is not None:
@@ -327,6 +460,10 @@ class STTransformer(nn.Module):
             self.adaptive_embedding = nn.Parameter(
                 torch.empty(self.in_steps, num_nodes, d, device=device))
             nn.init.xavier_uniform_(self.adaptive_embedding)
+        if self.decoupling is not None:
+            for i, old in enumerate(self.decoupling.sensor_embeddings):
+                new = nn.Parameter(torch.empty(num_nodes, old.shape[-1], device=device))
+                self.decoupling.sensor_embeddings[i] = nn.init.xavier_uniform_(new)
         if self.graph_bias is not None:
             if adj is None:
                 raise ValueError("model uses graph_bias: pass the target adjacency matrix")
@@ -338,6 +475,8 @@ class STTransformer(nn.Module):
             self.graph_bias = new
         if freeze_shared:
             keep = {id(p) for p in (self.node_embedding, self.adaptive_embedding) if p is not None}
+            if self.decoupling is not None:
+                keep |= {id(p) for p in self.decoupling.sensor_embeddings}
             if self.graph_bias is not None:
                 keep |= {id(p) for p in self.graph_bias.parameters()}
             for p in self.parameters():
