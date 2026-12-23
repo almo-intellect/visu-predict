@@ -16,7 +16,8 @@ All numbers below use the **test split of the standard protocol**:
 
 V19 rows are the mean ± sample standard deviation over training seeds: 42 to 46 on METR-LA and 42 to
 44 on PEMS-BAY. An "average of models" scores the mean of their forecasts. All setups were chosen on
-validation and scored on the test split once. Every run, with its options and metrics, is in
+validation and scored on the test split once. The [second model](architecture.md#a-second-model-d2stgnn),
+D2STGNN, was trained once. Every run, with its options and metrics, is in
 [`results/experiments_2026_12.json`](../results/experiments_2026_12.json). See
 [Reproducing](#reproducing) to train them again.
 
@@ -30,9 +31,16 @@ Test MAE:
 | V19, average of the 5 models | 2.605 | 2.909 | 3.275 | 2.882 |
 | V19, input scaled without the zeros (`--scaler observed`, 5 seeds) | 2.636 ± 0.008 | 2.949 ± 0.010 | 3.332 ± 0.018 | 2.922 ± 0.012 |
 | Average of all 10 models above | 2.599 | 2.901 | 3.267 | 2.874 |
+| D2STGNN, trained here (1 seed) | 2.556 | 2.905 | 3.349 | 2.875 |
+| **V19 + D2STGNN**, average of 2 models | 2.554 | 2.882 | 3.281 | **2.851** |
+| V19 + D2STGNN, average of 11 models | 2.538 | 2.868 | 3.272 | 2.837 |
 | V18 (previous VISU model) | 3.639 | 3.788 | 4.115 | 3.822 |
 | Historical average (training data) | 4.187 | 4.187 | 4.187 | 4.187 |
 | Persistence (repeat the last reading) | 4.017 | 5.094 | 6.795 | 5.140 |
+
+**V19 + D2STGNN** averages the forecasts of two different networks. That gains much more than a second V19 does: 0.071
+instead of 0.022 mph on validation. "2 models" is one V19 and D2STGNN, half each (mean over the five V19). "11 models"
+is all ten V19 and D2STGNN, which has the weight 0.6, chosen on validation.
 
 RMSE / MAPE:
 
@@ -42,6 +50,9 @@ RMSE / MAPE:
 | V19, average of the 5 models | 4.98 / 6.73% | 5.84 / 8.01% | 6.83 / 9.59% | 5.82 / 7.93% |
 | V19, input scaled without the zeros | 5.06 / 6.81% | 5.97 / 8.11% | 7.01 / 9.72% | 5.95 / 8.03% |
 | Average of all 10 models above | 4.96 / 6.71% | 5.82 / 7.98% | 6.81 / 9.56% | 5.80 / 7.91% |
+| D2STGNN, trained here | 4.90 / 6.49% | 5.93 / 7.90% | 7.07 / 9.63% | 5.90 / 7.79% |
+| **V19 + D2STGNN**, average of 2 models | 4.85 / 6.54% | 5.78 / 7.89% | 6.83 / 9.53% | 5.76 / 7.79% |
+| V19 + D2STGNN, average of 11 models | 4.81 / 6.48% | 5.76 / 7.84% | 6.81 / 9.49% | 5.73 / 7.74% |
 | V18 | 6.84 / 10.18% | 7.22 / 10.73% | 7.95 / 11.96% | 7.30 / 10.86% |
 | Persistence | 8.69 / 9.39% | 11.13 / 12.21% | 14.21 / 16.71% | 11.27 / 12.34% |
 
@@ -103,6 +114,8 @@ Test MAE at 15 / 30 / 60 minutes, as reported in each paper under the same proto
 | AutoSTF | KDD 2025 | 12 steps | 2.65 / 2.99 / 3.35 | 1.27 / 1.56 / 1.81 |
 | **V19 (mean over seeds)** | this repo | 12 steps | **2.64 / 2.95 / 3.33** | **1.30 / 1.60 / 1.87** |
 | V19, average of 5 and 3 models | this repo | 12 steps | 2.61 / 2.91 / 3.27 | 1.29 / 1.58 / 1.84 |
+| **V19 + D2STGNN**, average of 2 models | this repo | 12 steps | **2.55 / 2.88 / 3.28** | |
+| V19 + D2STGNN, average of 11 models | this repo | 12 steps | 2.54 / 2.87 / 3.27 | |
 | ST-SSDL | NeurIPS 2025 | 12 steps + weekly anchor | 2.60 / 2.96 / 3.37 | 1.26 / 1.57 / 1.86 |
 | STEP | KDD 2022 | 1 week | 2.61 / 2.96 / 3.37 | 1.26 / 1.55 / 1.79 |
 | STD-MAE | IJCAI 2024 | 3 days | 2.62 / 2.99 / 3.40 | 1.23 / 1.53 / 1.77 |
@@ -119,11 +132,15 @@ Test MAE at 15 / 30 / 60 minutes, as reported in each paper under the same proto
 - **METR-LA.** A single V19 model is 0.01 to 0.02 mph ahead of STAEformer, which has the same network
   design, at every horizon. At 60 minutes only MLCAFormer is ahead among the models with one hour of
   input. At 15 minutes V19 is still behind, by 0.08 mph against D2STGNN.
+- **METR-LA, V19 + D2STGNN.** The average of the two is lower than every single model with a comparable scoring
+  rule and one hour of input at 30 and 60 minutes (best: 2.90 and 3.30), and level with the best at 15 (TESTAM
+  2.54, D2STGNN 2.56).
+- **D2STGNN repeats its paper here:** 2.556 / 2.905 / 3.349 against 2.56 / 2.90 / 3.35.
 - **PEMS-BAY with one hour of input.** V19 is ahead of STAEformer and in the middle of the field.
   D2STGNN leads by 0.06 / 0.05 / 0.02 mph.
 - **PEMS-BAY with history.** V19 is level with STD-MAE at 30 minutes and better at 60. Only kNN-MTS
   reports lower values there. At 15 minutes STD-MAE and kNN-MTS lead by 0.04 mph.
-- **Averages of models** combine three to five models, while the papers report one. They do not count for
+- **Averages of models** combine two to eleven models, while the papers report one. They do not count for
   the ranking.
 - **Differences are small.** Since 2023 the leading models sit within about 0.05 mph of
   each other. Other authors' re-runs of one model move it by as much (see MegaCRN and TESTAM above).
@@ -247,6 +264,10 @@ visu-predict aggregate runs/ --corrected
 
 # averages of models
 visu-predict ensemble runs/METR-LA_v19_s*
+
+# V19 + D2STGNN
+visu-predict train --dataset METR-LA --model d2stgnn --precision fp32 --save-predictions --run-name METR-LA_d2stgnn_s42
+visu-predict ensemble runs/METR-LA_d2stgnn_s42 runs/METR-LA_v19_s42
 visu-predict ensemble runs/PEMS-BAY_v19_lags_s* --corrected
 ```
 
@@ -256,7 +277,7 @@ visu-predict ensemble runs/PEMS-BAY_v19_lags_s* --corrected
 - **How the published runs differ.** They were trained with `--no-test` and scored later with
   `visu-predict evaluate`, so that nothing could be chosen on the test split. The training is the same.
 - **Time.** Three runs at once took 25 to 35 minutes on an RTX 5090, with NVIDIA's sharing service. Expect
-  about 25 minutes for one run alone on an A100.
+  about 25 minutes for one run alone on an A100. D2STGNN took 37 minutes on an RTX 5090.
 - **Precision.** Test metrics are always computed in full precision.
 - **Version 0.2.0.** `configs/paper_runs.json` with the current package trains without the fault and
   scores differently. Only version 0.2.0 with PyTorch 2.11 repeats it.

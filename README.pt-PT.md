@@ -29,6 +29,7 @@ treinos com sementes (seeds) diferentes: cinco no METR-LA, três no PEMS-BAY.
 | **V19** | **2,64 / 2,95 / 3,33** | **1,30 / 1,60 / 1,87** |
 | **V19 + histórico** (ontem, semana anterior, últimos 14 dias) | | **1,27 / 1,53 / 1,75** |
 | V19, média das previsões das suas sementes | 2,61 / 2,91 / 3,27 | 1,29 / 1,58 / 1,84 |
+| **V19 + D2STGNN**, média das previsões dos 2 modelos | **2,55 / 2,88 / 3,28** | |
 | D2STGNN (VLDB 2022) | 2,56 / 2,90 / 3,35 | 1,24 / 1,55 / 1,85 |
 | STAEformer (CIKM 2023) | 2,65 / 2,97 / 3,34 | 1,31 / 1,62 / 1,88 |
 | Graph WaveNet (IJCAI 2019) | 2,69 / 3,07 / 3,53 | 1,30 / 1,63 / 1,95 |
@@ -40,6 +41,9 @@ treinos com sementes (seeds) diferentes: cinco no METR-LA, três no PEMS-BAY.
   dos parâmetros.
 - **Face à literatura:** entre os melhores modelos revistos por pares a 60 minutos no METR-LA, e cerca de
   0,1 mph atrás dos melhores a 15 minutos. Com histórico no PEMS-BAY, é segundo a 30 e a 60 minutos.
+- **Com um segundo modelo:** o pacote também treina o [D2STGNN](docs/architecture.md#a-second-model-d2stgnn), que se
+  baseia no grafo da rede viária. No METR-LA, a média das suas previsões com as de um V19 tem erros menores a 30 e
+  a 60 minutos do que qualquer modelo individual revisto por pares e comparável, e está ao nível dos melhores a 15.
 - **Treinado de novo em dezembro de 2026.** A versão 0.2.0 indicava 2,70 / 3,01 / 3,38 e
   1,35 / 1,65 / 1,90, porque o `--compile` tinha
   [estragado o treino](docs/architecture.md#training-with---compile).
@@ -100,6 +104,7 @@ Todos os comandos têm `--help`. Opções frequentes do `train`:
 | `--history-lags 288 2016` | junta as leituras da mesma hora do dia anterior e da semana anterior |
 | `--weather`, `--holidays` | entradas adicionais |
 | `--graph-bias` | informação da rede viária na atenção |
+| `--model d2stgnn` | treina o [D2STGNN](docs/architecture.md#a-second-model-d2stgnn), um modelo baseado na rede viária, para combinar com o V19 |
 | `--model legacy` | treina o V18 com o mesmo protocolo |
 | `--epochs`, `--lr` | altera a receita de treino |
 | `--no-test` | avalia só na validação, para [não tocar no teste](docs/architecture.md#choosing-on-validation-scoring-test-once) enquanto se comparam variantes |
@@ -115,7 +120,7 @@ visu-predict train --dataset MINHACIDADE
 ```
 
 As leituras iguais a `0` contam como em falta. A matriz de adjacência
-(`adj_MINHACIDADE.pkl` / `.npy`) só é necessária para `--graph-bias`. Para juntar
+(`adj_MINHACIDADE.pkl` / `.npy`) só é necessária para `--graph-bias` e `--model d2stgnn`. Para juntar
 meteorologia, indique a localização da rede:
 `visu-predict weather --datasets MINHACIDADE --lat -25.97 --lon 32.57 --tz Africa/Maputo`.
 
@@ -180,6 +185,7 @@ lançá-la depois de uma desconexão do Colab. As métricas dos treinos publicad
 src/visu_predict/
 ├── data.py          # dados do benchmark: janelas, divisão, normalização, calendário, meteorologia
 ├── model.py         # STTransformer (+ informação da rede viária, transferência para outras redes)
+├── d2stgnn.py       # D2STGNN, o segundo modelo
 ├── training.py      # ciclo de treino, paragem antecipada, checkpoints, avaliação, referências
 ├── metrics.py       # MAE / RMSE / MAPE com máscara, por horizonte
 ├── benchmark.py     # comandos train / baselines / evaluate

@@ -28,6 +28,7 @@ seeds: five on METR-LA, three on PEMS-BAY.
 | **V19** | **2.64 / 2.95 / 3.33** | **1.30 / 1.60 / 1.87** |
 | **V19 + history** (yesterday, last week, last 14 days) | | **1.27 / 1.53 / 1.75** |
 | V19, average of its seeds | 2.61 / 2.91 / 3.27 | 1.29 / 1.58 / 1.84 |
+| **V19 + D2STGNN**, average of 2 models | **2.55 / 2.88 / 3.28** | |
 | D2STGNN (VLDB 2022) | 2.56 / 2.90 / 3.35 | 1.24 / 1.55 / 1.85 |
 | STAEformer (CIKM 2023) | 2.65 / 2.97 / 3.34 | 1.31 / 1.62 / 1.88 |
 | Graph WaveNet (IJCAI 2019) | 2.69 / 3.07 / 3.53 | 1.30 / 1.63 / 1.95 |
@@ -39,6 +40,9 @@ seeds: five on METR-LA, three on PEMS-BAY.
   about half the parameters.
 - **Against the field:** among the best reviewed models at 60 minutes on METR-LA, and about 0.1 mph
   behind the best at 15 minutes. With history on PEMS-BAY, second at 30 and 60 minutes.
+- **With a second model:** the package can also train [D2STGNN](docs/architecture.md#a-second-model-d2stgnn), a network
+  that follows the road graph. On METR-LA its average with one V19 has lower errors at 30 and 60 minutes than any
+  reviewed single model with comparable scoring, and is level with the best at 15.
 - **Trained again in December 2026.** Version 0.2.0 reported 2.70 / 3.01 / 3.38 and 1.35 / 1.65 / 1.90,
   because `--compile` had [spoilt its training](docs/architecture.md#training-with---compile).
 
@@ -98,6 +102,7 @@ Every command has `--help`. Common `train` options:
 | `--history-lags 288 2016` | add the readings from the same time yesterday and last week |
 | `--weather`, `--holidays` | extra inputs |
 | `--graph-bias` | road-graph attention prior |
+| `--model d2stgnn` | train [D2STGNN](docs/architecture.md#a-second-model-d2stgnn), a road-graph network to average with V19 |
 | `--model legacy` | train V18 under the same protocol |
 | `--epochs`, `--lr` | override the training recipe |
 | `--no-test` | score validation only, so the test split [stays unseen](docs/architecture.md#choosing-on-validation-scoring-test-once) while variants are compared |
@@ -112,7 +117,7 @@ visu-predict train --dataset MYCITY
 ```
 
 Readings of `0` count as missing. An adjacency matrix (`adj_MYCITY.pkl` / `.npy`) is only
-needed for `--graph-bias`. To add weather, give the network's location:
+needed for `--graph-bias` and `--model d2stgnn`. To add weather, give the network's location:
 `visu-predict weather --datasets MYCITY --lat -25.97 --lon 32.57 --tz Africa/Maputo`.
 
 To start from a model trained on a large network, see
@@ -175,6 +180,7 @@ after a Colab disconnect. The metrics of the published runs are in [`results/`](
 src/visu_predict/
 ├── data.py          # benchmark data pipeline: windows, splits, scaling, calendar, weather
 ├── model.py         # STTransformer (+ graph prior, transfer to other networks)
+├── d2stgnn.py       # D2STGNN, the second model
 ├── training.py      # training loop, early stopping, checkpoints, evaluation, baselines
 ├── metrics.py       # masked MAE / RMSE / MAPE per horizon
 ├── benchmark.py     # train / baselines / evaluate commands

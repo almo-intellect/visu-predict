@@ -161,6 +161,38 @@ visu-predict aggregate runs/ --split val --corrected      # compare corrected ru
 In Python: `fit_correction(...)`, `Correction.apply(...)`, `save` and `load`, in
 [`calibration.py`](../src/visu_predict/calibration.py).
 
+## A second model: D2STGNN
+
+[D2STGNN](https://arxiv.org/abs/2206.09112) (Shao et al., VLDB 2022) works differently from V19. V19 compares
+all steps and all sensors with attention and forecasts all steps at once. D2STGNN follows the road graph and
+moves through time step by step. So its errors differ, and the two can be averaged:
+
+```bash
+visu-predict train --dataset METR-LA --model d2stgnn --save-predictions
+visu-predict ensemble runs/<D2STGNN run> runs/<V19 run> --weights 0.5 0.5
+```
+
+- **How it works.** Five layers split the signal of every sensor in two. A gate (clock time, weekday, sensor)
+  passes on the part that spreads between sensors. Graph convolutions over 3 steps model it, on one learned
+  graph and on two graphs made from each window, upstream and downstream along the roads. What is left is the
+  traffic of the sensor itself. A recurrent unit and attention along time model that. Both parts are carried
+  into the future, one state for every 3 steps, and the forecast is made from the sum over all layers.
+- **Settings.** Options that are left out follow the authors' settings for METR-LA: batch 32, Adam with
+  learning rate 0.002 (halved after epochs 1, 30, 38, 46, 54, 62 and 70), weight decay 1e-5, clipping at 5,
+  79 epochs. The loss starts with the first step and takes in one more every 6 epochs. On PEMS-BAY the
+  authors first train 30 epochs on all steps. That is not built in.
+- **What it needs.** The adjacency matrix, `adj_<dataset>.pkl` or `.npy`. `--history-lags`, `calibrate`,
+  `evaluate` and `aggregate` work as for V19. `--weather`, `--compile` (checked for V19 only) and the options
+  of V19's network are refused.
+- **Same network as the authors'.** [`d2stgnn.py`](../src/visu_predict/d2stgnn.py) was written after their
+  code. With the same weights both give the same forecasts and gradients on METR-LA windows (to 1e-13 mph in
+  double precision), and with dropout on the same average and spread.
+- **Size and time.** 0.39 M parameters on METR-LA, a third of V19. A training step takes 34 ms on an RTX 5090
+  (the authors' code: 58 ms), an epoch 28 s, the whole training about 37 minutes.
+- **Effect on METR-LA.** Trained once, it repeats the errors of its paper: 2.556 / 2.905 / 3.349 on test. Averaged
+  with one V19 the average error is 2.851, against 2.925 for one V19 and 2.874 for ten V19 averaged
+  ([all numbers](results.md#metr-la-207-sensors)). On PEMS-BAY it has not been trained.
+
 ## Choosing on validation, scoring test once
 
 Runs made with `--no-test` are compared on validation only. When the choice is final, the same
@@ -179,7 +211,8 @@ visu-predict ensemble runs/<run1> runs/<run2>
 
 - **`evaluate`** reads the test split of such a run only with `--split test`. `--record` adds the
   metrics to `results.json`, where `aggregate` looks for them. It never replaces recorded ones.
-- **`ensemble`** checks which split a prediction file belongs to and refuses the wrong one.
+- **`ensemble`** checks which split a prediction file belongs to and refuses the wrong one. `--weights` takes one
+  weight per run; choose them with `--split val`.
 
 ## Transfer to another network
 

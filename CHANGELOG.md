@@ -34,6 +34,10 @@ All new options are off by default.
   instead of fitting a new one. In Python: `fit_correction`, `Correction.apply`, `save` and `load`.
 - `aggregate --corrected` and `ensemble --corrected` use the corrected results, and
   `ensemble --split val` averages validation predictions.
+- **D2STGNN as a second model** (`train --model d2stgnn`, `visu_predict.D2STGNN`): a network that follows the
+  road graph (Shao et al., VLDB 2022), to be averaged with V19. Unset options follow its authors' settings.
+  Averaged with one V19 it lowers the METR-LA test error from 2.925 to 2.851.
+- `ensemble --weights`: one weight per run instead of a plain average.
 - Two experimental changes to the network. Neither improves V19 on METR-LA (validation, two seeds):
   - `--decoupled` (`STTransformer(decoupled=True)`): blocks of one spatial and one temporal layer
     that split the signal between them, after D2STGNN.
@@ -42,6 +46,8 @@ All new options are off by default.
     batch key `day`, from `load_st_benchmark(day_input=True)`.
 
 ### Changed
+- `--batch-size`, `--lr-decay`, `--clip-grad` and `--curriculum-batches` now depend on the model when they are
+  left out. For V19 and V18 nothing changes.
 - `train` sets the seed before it builds the model, so a seed now fixes the start weights too.
 - `aggregate` no longer averages runs trained with `--compile` and runs trained without it.
 - Prediction files hold the name of their split, and `ensemble` refuses those of another split.
