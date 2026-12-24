@@ -198,7 +198,9 @@ Readings of `0` count as missing. An adjacency matrix (`adj_MYCITY.pkl` / `.npy`
 needed for `--graph-bias` and `--model d2stgnn`. To add weather, give the network's location:
 `visu-predict weather --datasets MYCITY --lat -25.97 --lon 32.57 --tz Africa/Maputo`.
 
-To start from a model trained on a large network, see
+With only a few weeks of readings, start from a model of a large network: in a
+[test with Cape Town](docs/results.md#in-another-city-cape-town-and-maputo) that lowered the error by
+15% with one week and 4% with two. The steps are in
 [transfer to another network](docs/architecture.md#transfer-to-another-network). All file
 formats are in [DATA.md](DATA.md).
 

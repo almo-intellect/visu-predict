@@ -446,7 +446,9 @@ class STTransformer(nn.Module):
         the output head, the one-day branch and the hop-distance bias
         tables (indexed by graph distance, not by sensor) - is kept. With
         ``freeze_shared=True`` only the new sensor embeddings (and the graph
-        bias tables) remain trainable, for few-shot fine-tuning.
+        bias tables) remain trainable. Training all weights did better in
+        Cape Town, even with one week of readings (stage I in
+        docs/research/2026-12-v19-vs-sota/experiments.md).
         """
         device = self.input_proj.weight.device
         self.num_nodes = num_nodes

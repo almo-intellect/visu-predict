@@ -203,7 +203,9 @@ As leituras iguais a `0` contam como em falta. A matriz de adjacência
 meteorologia, indique a localização da rede:
 `visu-predict weather --datasets MINHACIDADE --lat -25.97 --lon 32.57 --tz Africa/Maputo`.
 
-Para partir de um modelo treinado numa rede grande, veja
+Com poucas semanas de leituras, compensa partir de um modelo de uma rede grande: num
+[ensaio com a Cidade do Cabo](docs/results.md#in-another-city-cape-town-and-maputo), o erro baixou
+15% com uma semana e 4% com duas. Os passos estão em
 [transferência para outra rede](docs/architecture.md#transfer-to-another-network). Os
 formatos dos ficheiros estão em [DATA.md](DATA.md).
 

@@ -1,0 +1,1713 @@
+{
+ "about": "Stage I of docs/research/2026-12-v19-vs-sota/experiments.md, 24 December 2026: V19 trained on METR-LA and PEMS-BAY and moved to Cape Town and Maputo: on hourly means for the hourly test, on 5-minute readings for the one station and for Maputo (there METR-LA, without station vectors). MAE in km/h, sd: sample standard deviation over seeds 42 to 44. The readings of both cities are not public. Settings were chosen on the validation period with seed 42 and all local data, the test period was scored once. The intervals of Cape Town, the averages of three models, the errors without 13 to 16 June and those without the fastest site in Maputo were calculated after that; nothing was chosen with them. transfer: all weights trained further; frozen: only the station vectors; scratch: random weights; zero: not trained in the city.",
+ "environment": {
+  "package": "0.2.0",
+  "torch": "2.11.0+cu128",
+  "cuda": "12.8",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "python": "3.12.3",
+  "commit": "a426a3e15f0f+local.c874582cf31e"
+ },
+ "data": {
+  "Cape Town, hourly": {
+   "stations": 113,
+   "stations left out": 14,
+   "first hour": "2022-04-01 00:00:00",
+   "last hour": "2022-06-30 23:00:00",
+   "missing": 0.1875,
+   "mean speed": 90.52
+  },
+  "Cape Town, one station, 5 minutes": {
+   "lanes": 4,
+   "steps": 8794,
+   "period": "January and February 2025"
+  },
+  "Maputo, surveys, 5 minutes": {
+   "blocks of about an hour": 45,
+   "sites": 16,
+   "steps": 583,
+   "missing": 0.0102,
+   "mean speed": 14.3
+  }
+ },
+ "chosen on validation": {
+  "Cape Town, hourly": {
+   "scratch": {
+    "starts from": "random weights",
+    "learning rate": 0.001,
+    "divided by 10 after epochs": [
+     20,
+     30
+    ]
+   },
+   "transfer": {
+    "starts from": "PEMS-BAY-1H",
+    "learning rate": 0.0003,
+    "divided by 10 after epochs": [
+     60,
+     90
+    ]
+   },
+   "frozen": {
+    "starts from": "PEMS-BAY-1H",
+    "learning rate": 0.001,
+    "divided by 10 after epochs": [
+     60,
+     90
+    ]
+   },
+   "zero": {
+    "starts from": "METR-LA-1H"
+   }
+  },
+  "Cape Town, one station, 5 minutes": {
+   "scratch": {
+    "starts from": "random weights",
+    "learning rate": 0.0001,
+    "divided by 10 after epochs": [
+     60,
+     90
+    ]
+   },
+   "transfer": {
+    "starts from": "METR-LA",
+    "learning rate": 0.0001,
+    "divided by 10 after epochs": [
+     60,
+     90
+    ]
+   }
+  },
+  "written": "2026-12-24 19:44:46 UTC"
+ },
+ "validation error of every setting, seed 42 (lr: learning rate, m20 / m60: divided by 10 after epochs 20 and 30 / 60 and 90)": {
+  "CPT_scratch_none_lr0.001_m20": 2.20231,
+  "CPT_scratch_none_lr0.0003_m20": 2.32855,
+  "CPT_scratch_none_lr0.0001_m20": 2.82389,
+  "CPT_scratch_none_lr0.001_m60": 2.21096,
+  "CPT_scratch_none_lr0.0003_m60": 2.28109,
+  "CPT_scratch_none_lr0.0001_m60": 2.3304,
+  "CPT_transfer_PEMS-BAY-1H_lr0.001_m20": 2.17422,
+  "CPT_transfer_PEMS-BAY-1H_lr0.0003_m20": 2.18801,
+  "CPT_transfer_PEMS-BAY-1H_lr0.0001_m20": 2.21835,
+  "CPT_transfer_PEMS-BAY-1H_lr0.001_m60": 2.18385,
+  "CPT_transfer_PEMS-BAY-1H_lr0.0003_m60": 2.17272,
+  "CPT_transfer_PEMS-BAY-1H_lr0.0001_m60": 2.21835,
+  "CPT_transfer_METR-LA-1H_lr0.001_m20": 2.29452,
+  "CPT_transfer_METR-LA-1H_lr0.0003_m20": 2.24176,
+  "CPT_transfer_METR-LA-1H_lr0.0001_m20": 2.22996,
+  "CPT_transfer_METR-LA-1H_lr0.001_m60": 2.29452,
+  "CPT_transfer_METR-LA-1H_lr0.0003_m60": 2.24176,
+  "CPT_transfer_METR-LA-1H_lr0.0001_m60": 2.22996,
+  "CPT_frozen_PEMS-BAY-1H_lr0.001_m20": 2.95963,
+  "CPT_frozen_PEMS-BAY-1H_lr0.0003_m20": 3.08009,
+  "CPT_frozen_PEMS-BAY-1H_lr0.0001_m20": 3.30233,
+  "CPT_frozen_PEMS-BAY-1H_lr0.001_m60": 2.916,
+  "CPT_frozen_PEMS-BAY-1H_lr0.0003_m60": 2.96475,
+  "CPT_frozen_PEMS-BAY-1H_lr0.0001_m60": 3.07733,
+  "CPT-one-station_scratch_none_lr0.001_m20": 4.22473,
+  "CPT-one-station_scratch_none_lr0.0003_m20": 4.15433,
+  "CPT-one-station_scratch_none_lr0.0001_m20": 4.18781,
+  "CPT-one-station_scratch_none_lr0.001_m60": 4.22473,
+  "CPT-one-station_scratch_none_lr0.0003_m60": 4.15433,
+  "CPT-one-station_scratch_none_lr0.0001_m60": 4.14296,
+  "CPT-one-station_transfer_PEMS-BAY_lr0.001_m20": 4.10172,
+  "CPT-one-station_transfer_PEMS-BAY_lr0.0003_m20": 3.99918,
+  "CPT-one-station_transfer_PEMS-BAY_lr0.0001_m20": 4.06796,
+  "CPT-one-station_transfer_PEMS-BAY_lr0.001_m60": 4.10172,
+  "CPT-one-station_transfer_PEMS-BAY_lr0.0003_m60": 3.99918,
+  "CPT-one-station_transfer_PEMS-BAY_lr0.0001_m60": 4.06528,
+  "CPT-one-station_transfer_METR-LA_lr0.001_m20": 3.9897,
+  "CPT-one-station_transfer_METR-LA_lr0.0003_m20": 3.97557,
+  "CPT-one-station_transfer_METR-LA_lr0.0001_m20": 3.98372,
+  "CPT-one-station_transfer_METR-LA_lr0.001_m60": 3.9897,
+  "CPT-one-station_transfer_METR-LA_lr0.0003_m60": 3.97557,
+  "CPT-one-station_transfer_METR-LA_lr0.0001_m60": 3.94245,
+  "CPT_zero_PEMS-BAY-1H": 6.77732,
+  "CPT_zero_METR-LA-1H": 5.94711
+ },
+ "starting models, validation MAE in mph, seeds 42 to 44": {
+  "PEMS-BAY-1H, V19, 12 hours": [
+   1.80485,
+   1.76698,
+   1.78803
+  ],
+  "PEMS-BAY-1H, V19, 24 hours": [
+   1.69385,
+   1.6636,
+   1.6617
+  ],
+  "PEMS-BAY-1H, V19 without station vectors, 12 hours": [
+   2.90142,
+   2.90237,
+   2.88576
+  ],
+  "METR-LA-1H, V19, 12 hours": [
+   3.03979,
+   3.0579,
+   3.07294
+  ],
+  "METR-LA-1H, V19 without station vectors, 12 hours": [
+   4.00851,
+   4.04094,
+   4.0201
+  ],
+  "METR-LA, 5 minutes, V19 without station vectors, for Maputo": [
+   3.20362,
+   3.20222,
+   3.19462
+  ]
+ },
+ "goals": [
+  {
+   "goal": "1. Cape Town, all data: transfer at least 2 % better than scratch, and in every seed",
+   "validation": "+0.9 %, better in 2 of 3 seeds",
+   "reached": false
+  },
+  {
+   "goal": "2. Cape Town, two weeks: transfer at least 5 % better than scratch, and better than same hour and weekday",
+   "validation": "+8.0 % and +13.9 %",
+   "reached": true
+  },
+  {
+   "goal": "3. Maputo, 15 minutes: best pretrained arm better than best simple reference, interval without 0",
+   "validation": "transfer against smoothing: +0.45 km/h (+0.03 to +1.25)",
+   "reached": false
+  }
+ ],
+ "Cape Town, hourly, 12 hours in and out": {
+  "all, about 9 weeks": {
+   "validation": {
+    "forecast windows": 216,
+    "readings": 260915,
+    "last reading": {
+     "1 h": 3.19265,
+     "2 h": 4.64941,
+     "3 h": 5.58012,
+     "6 h": 6.6708,
+     "12 h": 7.80105,
+     "average": 6.41018
+    },
+    "same hour and weekday": {
+     "1 h": 2.57,
+     "2 h": 2.56727,
+     "3 h": 2.56212,
+     "6 h": 2.51695,
+     "12 h": 2.55794,
+     "average": 2.54165
+    },
+    "one week earlier": {
+     "1 h": 2.87936,
+     "2 h": 2.8771,
+     "3 h": 2.87446,
+     "6 h": 2.82609,
+     "12 h": 2.85596,
+     "average": 2.84931
+    },
+    "zero": {
+     "1 h": 4.11877,
+     "1 h_sd": 0.02373,
+     "2 h": 5.30668,
+     "2 h_sd": 0.08224,
+     "3 h": 5.94472,
+     "3 h_sd": 0.10908,
+     "6 h": 6.48114,
+     "6 h_sd": 0.03107,
+     "12 h": 5.37657,
+     "12 h_sd": 0.03373,
+     "average": 5.94711,
+     "average_sd": 0.05427,
+     "each seed": [
+      6.00569,
+      5.89854,
+      5.9371
+     ]
+    },
+    "frozen": {
+     "1 h": 2.80621,
+     "1 h_sd": 0.03487,
+     "2 h": 2.86996,
+     "2 h_sd": 0.02086,
+     "3 h": 2.86626,
+     "3 h_sd": 0.0087,
+     "6 h": 2.84189,
+     "6 h_sd": 0.01471,
+     "12 h": 3.19416,
+     "12 h_sd": 0.04126,
+     "average": 2.90119,
+     "average_sd": 0.01907,
+     "each seed": [
+      2.916,
+      2.87968,
+      2.90789
+     ]
+    },
+    "scratch": {
+     "1 h": 2.05089,
+     "1 h_sd": 0.02395,
+     "2 h": 2.14434,
+     "2 h_sd": 0.03038,
+     "3 h": 2.1955,
+     "3 h_sd": 0.03291,
+     "6 h": 2.21885,
+     "6 h_sd": 0.04414,
+     "12 h": 2.32375,
+     "12 h_sd": 0.05075,
+     "average": 2.21916,
+     "average_sd": 0.04541,
+     "each seed": [
+      2.20231,
+      2.18458,
+      2.27058
+     ]
+    },
+    "transfer": {
+     "1 h": 2.02732,
+     "1 h_sd": 0.06176,
+     "2 h": 2.1323,
+     "2 h_sd": 0.06211,
+     "3 h": 2.16646,
+     "3 h_sd": 0.05044,
+     "6 h": 2.19553,
+     "6 h_sd": 0.03571,
+     "12 h": 2.33193,
+     "12 h_sd": 0.04857,
+     "average": 2.19901,
+     "average_sd": 0.04137,
+     "each seed": [
+      2.17272,
+      2.24669,
+      2.17762
+     ]
+    }
+   },
+   "test": {
+    "forecast windows": 432,
+    "readings": 423261,
+    "last reading": {
+     "1 h": 3.44709,
+     "2 h": 4.89706,
+     "3 h": 5.75245,
+     "6 h": 6.9423,
+     "12 h": 8.06579,
+     "average": 6.66555
+    },
+    "same hour and weekday": {
+     "1 h": 3.59184,
+     "2 h": 3.59519,
+     "3 h": 3.60146,
+     "6 h": 3.62513,
+     "12 h": 3.62257,
+     "average": 3.61794
+    },
+    "one week earlier": {
+     "1 h": 4.49311,
+     "2 h": 4.50087,
+     "3 h": 4.51035,
+     "6 h": 4.53837,
+     "12 h": 4.54477,
+     "average": 4.53196
+    },
+    "zero": {
+     "1 h": 4.51129,
+     "1 h_sd": 0.09337,
+     "2 h": 5.9161,
+     "2 h_sd": 0.2152,
+     "3 h": 6.62547,
+     "3 h_sd": 0.28466,
+     "6 h": 7.23374,
+     "6 h_sd": 0.20238,
+     "12 h": 6.11389,
+     "12 h_sd": 0.14831,
+     "average": 6.65179,
+     "average_sd": 0.19955,
+     "each seed": [
+      6.83717,
+      6.44059,
+      6.67759
+     ]
+    },
+    "frozen": {
+     "1 h": 3.98029,
+     "1 h_sd": 0.10243,
+     "2 h": 3.86174,
+     "2 h_sd": 0.08447,
+     "3 h": 3.89316,
+     "3 h_sd": 0.09056,
+     "6 h": 3.98855,
+     "6 h_sd": 0.08112,
+     "12 h": 4.35556,
+     "12 h_sd": 0.123,
+     "average": 4.02171,
+     "average_sd": 0.08229,
+     "each seed": [
+      4.10455,
+      4.0206,
+      3.93999
+     ]
+    },
+    "scratch": {
+     "1 h": 2.74421,
+     "1 h_sd": 0.01927,
+     "2 h": 2.97848,
+     "2 h_sd": 0.02744,
+     "3 h": 3.09152,
+     "3 h_sd": 0.03995,
+     "6 h": 3.24526,
+     "6 h_sd": 0.04818,
+     "12 h": 3.35437,
+     "12 h_sd": 0.02432,
+     "average": 3.19437,
+     "average_sd": 0.0337,
+     "each seed": [
+      3.15665,
+      3.20495,
+      3.22152
+     ]
+    },
+    "transfer": {
+     "1 h": 2.66132,
+     "1 h_sd": 0.04418,
+     "2 h": 2.95136,
+     "2 h_sd": 0.06744,
+     "3 h": 3.09319,
+     "3 h_sd": 0.09175,
+     "6 h": 3.32829,
+     "6 h_sd": 0.09588,
+     "12 h": 3.45586,
+     "12 h_sd": 0.13047,
+     "average": 3.247,
+     "average_sd": 0.11116,
+     "each seed": [
+      3.37451,
+      3.17055,
+      3.19593
+     ]
+    }
+   },
+   "transfer against scratch": {
+    "validation": {
+     "transfer better than scratch by, %": 0.91,
+     "95 % interval, whole days drawn again": [
+      -1.1,
+      3.34
+     ],
+     "days on which transfer is better": "5 of 10",
+     "average of the three scratch models": 2.16645,
+     "average of the three transfer models": 2.12456
+    },
+    "test": {
+     "transfer better than scratch by, %": -1.65,
+     "95 % interval, whole days drawn again": [
+      -4.45,
+      0.86
+     ],
+     "days on which transfer is better": "5 of 19",
+     "average of the three scratch models": 3.1366,
+     "average of the three transfer models": 3.15856
+    },
+    "test without 13 to 16 June": {
+     "same hour and weekday": 2.928,
+     "scratch": 2.68,
+     "transfer": 2.709,
+     "transfer better than scratch by, %": -1.1
+    }
+   }
+  },
+  "4 weeks": {
+   "validation": {
+    "forecast windows": 216,
+    "readings": 260915,
+    "last reading": {
+     "1 h": 3.19265,
+     "2 h": 4.64941,
+     "3 h": 5.58012,
+     "6 h": 6.6708,
+     "12 h": 7.80105,
+     "average": 6.41018
+    },
+    "same hour and weekday": {
+     "1 h": 2.58946,
+     "2 h": 2.5875,
+     "3 h": 2.58442,
+     "6 h": 2.52624,
+     "12 h": 2.57267,
+     "average": 2.55571
+    },
+    "one week earlier": {
+     "1 h": 2.9169,
+     "2 h": 2.91468,
+     "3 h": 2.91221,
+     "6 h": 2.8634,
+     "12 h": 2.89424,
+     "average": 2.88681
+    },
+    "frozen": {
+     "1 h": 2.78632,
+     "1 h_sd": 0.0264,
+     "2 h": 2.86607,
+     "2 h_sd": 0.0259,
+     "3 h": 2.87067,
+     "3 h_sd": 0.01165,
+     "6 h": 2.83305,
+     "6 h_sd": 0.03419,
+     "12 h": 3.19962,
+     "12 h_sd": 0.03602,
+     "average": 2.89734,
+     "average_sd": 0.02895,
+     "each seed": [
+      2.91046,
+      2.86416,
+      2.91741
+     ]
+    },
+    "scratch": {
+     "1 h": 2.14161,
+     "1 h_sd": 0.0457,
+     "2 h": 2.29179,
+     "2 h_sd": 0.07917,
+     "3 h": 2.29054,
+     "3 h_sd": 0.03949,
+     "6 h": 2.27183,
+     "6 h_sd": 0.01135,
+     "12 h": 2.38852,
+     "12 h_sd": 0.03636,
+     "average": 2.28104,
+     "average_sd": 0.01522,
+     "each seed": [
+      2.26398,
+      2.28591,
+      2.29323
+     ]
+    },
+    "transfer": {
+     "1 h": 2.06468,
+     "1 h_sd": 0.01223,
+     "2 h": 2.17274,
+     "2 h_sd": 0.00753,
+     "3 h": 2.20843,
+     "3 h_sd": 0.00695,
+     "6 h": 2.21956,
+     "6 h_sd": 0.01119,
+     "12 h": 2.35358,
+     "12 h_sd": 0.02125,
+     "average": 2.22559,
+     "average_sd": 0.01217,
+     "each seed": [
+      2.23875,
+      2.21476,
+      2.22325
+     ]
+    }
+   },
+   "test": {
+    "forecast windows": 432,
+    "readings": 423261,
+    "last reading": {
+     "1 h": 3.44709,
+     "2 h": 4.89706,
+     "3 h": 5.75245,
+     "6 h": 6.9423,
+     "12 h": 8.06579,
+     "average": 6.66555
+    },
+    "same hour and weekday": {
+     "1 h": 3.60724,
+     "2 h": 3.61123,
+     "3 h": 3.6179,
+     "6 h": 3.64051,
+     "12 h": 3.63995,
+     "average": 3.63465
+    },
+    "one week earlier": {
+     "1 h": 4.50378,
+     "2 h": 4.51156,
+     "3 h": 4.52098,
+     "6 h": 4.54918,
+     "12 h": 4.55609,
+     "average": 4.54298
+    },
+    "frozen": {
+     "1 h": 3.99198,
+     "1 h_sd": 0.09285,
+     "2 h": 3.88921,
+     "2 h_sd": 0.06334,
+     "3 h": 3.92783,
+     "3 h_sd": 0.06937,
+     "6 h": 4.03655,
+     "6 h_sd": 0.0642,
+     "12 h": 4.42383,
+     "12 h_sd": 0.14391,
+     "average": 4.06236,
+     "average_sd": 0.07139,
+     "each seed": [
+      4.14473,
+      4.02402,
+      4.01833
+     ]
+    },
+    "scratch": {
+     "1 h": 2.9068,
+     "1 h_sd": 0.0527,
+     "2 h": 3.11397,
+     "2 h_sd": 0.0795,
+     "3 h": 3.19994,
+     "3 h_sd": 0.08085,
+     "6 h": 3.35812,
+     "6 h_sd": 0.07943,
+     "12 h": 3.52648,
+     "12 h_sd": 0.05111,
+     "average": 3.31367,
+     "average_sd": 0.04454,
+     "each seed": [
+      3.3525,
+      3.26505,
+      3.32345
+     ]
+    },
+    "transfer": {
+     "1 h": 2.68694,
+     "1 h_sd": 0.04701,
+     "2 h": 2.95496,
+     "2 h_sd": 0.08442,
+     "3 h": 3.07962,
+     "3 h_sd": 0.06707,
+     "6 h": 3.28146,
+     "6 h_sd": 0.0496,
+     "12 h": 3.45098,
+     "12 h_sd": 0.0577,
+     "average": 3.21034,
+     "average_sd": 0.04571,
+     "each seed": [
+      3.19025,
+      3.26266,
+      3.17812
+     ]
+    }
+   },
+   "transfer against scratch": {
+    "validation": {
+     "transfer better than scratch by, %": 2.43,
+     "95 % interval, whole days drawn again": [
+      0.69,
+      4.14
+     ],
+     "days on which transfer is better": "8 of 10",
+     "average of the three scratch models": 2.17582,
+     "average of the three transfer models": 2.15903
+    },
+    "test": {
+     "transfer better than scratch by, %": 3.12,
+     "95 % interval, whole days drawn again": [
+      0.65,
+      5.69
+     ],
+     "days on which transfer is better": "15 of 19",
+     "average of the three scratch models": 3.22125,
+     "average of the three transfer models": 3.13109
+    },
+    "test without 13 to 16 June": {
+     "same hour and weekday": 3.018,
+     "scratch": 2.758,
+     "transfer": 2.736,
+     "transfer better than scratch by, %": 0.8
+    }
+   }
+  },
+  "2 weeks": {
+   "validation": {
+    "forecast windows": 216,
+    "readings": 260915,
+    "last reading": {
+     "1 h": 3.1946,
+     "2 h": 4.65331,
+     "3 h": 5.58601,
+     "6 h": 6.68267,
+     "12 h": 7.82343,
+     "average": 6.42277
+    },
+    "same hour and weekday": {
+     "1 h": 2.95348,
+     "2 h": 2.95304,
+     "3 h": 2.9524,
+     "6 h": 2.91708,
+     "12 h": 2.97768,
+     "average": 2.94327
+    },
+    "one week earlier": {
+     "1 h": 3.22147,
+     "2 h": 3.22109,
+     "3 h": 3.22036,
+     "6 h": 3.17708,
+     "12 h": 3.21899,
+     "average": 3.20156
+    },
+    "frozen": {
+     "1 h": 2.84022,
+     "1 h_sd": 0.01558,
+     "2 h": 3.00021,
+     "2 h_sd": 0.03208,
+     "3 h": 3.02401,
+     "3 h_sd": 0.03125,
+     "6 h": 3.00584,
+     "6 h_sd": 0.03095,
+     "12 h": 3.33271,
+     "12 h_sd": 0.03437,
+     "average": 3.04974,
+     "average_sd": 0.01029,
+     "each seed": [
+      3.04862,
+      3.04005,
+      3.06055
+     ]
+    },
+    "scratch": {
+     "1 h": 2.63675,
+     "1 h_sd": 0.14272,
+     "2 h": 2.69377,
+     "2 h_sd": 0.06168,
+     "3 h": 2.71328,
+     "3 h_sd": 0.04231,
+     "6 h": 2.75044,
+     "6 h_sd": 0.07428,
+     "12 h": 2.83732,
+     "12 h_sd": 0.02157,
+     "average": 2.75435,
+     "average_sd": 0.04457,
+     "each seed": [
+      2.70382,
+      2.78803,
+      2.77122
+     ]
+    },
+    "transfer": {
+     "1 h": 2.30352,
+     "1 h_sd": 0.03843,
+     "2 h": 2.4691,
+     "2 h_sd": 0.01454,
+     "3 h": 2.51004,
+     "3 h_sd": 0.01419,
+     "6 h": 2.52947,
+     "6 h_sd": 0.03746,
+     "12 h": 2.67915,
+     "12 h_sd": 0.08622,
+     "average": 2.53487,
+     "average_sd": 0.04411,
+     "each seed": [
+      2.58292,
+      2.52548,
+      2.49622
+     ]
+    }
+   },
+   "test": {
+    "forecast windows": 432,
+    "readings": 423261,
+    "last reading": {
+     "1 h": 3.44709,
+     "2 h": 4.89706,
+     "3 h": 5.75245,
+     "6 h": 6.9423,
+     "12 h": 8.06579,
+     "average": 6.66555
+    },
+    "same hour and weekday": {
+     "1 h": 4.3001,
+     "2 h": 4.30656,
+     "3 h": 4.31468,
+     "6 h": 4.3415,
+     "12 h": 4.34857,
+     "average": 4.33621
+    },
+    "one week earlier": {
+     "1 h": 4.63675,
+     "2 h": 4.64499,
+     "3 h": 4.6549,
+     "6 h": 4.6823,
+     "12 h": 4.6841,
+     "average": 4.67482
+    },
+    "frozen": {
+     "1 h": 4.10641,
+     "1 h_sd": 0.08308,
+     "2 h": 4.1282,
+     "2 h_sd": 0.04179,
+     "3 h": 4.18518,
+     "3 h_sd": 0.04052,
+     "6 h": 4.31664,
+     "6 h_sd": 0.05294,
+     "12 h": 4.6761,
+     "12 h_sd": 0.09113,
+     "average": 4.3275,
+     "average_sd": 0.04608,
+     "each seed": [
+      4.32336,
+      4.37552,
+      4.28363
+     ]
+    },
+    "scratch": {
+     "1 h": 3.3659,
+     "1 h_sd": 0.04834,
+     "2 h": 3.58951,
+     "2 h_sd": 0.0344,
+     "3 h": 3.68347,
+     "3 h_sd": 0.04848,
+     "6 h": 3.83283,
+     "6 h_sd": 0.08921,
+     "12 h": 3.91619,
+     "12 h_sd": 0.04907,
+     "average": 3.78904,
+     "average_sd": 0.05,
+     "each seed": [
+      3.82787,
+      3.80662,
+      3.73262
+     ]
+    },
+    "transfer": {
+     "1 h": 3.02958,
+     "1 h_sd": 0.03894,
+     "2 h": 3.36413,
+     "2 h_sd": 0.02178,
+     "3 h": 3.50081,
+     "3 h_sd": 0.03094,
+     "6 h": 3.70836,
+     "6 h_sd": 0.03005,
+     "12 h": 3.8455,
+     "12 h_sd": 0.03402,
+     "average": 3.62904,
+     "average_sd": 0.03449,
+     "each seed": [
+      3.66769,
+      3.60137,
+      3.61806
+     ]
+    }
+   },
+   "transfer against scratch": {
+    "validation": {
+     "transfer better than scratch by, %": 7.97,
+     "95 % interval, whole days drawn again": [
+      6.15,
+      10.61
+     ],
+     "days on which transfer is better": "10 of 10",
+     "average of the three scratch models": 2.62196,
+     "average of the three transfer models": 2.45594
+    },
+    "test": {
+     "transfer better than scratch by, %": 4.22,
+     "95 % interval, whole days drawn again": [
+      0.84,
+      7.0
+     ],
+     "days on which transfer is better": "16 of 19",
+     "average of the three scratch models": 3.65837,
+     "average of the three transfer models": 3.52713
+    },
+    "test without 13 to 16 June": {
+     "same hour and weekday": 3.746,
+     "scratch": 3.231,
+     "transfer": 3.168,
+     "transfer better than scratch by, %": 1.9
+    }
+   }
+  },
+  "1 week": {
+   "validation": {
+    "forecast windows": 216,
+    "readings": 260915,
+    "last reading": {
+     "1 h": 3.19457,
+     "2 h": 4.65326,
+     "3 h": 5.58593,
+     "6 h": 6.68252,
+     "12 h": 7.82312,
+     "average": 6.4226
+    },
+    "same hour and weekday": {
+     "1 h": 3.35903,
+     "2 h": 3.35977,
+     "3 h": 3.35885,
+     "6 h": 3.31639,
+     "12 h": 3.35311,
+     "average": 3.34045
+    },
+    "one week earlier": {
+     "1 h": 3.17363,
+     "2 h": 3.17304,
+     "3 h": 3.17186,
+     "6 h": 3.13112,
+     "12 h": 3.16988,
+     "average": 3.15446
+    },
+    "frozen": {
+     "1 h": 3.09034,
+     "1 h_sd": 0.09083,
+     "2 h": 3.27338,
+     "2 h_sd": 0.0756,
+     "3 h": 3.30166,
+     "3 h_sd": 0.06588,
+     "6 h": 3.25508,
+     "6 h_sd": 0.06418,
+     "12 h": 3.53769,
+     "12 h_sd": 0.05568,
+     "average": 3.29896,
+     "average_sd": 0.05548,
+     "each seed": [
+      3.35504,
+      3.2441,
+      3.29775
+     ]
+    },
+    "scratch": {
+     "1 h": 3.15193,
+     "1 h_sd": 0.09319,
+     "2 h": 3.29063,
+     "2 h_sd": 0.13668,
+     "3 h": 3.30321,
+     "3 h_sd": 0.08338,
+     "6 h": 3.17988,
+     "6 h_sd": 0.0717,
+     "12 h": 3.21757,
+     "12 h_sd": 0.11763,
+     "average": 3.20012,
+     "average_sd": 0.08219,
+     "each seed": [
+      3.19122,
+      3.12273,
+      3.28639
+     ]
+    },
+    "transfer": {
+     "1 h": 2.5047,
+     "1 h_sd": 0.03901,
+     "2 h": 2.71253,
+     "2 h_sd": 0.05486,
+     "3 h": 2.78738,
+     "3 h_sd": 0.04473,
+     "6 h": 2.81634,
+     "6 h_sd": 0.02632,
+     "12 h": 2.93836,
+     "12 h_sd": 0.05446,
+     "average": 2.79831,
+     "average_sd": 0.03772,
+     "each seed": [
+      2.8227,
+      2.75486,
+      2.81738
+     ]
+    }
+   },
+   "test": {
+    "forecast windows": 432,
+    "readings": 423261,
+    "last reading": {
+     "1 h": 3.44709,
+     "2 h": 4.89706,
+     "3 h": 5.75245,
+     "6 h": 6.9423,
+     "12 h": 8.06579,
+     "average": 6.66555
+    },
+    "same hour and weekday": {
+     "1 h": 4.42738,
+     "2 h": 4.43474,
+     "3 h": 4.44262,
+     "6 h": 4.46871,
+     "12 h": 4.48349,
+     "average": 4.46466
+    },
+    "one week earlier": {
+     "1 h": 4.64504,
+     "2 h": 4.6534,
+     "3 h": 4.66358,
+     "6 h": 4.68972,
+     "12 h": 4.69409,
+     "average": 4.68304
+    },
+    "frozen": {
+     "1 h": 4.23289,
+     "1 h_sd": 0.15657,
+     "2 h": 4.28838,
+     "2 h_sd": 0.18366,
+     "3 h": 4.36323,
+     "3 h_sd": 0.18795,
+     "6 h": 4.43973,
+     "6 h_sd": 0.16538,
+     "12 h": 4.78476,
+     "12 h_sd": 0.18579,
+     "average": 4.46207,
+     "average_sd": 0.15561,
+     "each seed": [
+      4.6287,
+      4.43697,
+      4.32053
+     ]
+    },
+    "scratch": {
+     "1 h": 4.13304,
+     "1 h_sd": 0.21325,
+     "2 h": 4.38985,
+     "2 h_sd": 0.26898,
+     "3 h": 4.45467,
+     "3 h_sd": 0.16426,
+     "6 h": 4.55337,
+     "6 h_sd": 0.13265,
+     "12 h": 4.41749,
+     "12 h_sd": 0.20747,
+     "average": 4.44554,
+     "average_sd": 0.17851,
+     "each seed": [
+      4.40204,
+      4.2928,
+      4.64178
+     ]
+    },
+    "transfer": {
+     "1 h": 3.1706,
+     "1 h_sd": 0.03852,
+     "2 h": 3.47891,
+     "2 h_sd": 0.01382,
+     "3 h": 3.65522,
+     "3 h_sd": 0.02409,
+     "6 h": 3.86932,
+     "6 h_sd": 0.02442,
+     "12 h": 3.91418,
+     "12 h_sd": 0.03834,
+     "average": 3.76363,
+     "average_sd": 0.00794,
+     "each seed": [
+      3.76041,
+      3.7578,
+      3.77266
+     ]
+    }
+   },
+   "transfer against scratch": {
+    "validation": {
+     "transfer better than scratch by, %": 12.56,
+     "95 % interval, whole days drawn again": [
+      7.75,
+      18.46
+     ],
+     "days on which transfer is better": "10 of 10",
+     "average of the three scratch models": 3.0651,
+     "average of the three transfer models": 2.70643
+    },
+    "test": {
+     "transfer better than scratch by, %": 15.34,
+     "95 % interval, whole days drawn again": [
+      11.37,
+      18.98
+     ],
+     "days on which transfer is better": "18 of 19",
+     "average of the three scratch models": 4.30581,
+     "average of the three transfer models": 3.65538
+    },
+    "test without 13 to 16 June": {
+     "same hour and weekday": 3.919,
+     "scratch": 3.899,
+     "transfer": 3.328,
+     "transfer better than scratch by, %": 14.6
+    }
+   }
+  }
+ },
+ "Cape Town, hourly, 24 hours in and out, all data": {
+  "validation": {
+   "forecast windows": 214,
+   "readings": 517068,
+   "last reading": {
+    "1 h": 3.23583,
+    "3 h": 5.65818,
+    "6 h": 6.85634,
+    "12 h": 7.86391,
+    "24 h": 4.01109,
+    "average": 6.55362
+   },
+   "same hour and weekday": {
+    "1 h": 2.60006,
+    "3 h": 2.59426,
+    "6 h": 2.58079,
+    "12 h": 2.52126,
+    "24 h": 2.59515,
+    "average": 2.56126
+   },
+   "one week earlier": {
+    "1 h": 2.89494,
+    "3 h": 2.88966,
+    "6 h": 2.88758,
+    "12 h": 2.82189,
+    "24 h": 2.89489,
+    "average": 2.86215
+   },
+   "scratch": {
+    "1 h": 2.18816,
+    "1 h_sd": 0.01877,
+    "3 h": 2.32806,
+    "3 h_sd": 0.03336,
+    "6 h": 2.33914,
+    "6 h_sd": 0.01917,
+    "12 h": 2.29537,
+    "12 h_sd": 0.02436,
+    "24 h": 2.34523,
+    "24 h_sd": 0.02652,
+    "average": 2.31212,
+    "average_sd": 0.01312,
+    "each seed": [
+     2.32268,
+     2.31625,
+     2.29743
+    ]
+   },
+   "transfer": {
+    "1 h": 2.08059,
+    "1 h_sd": 0.00516,
+    "3 h": 2.20428,
+    "3 h_sd": 0.0029,
+    "6 h": 2.23062,
+    "6 h_sd": 0.00809,
+    "12 h": 2.215,
+    "12 h_sd": 0.01348,
+    "24 h": 2.32518,
+    "24 h_sd": 0.0133,
+    "average": 2.2243,
+    "average_sd": 0.00709,
+    "each seed": [
+     2.2237,
+     2.21754,
+     2.23167
+    ]
+   }
+  },
+  "test": {
+   "forecast windows": 427,
+   "readings": 842204,
+   "last reading": {
+    "1 h": 3.39671,
+    "3 h": 5.66031,
+    "6 h": 6.81373,
+    "12 h": 7.97799,
+    "24 h": 5.29728,
+    "average": 6.84314
+   },
+   "same hour and weekday": {
+    "1 h": 3.54592,
+    "3 h": 3.55904,
+    "6 h": 3.57319,
+    "12 h": 3.61086,
+    "24 h": 3.6153,
+    "average": 3.60132
+   },
+   "one week earlier": {
+    "1 h": 4.42595,
+    "3 h": 4.44167,
+    "6 h": 4.45955,
+    "12 h": 4.5166,
+    "24 h": 4.53813,
+    "average": 4.50721
+   },
+   "scratch": {
+    "1 h": 2.88272,
+    "1 h_sd": 0.02558,
+    "3 h": 3.15464,
+    "3 h_sd": 0.02578,
+    "6 h": 3.26326,
+    "6 h_sd": 0.01851,
+    "12 h": 3.38328,
+    "12 h_sd": 0.00602,
+    "24 h": 3.45769,
+    "24 h_sd": 0.02279,
+    "average": 3.33333,
+    "average_sd": 0.00981,
+    "each seed": [
+     3.32209,
+     3.33774,
+     3.34017
+    ]
+   },
+   "transfer": {
+    "1 h": 2.70004,
+    "1 h_sd": 0.0445,
+    "3 h": 3.0387,
+    "3 h_sd": 0.01916,
+    "6 h": 3.1637,
+    "6 h_sd": 0.04137,
+    "12 h": 3.29874,
+    "12 h_sd": 0.04938,
+    "24 h": 3.42151,
+    "24 h_sd": 0.03211,
+    "average": 3.24199,
+    "average_sd": 0.03294,
+    "each seed": [
+     3.20576,
+     3.25008,
+     3.27014
+    ]
+   }
+  }
+ },
+ "Cape Town, one station, 5 minutes, all data": {
+  "validation": {
+   "forecast windows": 877,
+   "readings": 41628,
+   "last reading": {
+    "15 min": 5.43828,
+    "30 min": 5.94782,
+    "60 min": 6.67002,
+    "average": 5.97205
+   },
+   "same hour and weekday": {
+    "15 min": 4.89908,
+    "30 min": 4.89954,
+    "60 min": 4.90812,
+    "average": 4.8998
+   },
+   "scratch": {
+    "15 min": 4.0819,
+    "15 min_sd": 0.11155,
+    "30 min": 4.15749,
+    "30 min_sd": 0.13949,
+    "60 min": 4.21439,
+    "60 min_sd": 0.13773,
+    "average": 4.14079,
+    "average_sd": 0.11006,
+    "each seed": [
+     4.14296,
+     4.02966,
+     4.24976
+    ]
+   },
+   "transfer": {
+    "15 min": 4.0351,
+    "15 min_sd": 0.07829,
+    "30 min": 4.12562,
+    "30 min_sd": 0.17338,
+    "60 min": 4.3558,
+    "60 min_sd": 0.26365,
+    "average": 4.13165,
+    "average_sd": 0.17492,
+    "each seed": [
+     3.94245,
+     4.16501,
+     4.28748
+    ]
+   }
+  },
+  "test": {
+   "forecast windows": 1754,
+   "readings": 83268,
+   "last reading": {
+    "15 min": 5.50118,
+    "30 min": 5.83717,
+    "60 min": 6.24596,
+    "average": 5.81492
+   },
+   "same hour and weekday": {
+    "15 min": 5.88413,
+    "30 min": 5.88884,
+    "60 min": 5.91086,
+    "average": 5.89458
+   },
+   "scratch": {
+    "15 min": 4.14646,
+    "15 min_sd": 0.03251,
+    "30 min": 4.27672,
+    "30 min_sd": 0.07865,
+    "60 min": 4.41168,
+    "60 min_sd": 0.07348,
+    "average": 4.27549,
+    "average_sd": 0.04944,
+    "each seed": [
+     4.24983,
+     4.24417,
+     4.33249
+    ]
+   },
+   "transfer": {
+    "15 min": 4.11335,
+    "15 min_sd": 0.02182,
+    "30 min": 4.23091,
+    "30 min_sd": 0.03182,
+    "60 min": 4.34327,
+    "60 min_sd": 0.03452,
+    "average": 4.21033,
+    "average_sd": 0.02428,
+    "each seed": [
+     4.2307,
+     4.18346,
+     4.21684
+    ]
+   }
+  }
+ },
+ "Maputo, every site forecast without knowing it": {
+  "forecasts": {
+   "5 min": 2687,
+   "15 min": 1907,
+   "30 min": 822,
+   "all": 10399
+  },
+  "MAE": {
+   "last reading": {
+    "5 min": 1.65656,
+    "15 min": 1.81089,
+    "30 min": 1.89118,
+    "all": 1.76185
+   },
+   "mean of 30 minutes": {
+    "5 min": 1.42513,
+    "15 min": 1.58837,
+    "30 min": 1.82331,
+    "all": 1.56763
+   },
+   "exponential smoothing": {
+    "5 min": 1.3986,
+    "15 min": 1.55421,
+    "30 min": 1.7595,
+    "all": 1.52598
+   },
+   "ridge regression": {
+    "5 min": 1.40638,
+    "15 min": 1.57292,
+    "30 min": 1.79281,
+    "all": 1.54458
+   },
+   "zero": {
+    "5 min": 2.4782,
+    "15 min": 2.69512,
+    "30 min": 2.90774,
+    "all": 2.64899
+   },
+   "transfer": {
+    "5 min": 1.86191,
+    "15 min": 2.00533,
+    "30 min": 2.11656,
+    "all": 1.97195
+   },
+   "scratch": {
+    "5 min": 1.99402,
+    "15 min": 2.12244,
+    "30 min": 2.25432,
+    "all": 2.10417
+   }
+  },
+  "differences, below 0: the first is better, 95 % interval from drawing sites again": {
+   "zero - last reading": {
+    "5 min": [
+     0.822,
+     -0.081,
+     2.448
+    ],
+    "15 min": [
+     0.884,
+     -0.056,
+     2.601
+    ],
+    "30 min": [
+     1.017,
+     0.057,
+     2.702
+    ],
+    "all": [
+     0.887,
+     -0.049,
+     2.575
+    ]
+   },
+   "zero - mean of 30 minutes": {
+    "5 min": [
+     1.053,
+     0.134,
+     2.781
+    ],
+    "15 min": [
+     1.107,
+     0.153,
+     2.888
+    ],
+    "30 min": [
+     1.084,
+     0.084,
+     2.913
+    ],
+    "all": [
+     1.081,
+     0.135,
+     2.863
+    ]
+   },
+   "zero - exponential smoothing": {
+    "5 min": [
+     1.08,
+     0.152,
+     2.806
+    ],
+    "15 min": [
+     1.141,
+     0.173,
+     2.948
+    ],
+    "30 min": [
+     1.148,
+     0.151,
+     2.967
+    ],
+    "all": [
+     1.123,
+     0.166,
+     2.916
+    ]
+   },
+   "zero - ridge regression": {
+    "5 min": [
+     1.072,
+     0.156,
+     2.776
+    ],
+    "15 min": [
+     1.122,
+     0.18,
+     2.875
+    ],
+    "30 min": [
+     1.115,
+     0.156,
+     2.85
+    ],
+    "all": [
+     1.104,
+     0.171,
+     2.853
+    ]
+   },
+   "zero - scratch": {
+    "5 min": [
+     0.484,
+     -0.115,
+     1.566
+    ],
+    "15 min": [
+     0.573,
+     -0.044,
+     1.693
+    ],
+    "30 min": [
+     0.653,
+     -0.022,
+     1.801
+    ],
+    "all": [
+     0.545,
+     -0.078,
+     1.679
+    ]
+   },
+   "transfer - last reading": {
+    "5 min": [
+     0.205,
+     -0.207,
+     0.895
+    ],
+    "15 min": [
+     0.194,
+     -0.233,
+     0.912
+    ],
+    "30 min": [
+     0.225,
+     -0.131,
+     0.808
+    ],
+    "all": [
+     0.21,
+     -0.207,
+     0.906
+    ]
+   },
+   "transfer - mean of 30 minutes": {
+    "5 min": [
+     0.437,
+     0.016,
+     1.23
+    ],
+    "15 min": [
+     0.417,
+     -0.004,
+     1.192
+    ],
+    "30 min": [
+     0.293,
+     -0.112,
+     1.015
+    ],
+    "all": [
+     0.404,
+     -0.013,
+     1.179
+    ]
+   },
+   "transfer - exponential smoothing": {
+    "5 min": [
+     0.463,
+     0.041,
+     1.256
+    ],
+    "15 min": [
+     0.451,
+     0.026,
+     1.25
+    ],
+    "30 min": [
+     0.357,
+     -0.035,
+     1.071
+    ],
+    "all": [
+     0.446,
+     0.027,
+     1.232
+    ]
+   },
+   "transfer - ridge regression": {
+    "5 min": [
+     0.456,
+     0.044,
+     1.229
+    ],
+    "15 min": [
+     0.432,
+     0.037,
+     1.179
+    ],
+    "30 min": [
+     0.324,
+     -0.012,
+     0.95
+    ],
+    "all": [
+     0.427,
+     0.036,
+     1.165
+    ]
+   },
+   "transfer - scratch": {
+    "5 min": [
+     -0.132,
+     -0.265,
+     0.019
+    ],
+    "15 min": [
+     -0.117,
+     -0.219,
+     0.005
+    ],
+    "30 min": [
+     -0.138,
+     -0.206,
+     -0.08
+    ],
+    "all": [
+     -0.132,
+     -0.245,
+     0.004
+    ]
+   },
+   "transfer - zero": {
+    "5 min": [
+     -0.616,
+     -1.555,
+     -0.084
+    ],
+    "15 min": [
+     -0.69,
+     -1.701,
+     -0.119
+    ],
+    "30 min": [
+     -0.791,
+     -1.901,
+     -0.144
+    ],
+    "all": [
+     -0.677,
+     -1.689,
+     -0.109
+    ]
+   }
+  },
+  "sites, fastest first": [
+   {
+    "forecasts": 1044,
+    "last reading": 3.425,
+    "mean of 30 minutes": 2.953,
+    "exponential smoothing": 2.832,
+    "ridge regression": 3.064,
+    "zero": 11.847,
+    "transfer": 6.741,
+    "scratch": 6.327
+   },
+   {
+    "forecasts": 288,
+    "last reading": 2.297,
+    "mean of 30 minutes": 1.892,
+    "exponential smoothing": 1.879,
+    "ridge regression": 1.908,
+    "zero": 3.228,
+    "transfer": 2.013,
+    "scratch": 2.454
+   },
+   {
+    "forecasts": 338,
+    "last reading": 1.669,
+    "mean of 30 minutes": 1.289,
+    "exponential smoothing": 1.332,
+    "ridge regression": 1.318,
+    "zero": 1.737,
+    "transfer": 1.565,
+    "scratch": 1.65
+   },
+   {
+    "forecasts": 1173,
+    "last reading": 1.557,
+    "mean of 30 minutes": 1.693,
+    "exponential smoothing": 1.574,
+    "ridge regression": 1.576,
+    "zero": 2.069,
+    "transfer": 1.661,
+    "scratch": 1.914
+   },
+   {
+    "forecasts": 600,
+    "last reading": 1.633,
+    "mean of 30 minutes": 1.38,
+    "exponential smoothing": 1.395,
+    "ridge regression": 1.338,
+    "zero": 1.468,
+    "transfer": 1.411,
+    "scratch": 1.37
+   },
+   {
+    "forecasts": 516,
+    "last reading": 1.646,
+    "mean of 30 minutes": 1.478,
+    "exponential smoothing": 1.404,
+    "ridge regression": 1.382,
+    "zero": 1.572,
+    "transfer": 1.328,
+    "scratch": 1.519
+   },
+   {
+    "forecasts": 555,
+    "last reading": 2.506,
+    "mean of 30 minutes": 1.895,
+    "exponential smoothing": 1.925,
+    "ridge regression": 1.918,
+    "zero": 2.357,
+    "transfer": 1.913,
+    "scratch": 2.123
+   },
+   {
+    "forecasts": 286,
+    "last reading": 1.438,
+    "mean of 30 minutes": 1.102,
+    "exponential smoothing": 1.162,
+    "ridge regression": 1.212,
+    "zero": 1.305,
+    "transfer": 1.31,
+    "scratch": 1.419
+   },
+   {
+    "forecasts": 384,
+    "last reading": 2.295,
+    "mean of 30 minutes": 1.853,
+    "exponential smoothing": 1.881,
+    "ridge regression": 1.886,
+    "zero": 2.164,
+    "transfer": 2.001,
+    "scratch": 2.379
+   },
+   {
+    "forecasts": 594,
+    "last reading": 1.299,
+    "mean of 30 minutes": 1.096,
+    "exponential smoothing": 1.129,
+    "ridge regression": 1.151,
+    "zero": 1.221,
+    "transfer": 1.166,
+    "scratch": 1.167
+   },
+   {
+    "forecasts": 567,
+    "last reading": 1.296,
+    "mean of 30 minutes": 1.045,
+    "exponential smoothing": 1.043,
+    "ridge regression": 1.07,
+    "zero": 1.246,
+    "transfer": 1.147,
+    "scratch": 1.531
+   },
+   {
+    "forecasts": 792,
+    "last reading": 1.251,
+    "mean of 30 minutes": 1.213,
+    "exponential smoothing": 1.148,
+    "ridge regression": 1.093,
+    "zero": 1.202,
+    "transfer": 1.02,
+    "scratch": 1.38
+   },
+   {
+    "forecasts": 609,
+    "last reading": 1.284,
+    "mean of 30 minutes": 1.148,
+    "exponential smoothing": 1.116,
+    "ridge regression": 1.149,
+    "zero": 1.315,
+    "transfer": 1.293,
+    "scratch": 1.282
+   },
+   {
+    "forecasts": 786,
+    "last reading": 1.455,
+    "mean of 30 minutes": 1.407,
+    "exponential smoothing": 1.327,
+    "ridge regression": 1.292,
+    "zero": 1.452,
+    "transfer": 1.369,
+    "scratch": 1.67
+   },
+   {
+    "forecasts": 1273,
+    "last reading": 1.403,
+    "mean of 30 minutes": 1.326,
+    "exponential smoothing": 1.273,
+    "ridge regression": 1.3,
+    "zero": 1.341,
+    "transfer": 1.322,
+    "scratch": 1.468
+   },
+   {
+    "forecasts": 594,
+    "last reading": 1.636,
+    "mean of 30 minutes": 1.492,
+    "exponential smoothing": 1.473,
+    "ridge regression": 1.415,
+    "zero": 1.68,
+    "transfer": 1.647,
+    "scratch": 1.762
+   }
+  ],
+  "MAE without the fastest site": {
+   "last reading": 1.576,
+   "mean of 30 minutes": 1.413,
+   "exponential smoothing": 1.38,
+   "ridge regression": 1.375,
+   "zero": 1.623,
+   "transfer": 1.44,
+   "scratch": 1.633
+  }
+ }
+}
