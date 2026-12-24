@@ -47,7 +47,8 @@ D2STGNN são médias de três pares de modelos.
   baseia no grafo da rede viária. No METR-LA, e com histórico no PEMS-BAY, a média das suas previsões com as de um
   V19 tem erros menores a 30 e a 60 minutos do que qualquer modelo individual revisto por pares e comparável, e está
   ao nível dos melhores a 15. Sem histórico, o D2STGNN é em média o mais preciso dos dois, e
-  [dois D2STGNN são pelo menos tão bons como o par](docs/results.md#which-models-to-average).
+  [a média de dois treinos do D2STGNN](docs/results.md#which-models-to-average) tem um erro médio igual ou inferior ao
+  desta combinação.
 - **Treinado de novo em dezembro de 2026.** A versão 0.2.0 indicava 2,70 / 3,01 / 3,38 e
   1,35 / 1,65 / 1,90, porque o `--compile` tinha
   [estragado o treino](docs/architecture.md#training-with---compile).

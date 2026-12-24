@@ -1,5 +1,5 @@
 {
- "about": "Experiments of December 2026, docs/research/2026-12-v19-vs-sota/experiments.md. MAE and RMSE in mph, MAPE in %. Every started run that finished is here. Setups were chosen on validation and scored on the test set once. sd: sample standard deviation over seeds.",
+ "about": "Experiments of December 2026, docs/research/2026-12-v19-vs-sota/experiments.md. MAE and RMSE in mph, MAPE in %. Every started run that finished is here. Setups were chosen on validation and scored on the test set once. The averages of two models (seeds 42 to 44) were compared after that, and nothing was chosen with them. sd: sample standard deviation over seeds.",
  "environment": {
   "package": "0.2.0",
   "torch": "2.11.0+cu128",
@@ -1227,10 +1227,11 @@
   },
   "PEMS-BAY, three D2STGNN with history": {
    "runs": [
-    "h_PEMS-BAY_d2stgnn_s42",
-    "h_PEMS-BAY_d2stgnn_s43",
-    "h_PEMS-BAY_d2stgnn_s44"
+    "PEMS-BAY_d2stgnn_s42",
+    "PEMS-BAY_d2stgnn_s43",
+    "PEMS-BAY_d2stgnn_s44"
    ],
+   "correction of D2STGNN": "with history",
    "validation": {
     "15 min": {
      "mae": 1.23626
@@ -1270,13 +1271,14 @@
   },
   "PEMS-BAY, all three V19 with history and three D2STGNN": {
    "runs": [
-    "h_PEMS-BAY_d2stgnn_s42",
-    "h_PEMS-BAY_d2stgnn_s43",
-    "h_PEMS-BAY_d2stgnn_s44",
-    "h_PEMS-BAY_v19_lags_s42",
-    "h_PEMS-BAY_v19_lags_s43",
-    "h_PEMS-BAY_v19_lags_s44"
+    "PEMS-BAY_d2stgnn_s42",
+    "PEMS-BAY_d2stgnn_s43",
+    "PEMS-BAY_d2stgnn_s44",
+    "PEMS-BAY_v19_lags_s42",
+    "PEMS-BAY_v19_lags_s43",
+    "PEMS-BAY_v19_lags_s44"
    ],
+   "correction of D2STGNN": "with history",
    "weight of the three D2STGNN together": 0.6,
    "validation": {
     "15 min": {

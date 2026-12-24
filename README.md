@@ -45,7 +45,8 @@ seeds: five on METR-LA, three on PEMS-BAY. Averages with D2STGNN are means over 
   that follows the road graph. On METR-LA, and with history on PEMS-BAY, its average with one V19 has lower errors
   at 30 and 60 minutes than any reviewed single model with comparable scoring, and is level with the best at 15.
   Without history D2STGNN is on average the more accurate of the two, and
-  [two D2STGNN do at least as well as the pair](docs/results.md#which-models-to-average).
+  [two trainings of it, averaged](docs/results.md#which-models-to-average), have an average error at least as low as
+  this pair.
 - **Trained again in December 2026.** Version 0.2.0 reported 2.70 / 3.01 / 3.38 and 1.35 / 1.65 / 1.90,
   because `--compile` had [spoilt its training](docs/architecture.md#training-with---compile).
 

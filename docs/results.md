@@ -17,7 +17,8 @@ All numbers below use the **test split of the standard protocol**:
 Rows with ± are the mean and the sample standard deviation over training seeds. V19 was trained with seeds 42 to
 46 on METR-LA and 42 to 44 on PEMS-BAY, the [second model](architecture.md#a-second-model-d2stgnn), D2STGNN, with
 42 to 44 on both. An "average of models" scores the mean of their forecasts. All setups were chosen on validation
-and scored on the test split once. Every run, with its options and metrics, is in
+and scored on the test split once. Only the comparison in [Which models to average](#which-models-to-average) was
+added afterwards. Every run, with its options and metrics, is in
 [`results/experiments_2026_12.json`](../results/experiments_2026_12.json). See [Reproducing](#reproducing) to train
 them again.
 
@@ -40,8 +41,8 @@ Test MAE:
 | Persistence (repeat the last reading) | 4.017 | 5.094 | 6.795 | 5.140 |
 
 **V19 + D2STGNN** averages the forecasts of two different networks. "2 models" is one of each with the same seed, half
-each. "13 models" is all ten V19 and the three D2STGNN, which together have the weight 0.8, chosen on validation. Two
-D2STGNN do at least as well as such a pair here, see [Which models to average](#which-models-to-average).
+each. "13 models" is all ten V19 and the three D2STGNN, which together have the weight 0.8, chosen on validation. On
+average, two D2STGNN do at least as well as such a pair here, see [Which models to average](#which-models-to-average).
 
 RMSE / MAPE:
 
@@ -119,7 +120,7 @@ Average test error of two models, half each (mean over all pairs of the seeds 42
 
 - **With history, take one of each.** The two networks are about equally good there.
 - **With one hour of input, V19 adds little to D2STGNN.** Two D2STGNN are as good as the mix on PEMS-BAY and 0.009 mph
-  better on METR-LA. There the mix is ahead only at 60 minutes (3.277 against 3.300).
+  better on METR-LA. There they are ahead at 15 and 30 minutes, and the mix at 60 (3.277 against 3.300).
 - **Why.** Mixing always gains most: 0.050 mph over its members on METR-LA, against 0.033 with two D2STGNN and 0.027 with
   two V19. But with one hour of input D2STGNN alone is so much better than V19 that a second one is worth as much.
 - **Limits.** This comparison was made after the test split had been scored, and nothing was chosen with it. Validation

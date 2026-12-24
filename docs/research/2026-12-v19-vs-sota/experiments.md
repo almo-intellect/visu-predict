@@ -502,7 +502,7 @@ Every run with all its numbers: [results/experiments_2026_12.json](../../../resu
 ### Stage E, 23 December 2026: D2STGNN beside V19
 
 **In short.** D2STGNN reaches its published errors in this pipeline. Averaged with V19 it gives the best METR-LA
-result of this project, and two models are nearly as good as eleven.
+result up to then, and two models are nearly as good as eleven.
 
 **The network is that of the authors.** With the same weights, both codes give the same forecasts and gradients on
 METR-LA windows, to 1e-13 mph and 1e-14 (relative) in double precision. With dropout on, the average and the spread
@@ -597,8 +597,9 @@ new seeds also show what one seed could not: with one hour of input, a second D2
 networks belong together when days of history are used.
 
 **Training.** Four trainings at once on an RTX 5090, with NVIDIA's sharing service: 166 minutes, where one after the other
-would take about 230. USD 1.43 with set-up and scoring. All four models are healthy, with 50.0 to 50.4% of the training readings
-above the forecast. One limit was just missed: METR-LA seed 43 has a typical miss of 0.17 mph around 47 mph (limit 0.15).
+would take about 230. USD 1.43 with set-up and scoring. In all four models 50.0 to 50.4% of the training readings lie above
+the forecast (healthy). One model exceeds the other limit: METR-LA seed 43 has a typical miss of 0.17 mph around 47 mph
+(limit 0.15).
 
 **Validation error**, average over the 12 steps, seeds 42 to 44 (All V19: ten on METR-LA, three on PEMS-BAY):
 
@@ -627,8 +628,8 @@ above the forecast. One limit was just missed: METR-LA seed 43 has a typical mis
 
 - **The gain over one V19 is as expected:** 0.075 mph on METR-LA, 0.049 on PEMS-BAY and 0.029 with history. Stages E and F
   had 0.074, 0.051 and 0.030.
-- **The seeds of D2STGNN lie close together,** closer than expected: 0.003, 0.003 and 0.002 on the test set, and 0.010, 0.001 and
-  0.003 on validation. The expectation was 0.005 to 0.015.
+- **The seeds of D2STGNN lie close together,** on the test set closer than the expected 0.005 to 0.015: 0.003, 0.003 and
+  0.002. On validation the spread is 0.010, 0.001 and 0.003.
 
 **Which two models?** Three D2STGNN without any V19 came close to the average of all models. So two of the same kind were
 compared with one of each, half each. This was not in the plan and came after the test set had been scored. Nothing was
@@ -641,9 +642,9 @@ chosen with it. Average error over all pairs of the three seeds, validation | te
 | PEMS-BAY | 1.518 | 1.525 | 1.488 | 1.493 | 1.489 | 1.492 |
 | PEMS-BAY with history | 1.476 | 1.458 | 1.450 | 1.440 | 1.464 | 1.462 |
 
-- **With one hour of input V19 adds little to D2STGNN.** Two D2STGNN are level with one of each on PEMS-BAY and better on METR-LA
-  (0.019 on validation, 0.009 on test), except at 60 minutes. Beside three D2STGNN, the V19 models lower the test error by
-  0.010 and 0.008 mph.
+- **With one hour of input V19 adds little to D2STGNN.** On average two D2STGNN are level with one of each on PEMS-BAY and better
+  on METR-LA (0.019 on validation, 0.009 on test). At 60 minutes one of each is ahead on both. Beside three D2STGNN, the V19
+  models lower the test error by 0.010 and 0.008 mph.
 - **With history they need each other:** one of each is 0.018 better than two V19 and 0.022 better than two D2STGNN. All V19 beside
   three D2STGNN bring 0.025.
 - **Mixing always gains most over its members** (METR-LA: 0.050 mph, against 0.033 with two D2STGNN and 0.027 with two V19). With

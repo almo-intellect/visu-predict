@@ -32,9 +32,10 @@ from it are in [experiments.md](experiments.md), and their outcome comes first.
    | PEMS-BAY with history, against STEP | 1.227 / 1.499 / 1.728 | -0.035 / -0.049 / -0.053 |
 
    They are averages of two models, so they do not count as single models in a ranking.
-5. **V19 is needed beside D2STGNN only when history is used.** Average test error of one of each against two D2STGNN:
-   1.440 against 1.462 with history. With one hour of input two D2STGNN do as well or better: 1.493 against 1.492 on
-   PEMS-BAY, 2.850 against 2.841 on METR-LA.
+5. **V19 clearly helps D2STGNN only when history is used.** Average test error of one of each against two D2STGNN:
+   1.440 against 1.462 with history. With one hour of input there is little between them: 1.493 against 1.492 on
+   PEMS-BAY, 2.850 against 2.841 on METR-LA. They were compared after the test set had been scored, but validation says
+   the same.
 
 Expected and measured gain in average MAE (minus: worse). Changes were judged on validation:
 
@@ -49,7 +50,7 @@ Expected and measured gain in average MAE (minus: worse). Changes were judged on
 | One-day branch (METR-LA) | 0 to 0.03 | -0.190 trained from scratch, 0.006 added to a finished V19 |
 | One D2STGNN averaged with V19, against V19 models alone (METR-LA) | 0.02 to 0.06 | 0.040, and 0.037 on test |
 | The same on PEMS-BAY, with one hour of input / with history | 0.01 to 0.04 / 0 to 0.02 | 0.030 / 0.025, and 0.034 / 0.019 on test |
-| Three D2STGNN instead of one: METR-LA, PEMS-BAY, PEMS-BAY with history | not stated | 0.065, 0.040 and 0.034, and on test 0.055, 0.043 and 0.024 |
+| Three D2STGNN averaged with all V19, against V19 models alone: METR-LA, PEMS-BAY, PEMS-BAY with history | not stated | 0.065, 0.040 and 0.034, and on test 0.055, 0.043 and 0.024 |
 
 **From here on, the text is as it was before the experiments.** "V19" means the models of version 0.2.0.
 
