@@ -22,7 +22,8 @@ O repositório inclui:
 ## Resultados em resumo
 
 MAE de teste em mph a 15 / 30 / 60 minutos (quanto menor, melhor). As linhas V19 são médias de
-treinos com sementes (seeds) diferentes: cinco no METR-LA, três no PEMS-BAY.
+treinos com sementes (seeds) diferentes: cinco no METR-LA, três no PEMS-BAY. As combinações com o
+D2STGNN são médias de três pares de modelos.
 
 | Modelo | METR-LA | PEMS-BAY |
 |---|---|---|
@@ -45,7 +46,8 @@ treinos com sementes (seeds) diferentes: cinco no METR-LA, três no PEMS-BAY.
 - **Com um segundo modelo:** o pacote também treina o [D2STGNN](docs/architecture.md#a-second-model-d2stgnn), que se
   baseia no grafo da rede viária. No METR-LA, e com histórico no PEMS-BAY, a média das suas previsões com as de um
   V19 tem erros menores a 30 e a 60 minutos do que qualquer modelo individual revisto por pares e comparável, e está
-  ao nível dos melhores a 15.
+  ao nível dos melhores a 15. Sem histórico, o D2STGNN é em média o mais preciso dos dois, e
+  [dois D2STGNN são pelo menos tão bons como o par](docs/results.md#which-models-to-average).
 - **Treinado de novo em dezembro de 2026.** A versão 0.2.0 indicava 2,70 / 3,01 / 3,38 e
   1,35 / 1,65 / 1,90, porque o `--compile` tinha
   [estragado o treino](docs/architecture.md#training-with---compile).

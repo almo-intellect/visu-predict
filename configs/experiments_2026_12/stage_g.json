@@ -1,0 +1,6 @@
+[
+ {"name": "PEMS-BAY_d2stgnn_s43", "args": "--dataset PEMS-BAY --model d2stgnn --seed 43 --precision fp32 --epochs 79 --health-windows 512 --no-test --save-predictions"},
+ {"name": "METR-LA_d2stgnn_s43", "args": "--dataset METR-LA --model d2stgnn --seed 43 --precision fp32 --epochs 79 --health-windows 512 --no-test --save-predictions"},
+ {"name": "PEMS-BAY_d2stgnn_s44", "args": "--dataset PEMS-BAY --model d2stgnn --seed 44 --precision fp32 --epochs 79 --health-windows 512 --no-test --save-predictions"},
+ {"name": "METR-LA_d2stgnn_s44", "args": "--dataset METR-LA --model d2stgnn --seed 44 --precision fp32 --epochs 79 --health-windows 512 --no-test --save-predictions"}
+]

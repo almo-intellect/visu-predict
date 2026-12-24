@@ -21,7 +21,7 @@ The repository includes:
 ## Results at a glance
 
 Test MAE in mph at 15 / 30 / 60 minutes (lower is better). V19 rows are means over training
-seeds: five on METR-LA, three on PEMS-BAY.
+seeds: five on METR-LA, three on PEMS-BAY. Averages with D2STGNN are means over three pairs of models.
 
 | Model | METR-LA | PEMS-BAY |
 |---|---|---|
@@ -44,6 +44,8 @@ seeds: five on METR-LA, three on PEMS-BAY.
 - **With a second model:** the package can also train [D2STGNN](docs/architecture.md#a-second-model-d2stgnn), a network
   that follows the road graph. On METR-LA, and with history on PEMS-BAY, its average with one V19 has lower errors
   at 30 and 60 minutes than any reviewed single model with comparable scoring, and is level with the best at 15.
+  Without history D2STGNN is on average the more accurate of the two, and
+  [two D2STGNN do at least as well as the pair](docs/results.md#which-models-to-average).
 - **Trained again in December 2026.** Version 0.2.0 reported 2.70 / 3.01 / 3.38 and 1.35 / 1.65 / 1.90,
   because `--compile` had [spoilt its training](docs/architecture.md#training-with---compile).
 
