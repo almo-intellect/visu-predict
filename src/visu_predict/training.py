@@ -269,6 +269,7 @@ def fit(
     log(f"environment: {json.dumps(environment)}")      # for every session: a resumed run may have moved
 
     if device.startswith("cuda"):
+        torch.cuda.reset_peak_memory_stats()        # one process may train several networks, as for a V20
         allow_tf32 = cfg.precision in ("tf32", "bf16", "fp16")
         torch.backends.cuda.matmul.allow_tf32 = allow_tf32
         torch.backends.cudnn.allow_tf32 = allow_tf32

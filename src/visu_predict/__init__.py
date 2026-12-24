@@ -1,10 +1,17 @@
 """
 VISU Predict: traffic forecasting for road sensor networks.
 
-V19 of the VISU traffic model: a node-level spatio-temporal Transformer
-(STAEformer family) evaluated under the standard METR-LA / PEMS-BAY protocol.
+V20 of the VISU traffic model joins two networks: V19, a node-level spatio-temporal
+Transformer (STAEformer family), and D2STGNN, which follows the road graph. Both are
+evaluated under the standard METR-LA / PEMS-BAY protocol.
 
-Quick use from Python::
+Forecast with a trained model (``visu-predict train --model v20``)::
+
+    from visu_predict import V20
+
+    table = V20.load("runs/<run>").forecast(readings)       # the last readings in, the next hour out
+
+Train V19 from Python::
 
     from visu_predict import STTrainConfig, STTransformer, fit, load_st_benchmark
 
@@ -16,7 +23,7 @@ Quick use from Python::
 The previous model (V18 ``TrafficTransformer``) lives in :mod:`visu_predict.legacy`.
 """
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 from .calibration import Correction, fit_correction
 from .d2stgnn import D2STGNN
@@ -24,9 +31,11 @@ from .data import STDataBundle, ZScoreScaler, load_st_benchmark
 from .metrics import horizon_metrics, masked_mae_loss, masked_metrics
 from .model import GraphDistanceBias, STTransformer, build_model
 from .training import STTrainConfig, evaluate, fit, load_checkpoint, naive_baselines, predict
+from .v20 import V20
 
 __all__ = [
     "D2STGNN",
+    "V20",
     "Correction",
     "GraphDistanceBias",
     "STDataBundle",

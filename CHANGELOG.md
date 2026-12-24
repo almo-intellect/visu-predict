@@ -7,9 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-All new options are off by default.
+## [0.3.0] - 2026-12-24 - V20
+
+**V20 joins V19 and D2STGNN in one model.** Average test MAE 2.850 on METR-LA (V19 alone 2.925), 1.493 on PEMS-BAY (1.542)
+and 1.440 there with history (1.469). `train` without `--model v20` still trains V19, and all new options are off by default.
 
 ### Added
+- **`train --model v20`**: one command trains both networks, fits their corrections with history if `--history-lags` is given,
+  joins them in one file, `v20.pt`, and scores the result.
+- **`forecast`**: the next hour of every sensor from a CSV of readings. In Python: `V20.load(...).forecast(table)`.
+- **`combine`** makes a V20 from runs that are trained already. `evaluate` and `aggregate` work with V20 runs, too.
 - Validation-only scoring, so the test split stays unseen while variants are compared:
   `train --no-test`, `evaluate --split val` and `aggregate --split val`. `results.json` now
   also holds the validation metrics (`val`, `val_per_step`), and `--save-predictions` also
