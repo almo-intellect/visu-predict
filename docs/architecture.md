@@ -195,7 +195,8 @@ visu-predict ensemble runs/<D2STGNN run> runs/<V19 run> --weights 0.5 0.5
 - **Size and time.** 0.39 M parameters on METR-LA and 0.40 M on PEMS-BAY, less than a third of V19. The whole training takes
   37 and 78 minutes on an RTX 5090. A step takes 34 and 47 ms there (the authors' code: 58 and 91 ms).
 - **History.** `visu-predict calibrate runs/<D2STGNN run> --history on` adds the last 14 days after training. Such a
-  result must be listed with 14 days of input.
+  result must be listed with 14 days of input. Trained with `--history-lags 288 2016` on top, like V19, one D2STGNN gets better by
+  another 0.013 mph on PEMS-BAY (1.467) and the average with one V19 by 0.003 (1.437).
 - **Effect.** With one hour of input D2STGNN alone is more accurate than V19 on average, with history the two are about
   equal. The average of the two beats both. Average test error, means over the seeds ([all numbers](results.md)):
 
@@ -239,21 +240,39 @@ little history:
 ```python
 from visu_predict import load_checkpoint, load_st_benchmark, fit, STTrainConfig
 
-model, _, _ = load_checkpoint("runs/PEMS-BAY_st_base/best.pt")
-target = load_st_benchmark("data", "MYCITY")
-model.adapt_to_graph(target.num_nodes, adj=target.adj, freeze_shared=True)
-fit(model, target, STTrainConfig(max_epochs=50, lr=1e-3), run_dir="runs/mycity_transfer", device="cuda")
+model, _, _ = load_checkpoint("runs/PEMS-BAY_v19_s42/best.pt")
+target = load_st_benchmark("data", "MYCITY", scaler="observed", device="cuda")
+model.adapt_to_graph(target.num_nodes, adj=target.adj)
+fit(model, target, STTrainConfig(lr=3e-4, milestones=(60, 90)), run_dir="runs/mycity_transfer", device="cuda")
 ```
 
 `adapt_to_graph` re-initialises the node and adaptive embeddings, and the two sensor embeddings
 of `--decoupled`, for the new sensor count. It keeps every attention and feed-forward layer, the
-output head and the hop-distance bias tables. With `freeze_shared=True` only the new embeddings
-(and the graph-bias tables) train, for few-shot fine-tuning. Unfreeze later for full fine-tuning
-(`p.requires_grad = True`).
+output head and the hop-distance bias tables.
+
+- **When it is worth it.** In a [test with Cape Town](results.md#in-another-city-cape-town-and-maputo) a start from PEMS-BAY
+  lowered the test error by 15% with one week of readings, by 3 to 4% with two to four weeks, and not with nine.
+- **What it takes.** At least a week of readings to train on, and about another for validation. The standard split keeps only 10%
+  for validation, two days of three weeks. With so little data set the shares yourself: `split_ratios=(0.4, 0.4, 0.2)` in
+  `load_st_benchmark` makes eight, eight and four days of them. Without any training in the new city the model fails.
+- **Train all weights.** `freeze_shared=True` trains only the new embeddings (and the graph-bias tables). In that test it was
+  about as good as the mean of the same hour and weekday with one or two weeks of readings, and 11 to 14% worse with four or nine
+  ([stage I](research/2026-12-v19-vs-sota/experiments.md#stage-i-24-december-2026-from-california-to-cape-town-and-maputo)).
 
 Source and target must share the same time resolution (the time-of-day embedding has one entry
 per slot of the day, 288 for 5-minute data) and the same input options: history lags,
-holidays, weather and the one-day branch.
+holidays, weather and the one-day branch. For a city with hourly data, make hourly means of the
+large network and train on them first (`visu-predict train --dataset PEMS-BAY-1H --scaler observed`):
+
+```python
+import pandas as pd
+
+readings = pd.read_csv("data/PEMS-BAY.csv", index_col=0, parse_dates=True)
+hours = readings.where(readings > 0).resample("1h")
+hours.mean().where(hours.count() >= 6, 0).to_csv("data/PEMS-BAY-1H.csv")    # 0: fewer than 6 of 12 readings
+```
+
+The package names every step as if it were 5 minutes. With hourly data its "15 min", "30 min" and "60 min" are 3, 6 and 12 hours.
 
 ## Why V18 was replaced
 

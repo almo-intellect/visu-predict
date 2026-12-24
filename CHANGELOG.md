@@ -38,7 +38,12 @@ All new options are off by default.
   road graph (Shao et al., VLDB 2022), to be averaged with V19. Unset options follow its authors' settings.
   Averaged with one V19 it lowers the test error from 2.925 to 2.850 on METR-LA, from 1.542 to 1.493 on PEMS-BAY
   and from 1.469 to 1.440 on PEMS-BAY with history (three seeds). With one hour of input an average of two D2STGNN does as well.
+  Trained with `--history-lags` and corrected with the last 14 days (`calibrate`), one D2STGNN reaches 1.467 on PEMS-BAY, and
+  1.437 averaged with one V19 treated the same way.
 - `ensemble --weights`: one weight per run instead of a plain average.
+- A test in other cities: V19 started from a Californian model against V19 from random weights, in Cape Town with one to nine
+  weeks of readings (start: PEMS-BAY) and at 16 survey sites in Maputo (start: METR-LA). See `docs/results.md` and
+  `results/transfer_2026_12.json`.
 - Flowchart of the whole system on the front page, in English and Portuguese.
 - `--curriculum-after`: near steps first only after some epochs on all steps, with a fresh start of the learning
   rate, as D2STGNN's authors train it on PEMS-BAY.
@@ -62,6 +67,8 @@ All new options are off by default.
   `configs/v19_runs.json` (the runs) and `results/experiments_2026_12.json` (all their metrics).
 - Research report and experiments of December 2026: V19 against the state of the art
   (`docs/research/2026-12-v19-vs-sota/`).
+- The recipe for transfer to another network trains all weights. The old one trained only the sensor embeddings
+  (`freeze_shared=True`), and that did worse in the test.
 
 ### Fixed
 - **`--compile` no longer spoils the training.** PyTorch 2.11 compiled a wrong training pass for V19,

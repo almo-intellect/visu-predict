@@ -5,7 +5,8 @@ All numbers below use the **test split of the standard protocol**:
 - 12 input steps forecast the next 12 steps, at 5-minute resolution.
 - Windows are split 70/10/20 in time, following DCRNN.
 - Zero readings (sensor faults) are excluded from every metric.
-- Errors are in mph.
+- Errors are in mph. Only [In another city](#in-another-city-cape-town-and-maputo) differs: hourly steps in Cape Town, surveys of
+  about an hour in Maputo, errors in km/h.
 
 "15 / 30 / 60 min" are horizons 3, 6 and 12; "average" covers all 12 steps.
 
@@ -78,15 +79,22 @@ Test MAE:
 | V19 + D2STGNN, average of all 6 models | 1.236 | 1.533 | 1.797 | 1.476 |
 | **V19 + D2STGNN, both with history**, average of 2 models (3 pairs) | 1.227 ± 0.002 | 1.499 ± 0.002 | 1.728 ± 0.002 | **1.440 ± 0.002** |
 | V19 + D2STGNN, both with history, average of all 6 models | 1.217 | 1.489 | 1.718 | 1.430 |
+| D2STGNN + history, also as input (3 seeds) | 1.231 ± 0.002 | 1.528 ± 0.008 | 1.779 ± 0.010 | 1.467 ± 0.006 |
+| D2STGNN + history, also as input, average of the 3 models | 1.212 | 1.499 | 1.743 | 1.440 |
+| V19 + D2STGNN, both with history also as input, average of 2 models (3 pairs) | 1.225 ± 0.001 | 1.497 ± 0.002 | 1.726 ± 0.003 | 1.437 ± 0.002 |
+| **V19 + D2STGNN, both with history also as input**, average of all 6 models | 1.211 | 1.485 | 1.717 | **1.426** |
 | V18 (previous VISU model) | 2.154 | 2.244 | 2.395 | 2.252 |
 | Historical average (training data) | 2.632 | 2.631 | 2.629 | 2.631 |
 | Persistence (repeat the last reading) | 1.594 | 2.175 | 3.044 | 2.173 |
 
 "V19 + history" reads the same time yesterday and last week (`--history-lags 288 2016`), and its forecasts
 are then [corrected](architecture.md#correction-after-training) with the last 14 days. "D2STGNN + history" is
-trained on one hour of input and only gets that correction. Both must be compared with models that also read
-days of history. The averages work as on METR-LA. In those of all 6 models the three D2STGNN together have the weight
-0.7, and 0.6 with history, chosen on validation.
+trained on one hour of input and only gets that correction. "Also as input" means that D2STGNN was trained with the same lags as
+V19. All of them must be compared with models that also read days of history. The averages work as on METR-LA. In those of all 6
+models the three D2STGNN together have the weight 0.7, and 0.6 with history only in the correction, chosen on validation.
+
+D2STGNN with history as input was meant to replace the pair of two models. It gets better, but by less than the marks that were set
+before ([stage H](research/2026-12-v19-vs-sota/experiments.md#stage-h-24-december-2026-d2stgnn-with-days-of-history-as-input)).
 
 RMSE / MAPE:
 
@@ -105,6 +113,10 @@ RMSE / MAPE:
 | V19 + D2STGNN, average of all 6 models | 2.58 / 2.59% | 3.47 / 3.49% | 4.16 / 4.29% | 3.39 / 3.35% |
 | **V19 + D2STGNN, both with history**, average of 2 models | 2.59 / 2.58% | 3.45 / 3.42% | 4.06 / 4.14% | 3.35 / 3.27% |
 | V19 + D2STGNN, both with history, average of all 6 models | 2.56 / 2.56% | 3.41 / 3.39% | 4.03 / 4.11% | 3.32 / 3.25% |
+| D2STGNN + history, also as input | 2.63 / 2.57% | 3.59 / 3.47% | 4.25 / 4.21% | 3.48 / 3.31% |
+| D2STGNN + history, also as input, average of the 3 models | 2.57 / 2.52% | 3.48 / 3.40% | 4.13 / 4.13% | 3.38 / 3.25% |
+| V19 + D2STGNN, both with history also as input, average of 2 models | 2.59 / 2.57% | 3.45 / 3.41% | 4.07 / 4.10% | 3.35 / 3.25% |
+| V19 + D2STGNN, both with history also as input, average of all 6 models | 2.55 / 2.53% | 3.41 / 3.38% | 4.04 / 4.08% | 3.32 / 3.22% |
 | V18 | 4.34 / 4.97% | 4.55 / 5.20% | 4.89 / 5.60% | 4.57 / 5.22% |
 | Persistence | 3.39 / 3.24% | 4.96 / 4.65% | 6.99 / 6.83% | 5.13 / 4.67% |
 
@@ -117,6 +129,7 @@ Average test error of two models, half each (mean over all pairs of the seeds 42
 | METR-LA | 2.898 | 2.850 | **2.841** |
 | PEMS-BAY | 1.525 | 1.493 | 1.492 |
 | PEMS-BAY with history | 1.458 | **1.440** | 1.462 |
+| PEMS-BAY with history, also as input of D2STGNN | 1.458 | **1.437** | 1.447 |
 
 - **With history, take one of each.** The two networks are about equally good there.
 - **With one hour of input, V19 adds little to D2STGNN.** Two D2STGNN are as good as the mix on PEMS-BAY and 0.009 mph
@@ -124,7 +137,32 @@ Average test error of two models, half each (mean over all pairs of the seeds 42
 - **Why.** Mixing always gains most: 0.050 mph over its members on METR-LA, against 0.033 with two D2STGNN and 0.027 with
   two V19. But with one hour of input D2STGNN alone is so much better than V19 that a second one is worth as much.
 - **Limits.** This comparison was made after the test split had been scored, and nothing was chosen with it. Validation
-  shows the same: 2.713 / 2.658 / 2.639, 1.518 / 1.488 / 1.489 and 1.476 / 1.450 / 1.464.
+  shows the same: 2.713 / 2.658 / 2.639, 1.518 / 1.488 / 1.489, 1.476 / 1.450 / 1.464 and
+  1.476 / 1.450 / 1.455.
+
+## In another city: Cape Town and Maputo
+
+Does a start from a Californian model help in a city with little data? Average error over the next 12 hours in Cape Town, in
+**km/h**: hourly speeds of 113 road sensors, test period in June 2022, three seeds.
+
+| Readings from the city | Mean of the same hour and weekday | V19 from random weights | V19 started from PEMS-BAY |
+|---|---|---|---|
+| 1 week | 4.465 | 4.446 ± 0.179 | **3.764 ± 0.008** |
+| 2 weeks | 4.336 | 3.789 ± 0.050 | **3.629 ± 0.034** |
+| 4 weeks | 3.635 | 3.314 ± 0.045 | **3.210 ± 0.046** |
+| About 9 weeks | 3.618 | **3.194 ± 0.034** | 3.247 ± 0.111 |
+
+- **The fewer readings a city has, the more the start is worth:** 15% with one week, 4% with two, 3% with four, nothing with
+  nine. Validation shows the same: 13%, 8%, 2% and 1%.
+- **The city still has to give some data.** A V19 without sensor vectors that was trained only on METR-LA has an error of 6.652,
+  about that of repeating the last reading. The models in the table also used nine days of validation to decide when to stop.
+- **Maputo.** Its data are traffic surveys of about an hour at 16 sites. After 15 minutes, exponential smoothing has an error of
+  1.55 km/h and the best V19 2.01. V19 needs readings over days.
+
+The goals were set before: two were missed, one was reached on validation, but not on the test period
+([stage I](research/2026-12-v19-vs-sota/experiments.md#stage-i-24-december-2026-from-california-to-cape-town-and-maputo)).
+The readings of both cities are not public. All errors are in
+[`results/transfer_2026_12.json`](../results/transfer_2026_12.json).
 
 ## Why V18 was replaced
 
@@ -322,6 +360,15 @@ visu-predict train --dataset PEMS-BAY --model d2stgnn --precision fp32 --save-pr
 visu-predict calibrate runs/PEMS-BAY_d2stgnn_s42 --history on --score test
 visu-predict ensemble runs/PEMS-BAY_d2stgnn_s42 runs/PEMS-BAY_v19_lags_s42 --corrected
 visu-predict ensemble runs/PEMS-BAY_v19_lags_s* --corrected
+
+# D2STGNN with history also as input: seed 42 here, the others with --seed 43 and --seed 44
+visu-predict train --dataset PEMS-BAY --model d2stgnn --history-lags 288 2016 --precision fp32 --save-predictions \
+  --run-name PEMS-BAY_d2stgnn_lags_s42
+visu-predict calibrate runs/PEMS-BAY_d2stgnn_lags_s42 --score test
+visu-predict ensemble runs/PEMS-BAY_d2stgnn_lags_s42 runs/PEMS-BAY_v19_lags_s42 --corrected
+
+# all six: the three D2STGNN together have the weight 0.7
+visu-predict ensemble runs/PEMS-BAY_d2stgnn_lags_s* runs/PEMS-BAY_v19_lags_s* --corrected --weights 7 7 7 3 3 3
 ```
 
 - **Recipe.** 24 epochs on METR-LA with the learning rate falling after epochs 20 and 22, 16 epochs on

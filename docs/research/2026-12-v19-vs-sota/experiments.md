@@ -13,8 +13,14 @@ are in the [report](README.md).
    published errors here. Averaged with a single V19 it brings the test error from 2.925 to 2.850 on METR-LA, from
    1.542 to 1.493 on PEMS-BAY, and from 1.469 to 1.440 on PEMS-BAY with history. With one hour of input, though, two
    D2STGNN do at least as well: 2.841 and 1.492.
-5. **Cost:** 29 full trainings, six short ones and all checks took about 11.6 hours of rented GPU time and
-   USD 5.27, as billed. The limit was 6.00.
+5. **Is D2STGNN better with days of history as input?** A little: 1.467 instead of 1.480 on PEMS-BAY, less than the mark
+   that was set before. So the pair of V19 and D2STGNN stays the best choice.
+6. **Does a start from California help in a city with little data?** In Cape Town clearly with one week of readings, a little with
+   two to four. With nine it makes no difference for the next 12 hours, and 3 to 4% for the next 24. In Maputo, where there are
+   only surveys of about an hour, simple smoothing is better than any network.
+7. **Cost:** stages A to G took 29 full trainings, six short ones, about 11.6 hours of rented GPU time and USD 5.27, stage H 3.1
+   hours and USD 1.44, stage I 3.0 hours and USD 1.39. That is USD 8.10 as billed. The limit was 8.77: the 5.27 already spent,
+   2.00 for stage H and 1.50 for stage I.
 
 ## Questions, in order
 
@@ -22,6 +28,8 @@ are in the [report](README.md).
 2. How good is V19 when it is trained properly?
 3. Can its network or recipe get better, above all at 15 minutes?
 4. Added after stage D: is an average with another kind of network better than V19 alone?
+5. Added after stage G: does D2STGNN get better when it also reads yesterday and last week?
+6. Added after stage G: are the models of use in another city, with little data of its own?
 
 ## Overview
 
@@ -37,6 +45,8 @@ are in the [report](README.md).
 Stages E and F (D2STGNN on METR-LA and on PEMS-BAY) were added after stage D: one run each, up to 3 GPU hours and USD 1.60,
 then up to 2 hours and USD 1.00, inside the same limit.
 Stage G, two more seeds of D2STGNN on each dataset, followed on 24 December: four runs, up to 4.4 GPU hours and USD 2.05.
+Stage H, D2STGNN with days of history as input, has a limit of its own: three runs, USD 2.00.
+Stage I, the test in Cape Town and Maputo, has USD 1.50 more: about a hundred small trainings on a second machine.
 
 **Where the times come from.** They are calculated, not measured on the card that will be used.
 Known: 109 ms per PEMS-BAY step without `--compile` on an L4 GPU, and 64 s per PEMS-BAY epoch
@@ -66,7 +76,16 @@ epochs 10 and 14, 16 epochs. The old runs show no validation gain beyond that po
 schedule itself is new.
 
 **Run lists.** [`configs/experiments_2026_12/`](../../../configs/experiments_2026_12) has the exact options of
-stages B to G.
+stages B to H. The scripts of stage I read private tables and are not here. Its starting models, learning rates and schedules are in
+[`results/transfer_2026_12.json`](../../../results/transfer_2026_12.json). The rest was not as above:
+
+- **Every training in Cape Town.** fp32, input scaler without the zeros, weight decay 3e-4, batch 16 (64 at the one station), at
+  most 200 epochs, stopped after 30 without a gain. With 1, 2 or 4 weeks the settings found with all data were kept, and the
+  training windows were repeated until an epoch had as many steps as with all data (93).
+- **Models of the Californian data.** fp32, the same scaler and weight decay, learning rate 0.001, stopped after 10 epochs without
+  a gain. Hourly: divided by 10 after epochs 20 and 30, at most 40 epochs. For Maputo: divided by 10 after epochs 10 and 15, at
+  most 20 epochs of 1,000 steps.
+- **Missing readings.** A model from California kept the input value that it had learned for them.
 
 **The correction.** A network with two hidden layers of 96 and about 13,000 weights, the same for
 all sensors. It reads V19's 12 forecasts and the older readings, both minus the last valid
@@ -264,6 +283,56 @@ dataset, so part of their gain could be luck. Does it hold with three seeds, and
 
 **Choice on validation, written down on 24 December 2026 at 15:08 UTC, before the test set was scored.** Weight of the three
 D2STGNN together: 0.8 on METR-LA (validation error 2.623), 0.7 on PEMS-BAY (1.472) and 0.6 on PEMS-BAY with history (1.439).
+
+## Stage H. D2STGNN with days of history, the first test for V20
+
+**Planned on 24 December 2026 at 16:12 UTC, before its trainings started.** On PEMS-BAY V19 gets 0.043 mph better on validation
+when it also reads yesterday and last week (B4 against B3). D2STGNN has never been trained that way. So far it gets its history
+only from the correction. Can one model do what takes two today?
+
+- **Trainings.** D2STGNN on PEMS-BAY with `--history-lags 288 2016`, seeds 42, 43 and 44, everything else as in stages F and
+  G. The older readings are two more channels of every input step. The graphs that are made from each window do not use
+  them. As for B4, the windows of the first week drop out (5% of the training windows).
+- **Correction.** With 14 days of history, fitted on training windows for every model on its own, as for the three B4.
+- **What is reported.** The single models with and without the correction, and the pairs of equal seeds with the three B4,
+  half each: mean ± standard deviation. The average of all six, where the three D2STGNN together get the weight among 0,
+  0.1, ... 1 with the lowest validation error.
+- **Mark 1, the network of V20.** One model with its correction has to be at least 0.015 better on validation than the best
+  single model with history so far, which is D2STGNN with the correction alone (1.482; V19 has 1.487). Then D2STGNN with
+  history as input becomes the network of V20. Otherwise V20 is today's pair, V19 and D2STGNN with history.
+- **Mark 2, the pair.** The average with one V19 replaces today's pair (1.450) if it is at least 0.005 better on validation.
+- **Test set.** Once, after the outcome of both marks is written down here.
+- **Expectation before the runs.** 1.455 to 1.475 on validation for one model, with a chance of 60% for mark 1 and of 70%
+  for mark 2.
+
+## Stage I. From California to Cape Town and Maputo
+
+**Planned on 24 December 2026 at 17:37 UTC,** and written into this file at 18:01 UTC. No model had seen a reading from either
+city by then, and of their data only the last reading and the week before had been scored as forecasts.
+
+Does a model that learned on the public Californian data forecast better in a city with little data than the same model trained
+only there? How many weeks of local data does it take? The network is V19. D2STGNN needs a road graph, and the Cape Town stations
+come without positions.
+
+- **Cape Town, main test.** Hourly mean speeds, April to June 2022, 113 of 127 stations (the others have readings in less than
+  half of the training hours), 19% of the readings missing. 12 hours in, 12 hours out, split 70 / 10 / 20 in time as everywhere.
+- **Cape Town, one station.** Four lanes in steps of 5 minutes, one month of 2025. Reported, without a goal.
+- **Maputo.** Traffic surveys: 45 blocks of about an hour at 16 sites, mean speeds per road section in steps of 5 minutes.
+  Forecasts for 5 to 30 minutes from at least 30 minutes of readings. Each site is forecast by models that never saw it.
+- **Compared.** *Transfer*: V19 trained on hourly means of METR-LA or PEMS-BAY, new station vectors, all weights trained further.
+  *Frozen*: only the station vectors are trained. *Scratch*: the same network from random weights. All three get the same search
+  on validation (three learning rates, two schedules). *Zero*: a V19 without station vectors, not trained in the city at all.
+  Simple forecasts: last reading, mean of the same hour and weekday, one week earlier; in Maputo also the mean of 30 minutes,
+  smoothing and a linear model.
+- **Little data.** Everything again with the last 1, 2 and 4 weeks of the training period. Validation and test hours stay the
+  same, and nothing of the weeks left out is used, neither for the scaler nor for the means.
+- **Goal 1.** Cape Town with all local data (about 9 weeks): transfer at least 2% better than scratch on validation, average over
+  12 hours and three seeds, and better in every seed.
+- **Goal 2.** Cape Town with 2 weeks: transfer at least 5% better than scratch, and better than the mean of the same hour and
+  weekday.
+- **Goal 3.** Maputo after 15 minutes: the better pretrained variant beats the best simple forecast, and the 95% interval over
+  sites excludes zero.
+- **Test period of Cape Town.** Once, after the choice is written down here.
 
 ## Not in this round
 
@@ -651,6 +720,166 @@ chosen with it. Average error over all pairs of the three seeds, validation | te
   one hour of input this only makes up for V19 being the weaker of the two.
 - **What stage E said about partners stays true:** beside a V19, a D2STGNN helps far more than another V19.
 
+### Stage H, 24 December 2026: D2STGNN with days of history as input
+
+**Outcome on validation, written down at 19:14 UTC, before the test set was scored.** Average over the 12 steps, seeds 42 to 44:
+
+| Model | 15 min | 30 min | 60 min | Average | Mark |
+|---|---|---|---|---|---|
+| D2STGNN, history only in the correction (stage G) | | | | 1.482 ± 0.003 | |
+| D2STGNN with lags | 1.260 | 1.554 | 1.804 | 1.491 ± 0.010 | |
+| **D2STGNN with lags and correction** | 1.248 | 1.536 | 1.781 | **1.474 ± 0.006** | 1.467: missed |
+| V19 with lags and correction | 1.291 | 1.554 | 1.762 | 1.487 ± 0.001 | |
+| V19 with lags and D2STGNN without, both with correction, half each (stage G) | | | | 1.450 ± 0.001 | |
+| **V19 and D2STGNN, both with lags and correction, half each** | 1.245 | 1.512 | 1.733 | **1.450 ± 0.002** | 1.445: missed |
+| Three D2STGNN with lags and correction | 1.229 | 1.508 | 1.746 | 1.448 | |
+| All six, weight 0.7 for the three D2STGNN | 1.229 | 1.497 | 1.723 | 1.437 | |
+
+- **Mark 1 is missed.** With the older readings as input, one model gets 0.008 better than with the correction alone. The mark
+  asked for 0.015. So V20, the next version, is today's pair: V19 with lags and D2STGNN without them, both with the history
+  correction, half each.
+- **Mark 2 is missed.** The pair with the new models is as good as the pair with the old ones.
+
+**Test error**, scored once at 19:15 UTC. The last column has the same model with history only in the correction (stage G):
+
+| Model | 15 min | 30 min | 60 min | Average | Stage G |
+|---|---|---|---|---|---|
+| D2STGNN with lags | 1.240 ± 0.005 | 1.543 ± 0.012 | 1.803 ± 0.009 | 1.483 ± 0.009 | |
+| D2STGNN with lags and correction | 1.231 ± 0.002 | 1.528 ± 0.008 | 1.779 ± 0.010 | 1.467 ± 0.006 | 1.480 |
+| V19 and D2STGNN, both with lags and correction, half each | 1.225 ± 0.001 | 1.497 ± 0.002 | 1.726 ± 0.003 | 1.437 ± 0.002 | 1.440 |
+| Three D2STGNN with lags and correction | 1.212 | 1.499 | 1.743 | 1.440 | |
+| **All six, weight 0.7 for the three D2STGNN** | 1.211 | 1.485 | 1.717 | **1.426** | 1.430 |
+
+- **Small gains everywhere, none as large as asked for.** One model gains 0.013 mph, the pair 0.003 and the average of all six
+  0.004. The new average of six has the lowest error on PEMS-BAY in this project.
+- **History as input is worth less to D2STGNN than to V19.** V19 gained 0.043 on validation, D2STGNN 0.019 (1.510 to 1.491),
+  and most of that it also gets from the correction.
+- **The trainings are less even.** The spread over seeds is 0.010 on validation, against 0.001 without lags. Two of the three
+  models are outside the limits of the health check: 52.4% and 48.6% of the training readings above the forecast (limits 49 and
+  51.5%), and one typical miss of 0.28 mph (limit 0.15).
+- **V19 stays in the pair.** Two D2STGNN with lags reach 1.455 on validation and 1.447 on the test set, one of each kind 1.450 and
+  1.437. This comparison came after the scoring, and nothing was chosen with it.
+- **The expectation before the runs** was 1.455 to 1.475 for one model on validation (1.474), with a chance of 60% for mark 1 and
+  70% for mark 2.
+- **Cost:** 3.1 hours of an RTX 5090, USD 1.44 as billed. For about 10 minutes another training slowed these three down.
+
+### Stage I, 24 December 2026: from California to Cape Town and Maputo
+
+**In short.** With one week of readings from Cape Town, a V19 that starts from a Californian model is 13% better on validation and
+15% better on the test period than one that starts from random weights. With two weeks it is 8% and 4%. With nine it makes no
+difference for the next 12 hours, and 4% and 3% for the next 24. Without any training in the city the model fails. In Maputo,
+simple smoothing is better than every network.
+
+**Outcome on validation, written down at 21:06 UTC, before the test period of Cape Town was scored.** All errors are in km/h. For
+Cape Town they are averages over 12 hours and seeds 42 to 44.
+
+**Chosen on validation** (seed 42, all local data, 19:44 UTC):
+
+| Data | Variant | Starts from | Learning rate | Lowered at epochs |
+|---|---|---|---|---|
+| Cape Town | Scratch | random weights | 0.001 | 20, 30 |
+| Cape Town | Transfer | V19 on hourly means of PEMS-BAY | 0.0003 | 60, 90 |
+| Cape Town | Frozen | V19 on hourly means of PEMS-BAY | 0.001 | 60, 90 |
+| Cape Town | Zero | V19 on hourly means of METR-LA | | |
+| One station | Scratch | random weights | 0.0001 | 60, 90 |
+| One station | Transfer | V19 on METR-LA | 0.0001 | 60, 90 |
+
+**Cape Town, validation:**
+
+| Local data | Last reading | Same hour and weekday | Zero | Frozen | Scratch | Transfer | Transfer against scratch |
+|---|---|---|---|---|---|---|---|
+| All (about 9 weeks) | 6.410 | 2.542 | 5.947 | 2.901 ± 0.019 | 2.219 ± 0.045 | **2.199 ± 0.041** | 0.9% better |
+| 4 weeks | 6.410 | 2.556 | | 2.897 ± 0.029 | 2.281 ± 0.015 | **2.226 ± 0.012** | 2.4% better |
+| 2 weeks | 6.423 | 2.943 | | 3.050 ± 0.010 | 2.754 ± 0.045 | **2.535 ± 0.044** | 8.0% better |
+| 1 week | 6.423 | 3.340 | | 3.299 ± 0.055 | 3.200 ± 0.082 | **2.798 ± 0.038** | 12.6% better |
+
+- **Goal 1 is missed.** With all local data, transfer is 0.9% better than scratch and better in two of three seeds. The goal
+  asked for 2% and every seed.
+- **Goal 2 is reached.** With two weeks, transfer is 8.0% better than scratch and 13.9% better than the mean of the same hour and
+  weekday.
+- **Goal 3 is missed.** In Maputo after 15 minutes the best pretrained variant (transfer) has an error of 2.01 km/h, exponential
+  smoothing 1.55. The difference is 0.45 km/h, 95% interval over sites 0.03 to 1.25, so the simple forecast is better.
+
+**Test error of Cape Town**, scored once at 21:06 UTC. In brackets: 95% interval, from drawing whole days again:
+
+| Local data | Last reading | Same hour and weekday | Zero | Frozen | Scratch | Transfer | Transfer against scratch |
+|---|---|---|---|---|---|---|---|
+| All (about 9 weeks) | 6.666 | 3.618 | 6.652 ± 0.200 | 4.022 ± 0.082 | **3.194 ± 0.034** | 3.247 ± 0.111 | 1.6% worse (4.5 worse to 0.9 better) |
+| 4 weeks | 6.666 | 3.635 | | 4.062 ± 0.071 | 3.314 ± 0.045 | **3.210 ± 0.046** | 3.1% better (0.7 to 5.7) |
+| 2 weeks | 6.666 | 4.336 | | 4.327 ± 0.046 | 3.789 ± 0.050 | **3.629 ± 0.034** | 4.2% better (0.8 to 7.0) |
+| 1 week | 6.666 | 4.465 | | 4.462 ± 0.156 | 4.446 ± 0.179 | **3.764 ± 0.008** | 15.3% better (11.4 to 19.0) |
+
+On validation the intervals are 1.1 worse to 3.3 better, 0.7 to 4.1, 6.2 to 10.6 and 7.8 to 18.5%.
+
+The third simple forecast of the plan, the reading of one week earlier, is not in the tables. It is worse than the mean of the
+same hour and weekday (2.849 and 4.532 with all data), except on validation with one week of readings. There it has 3.154, which
+is also better than scratch. All its errors are in the results file.
+
+- **One week: the start from California is worth it,** in both periods and with every seed. It is worth about one more week of
+  readings: transfer with one week has the error of scratch with two (2.798 against 2.754, on the test period 3.764 against 3.789).
+- **Two and four weeks: a small gain.** With two weeks it is 4.2% on the test period, so the 5% of goal 2 are reached on
+  validation only.
+- **Nine weeks: no difference.** Both intervals contain zero. One of the three transfer models is weak on the test period (3.375,
+  the others 3.171 and 3.196).
+- **More local readings are worth more than a better start.** With one week and random weights the error is 3.200, and 4.446 on
+  the test period. The start from California lowers it to 2.798 and 3.764, eight more weeks of readings lower it to 2.219 and
+  3.194.
+- **All weights have to be trained further.** With only the station vectors trained (frozen), the model is about as good as the
+  mean of the same hour and weekday with one or two weeks, and 11 to 14% worse with four or nine. Not trained in the city at all
+  (zero), it is about as bad as repeating the last reading.
+- **With all data both kinds of V19 beat the simple forecasts.** The best of those, the mean of the same hour and weekday, has 2.542
+  and 3.618. The roads are fast, 90.5 km/h on average, so an error of 2.2 km/h is about 2.4%.
+- **The test period is harder for every method.** Heavy rain flooded roads in the city on
+  [13 and 14 June 2022](https://www.timeslive.co.za/news/south-africa/2022-06-14-cape-roads-flooding-as-heavy-rains-herald-winter-season/),
+  and 16 June is a public holiday. On 13 June the traffic was 6.5 km/h slower than usual. Without 13 to 16 June, transfer is 1.1%
+  worse than scratch with all data, and 0.8, 1.9 and 14.6% better with four weeks, two weeks and one. These four days explain
+  about half of the difference: with all data, transfer has 2.71 without them, against 2.20 on validation and 3.25 on the whole
+  test period.
+- **"One week" is not all it takes.** Every trained model also used the nine days of the validation period, to decide when to
+  stop. For transfer the best moment came after 200 to 400 steps with one or two weeks, and after 1,300 to 2,000 with nine.
+
+**Two more tests in Cape Town**, without a goal, all local data:
+
+| Data | Period | Last reading | Same hour and weekday | Scratch | Transfer |
+|---|---|---|---|---|---|
+| Hourly, 24 hours in and 24 out | Validation | 6.554 | 2.561 | 2.312 ± 0.013 | **2.224 ± 0.007** |
+| | Test | 6.843 | 3.601 | 3.333 ± 0.010 | **3.242 ± 0.033** |
+| One station, four lanes, steps of 5 minutes | Validation | 5.972 | 4.900 | 4.141 ± 0.110 | 4.132 ± 0.175 |
+| | Test | 5.815 | 5.895 | 4.275 ± 0.049 | **4.210 ± 0.024** |
+
+For 24 hours transfer is better even with nine weeks, by 3.8% and 2.7% and in every seed. It also beats the mean of the same hour
+and weekday, by 13% and 10%.
+
+**Maputo**, 16 sites, each forecast by models that never saw it. The network here is V19 without station vectors. Zero and
+transfer start from a training on METR-LA in steps of 5 minutes, where the first 1 to 6 steps were missing in half of the windows,
+as at the start of a survey. Transfer and scratch are then trained at the other 15 sites. Three of those decide on the learning
+rate (0.001 or 0.0001) and the number of epochs (at most 200):
+
+| Forecast | 5 min | 15 min | 30 min | All steps | Without the fastest site |
+|---|---|---|---|---|---|
+| Last reading | 1.66 | 1.81 | 1.89 | 1.76 | 1.58 |
+| Mean of 30 minutes | 1.43 | 1.59 | 1.82 | 1.57 | 1.41 |
+| **Exponential smoothing** | 1.40 | 1.55 | 1.76 | **1.53** | 1.38 |
+| Ridge regression | 1.41 | 1.57 | 1.79 | 1.54 | 1.38 |
+| Zero | 2.48 | 2.70 | 2.91 | 2.65 | 1.62 |
+| Transfer | 1.86 | 2.01 | 2.12 | 1.97 | 1.44 |
+| Scratch | 1.99 | 2.12 | 2.25 | 2.10 | 1.63 |
+
+- **One site makes most of the gap.** Traffic there is much faster than at the others. Transfer, trained at the slower sites,
+  misses it by 6.74 km/h, smoothing by 2.83. Without it, transfer (1.44) beats the last reading (1.58), but not the other three
+  simple forecasts (1.38 to 1.41).
+- **Surveys of about an hour are too short.** Within an hour the speeds mostly scatter around one level, so a smoothed level is hard
+  to beat. V19 needs the pattern of the day, and that takes readings over days.
+- **The start from California helps a little here too.** Transfer is better than scratch at 13 of the 16 sites.
+
+**What follows for a new city.** Collect readings without breaks: at least one week to train on, and about another to decide when
+to stop. Start from a model of a large network and train all its weights further on these readings
+([how](../../architecture.md#transfer-to-another-network)). With two months of readings the start matters little.
+
+- **Runs:** 103 trainings, of which 18 on the Californian data, 63 in Cape Town and 22 at the one station, and the Maputo test with
+  three seeds for each of the 16 sites.
+- **Cost:** 3.0 hours of an RTX 5090, USD 1.39 as billed.
+
 ### Changes to the plan, with reasons
 
 1. **A2:** four models were checked in four ways, the other twelve only in bf16, the precision of
@@ -672,5 +901,13 @@ chosen with it. Average error over all pairs of the three seeds, validation | te
 10. **Stage F was added after stage E,** because the average helped on METR-LA.
 11. **Stage G was added after stage F,** to see how much of the gain was luck.
 12. **Pairs of the same network were compared after stage G had been scored,** on validation and on the test set. Three
-    D2STGNN alone had come close to the average of all models. Nothing was chosen with it.
+    D2STGNN alone had come close to the average of all models. Nothing was chosen with it. The same was done after stage H.
+13. **Stages H and I were added after stage G.** Their goals were written into this file before their first result.
+14. **Stage I began on the machine of stage H** and was stopped after about 10 minutes, because it doubled the time per epoch there.
+    It then ran on a second machine.
+15. **Cape Town was looked at day by day after the test period had been scored,** to see why it is harder than validation. The
+    intervals and the errors without 13 to 16 June come from there. The errors in Maputo without the fastest site were also added
+    when the results were known. Nothing was chosen with them.
+16. **The test with 24 hours in and out in Cape Town** was planned before the first result, without a goal, but was left out of
+    the plan on this page.
 

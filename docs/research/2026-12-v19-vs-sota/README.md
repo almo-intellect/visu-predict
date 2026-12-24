@@ -36,6 +36,12 @@ from it are in [experiments.md](experiments.md), and their outcome comes first.
    1.440 against 1.462 with history. With one hour of input there is little between them: 1.493 against 1.492 on
    PEMS-BAY, 2.850 against 2.841 on METR-LA. They were compared after the test set had been scored, but validation says
    the same.
+6. **History as input helps D2STGNN only a little.** One model gets from 1.480 to 1.467, the pair with V19 from 1.440 to 1.437.
+   Both miss the marks that were set before
+   ([stage H](experiments.md#stage-h-24-december-2026-d2stgnn-with-days-of-history-as-input)).
+7. **In another city a start from California is worth it while data are scarce.** In Cape Town it lowers the test error by 15%
+   with one week of local readings, by 4% with two, and with nine only for forecasts of 24 hours, by 3%
+   ([stage I](experiments.md#stage-i-24-december-2026-from-california-to-cape-town-and-maputo)).
 
 Expected and measured gain in average MAE (minus: worse). Changes were judged on validation:
 
@@ -51,6 +57,7 @@ Expected and measured gain in average MAE (minus: worse). Changes were judged on
 | One D2STGNN averaged with V19, against V19 models alone (METR-LA) | 0.02 to 0.06 | 0.040, and 0.037 on test |
 | The same on PEMS-BAY, with one hour of input / with history | 0.01 to 0.04 / 0 to 0.02 | 0.030 / 0.025, and 0.034 / 0.019 on test |
 | Three D2STGNN averaged with all V19, against V19 models alone: METR-LA, PEMS-BAY, PEMS-BAY with history | not stated | 0.065, 0.040 and 0.034, and on test 0.055, 0.043 and 0.024 |
+| History as input of D2STGNN, on top of the correction (PEMS-BAY) | 0.007 to 0.027 | 0.008, and 0.013 on test |
 
 **From here on, the text is as it was before the experiments.** "V19" means the models of version 0.2.0.
 
@@ -366,8 +373,9 @@ The notes are kept as written. These points in them are out of date or wrong:
 ## 9. Files
 
 - [experiments.md](experiments.md): what was run, the decision rules and the results.
-- [results/experiments_2026_12.json](../../../results/experiments_2026_12.json): every run with its options and
+- [results/experiments_2026_12.json](../../../results/experiments_2026_12.json): every run of stages B to H with its options and
   metrics.
+- [results/transfer_2026_12.json](../../../results/transfer_2026_12.json): the errors of stage I, Cape Town and Maputo.
 - [notes/](notes): the nine research notes.
 - [data/leaderboard.json](data/leaderboard.json): 212 published results and re-runs, with sources
   and remarks.

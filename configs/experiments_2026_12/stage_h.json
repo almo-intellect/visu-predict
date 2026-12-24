@@ -1,0 +1,5 @@
+[
+ {"name": "PEMS-BAY_d2stgnn_lags_s42", "args": "--dataset PEMS-BAY --model d2stgnn --history-lags 288 2016 --seed 42 --precision fp32 --epochs 79 --health-windows 512 --no-test --save-predictions"},
+ {"name": "PEMS-BAY_d2stgnn_lags_s43", "args": "--dataset PEMS-BAY --model d2stgnn --history-lags 288 2016 --seed 43 --precision fp32 --epochs 79 --health-windows 512 --no-test --save-predictions"},
+ {"name": "PEMS-BAY_d2stgnn_lags_s44", "args": "--dataset PEMS-BAY --model d2stgnn --history-lags 288 2016 --seed 44 --precision fp32 --epochs 79 --health-windows 512 --no-test --save-predictions"}
+]
