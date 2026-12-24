@@ -18,10 +18,78 @@ The repository includes:
 - **The tools to reproduce them:** data download, training recipes, seed statistics and
   ensembles.
 
+## How it works
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 260, "rankSpacing": 32, "nodeSpacing": 40, "subGraphTitleMargin": {"top": 0, "bottom": 10}}}}%%
+flowchart TB
+    accTitle: Architecture of VISU Predict
+    accDescr: The last hour of readings goes into V19, which forecasts the next hour. Older readings, a second model that follows the road graph, a correction and the average of both forecasts are optional.
+
+    H["<b>Older readings</b><br/>yesterday, last week"]
+    X["<b>Last hour</b><br/>12 readings per sensor,<br/>time of day, weekday"]
+    R["<b>Road graph</b><br/>how sensors connect"]
+
+    subgraph V19["V19, the main model"]
+        V1["<b>One token per reading</b><br/>with time, weekday, sensor"]
+        V2["<b>Attention along time</b><br/>3 layers, sensor by sensor"]
+        V3["<b>Attention across sensors</b><br/>3 layers, step by step"]
+        V4["<b>Output layer</b><br/>next 12 steps per sensor"]
+        V1 ==> V2 ==> V3 ==> V4
+    end
+
+    subgraph D2["D2STGNN, a second model"]
+        D1["<b>Gate</b><br/>passes on what spreads"]
+        D3["<b>Graph convolutions</b><br/>follow it along the roads"]
+        D4["<b>Recurrent unit, attention</b><br/>the rest, sensor by sensor"]
+        D5["<b>Output layer</b><br/>sums 5 rounds of the above"]
+        D1 -.-> D3 -.-> D4 -.-> D5
+        D3 -.-> D5
+    end
+
+    C["<b>Correction</b><br/>with the last 14 days"]
+    A["<b>Average</b><br/>of both forecasts"]
+    Y["<b>Next hour</b><br/>12 forecasts per sensor"]
+
+    H -..-> V19
+    X ===> V19
+    X -..-> D2
+    R -..-> D2
+    V4 ==> Y
+    V4 -.-> C
+    D5 -.-> C
+    C -.-> A -.-> Y
+
+    classDef main fill:#dbeafe,stroke:#2563eb,color:#0b1f44
+    classDef optional fill:transparent,stroke:#8b949e,stroke-dasharray:5 4
+    class X,V1,V2,V3,V4,Y main
+    class H,R,D1,D3,D4,D5,C,A optional
+    style V19 fill:transparent,stroke:#2563eb
+    style D2 fill:transparent,stroke:#8b949e,stroke-dasharray:5 4
+```
+
+Blue is the standard way, from the last hour to the next. The dashed parts are optional:
+
+- **Older readings** (`train --history-lags 288 2016`): every token also gets one reading from yesterday and one
+  from last week, at the time of day to be forecast.
+- **D2STGNN** (`train --model d2stgnn`): a [second network](docs/architecture.md#a-second-model-d2stgnn) that
+  follows the road graph.
+- **Correction** (`calibrate --history on`): a [small network](docs/architecture.md#correction-after-training)
+  uses the last 14 days to adjust the forecasts of a finished model.
+- **Average** (`ensemble`, or `ensemble --corrected` after a correction): the mean of both forecasts.
+
+In V19, each (time step, sensor) token combines the reading with time-of-day and day-of-week
+embeddings and a learned per-sensor embedding. Three temporal and three spatial attention
+layers follow (STAEformer design, 1.26 M parameters on METR-LA).
+
+Training uses the standard protocol: chronological 70/10/20 split, masked MAE on raw
+speeds, test windows identical to the literature. Details are in
+[docs/architecture.md](docs/architecture.md).
+
 ## Results at a glance
 
 Test MAE in mph at 15 / 30 / 60 minutes (lower is better). V19 rows are means over training
-seeds: five on METR-LA, three on PEMS-BAY.
+seeds: five on METR-LA, three on PEMS-BAY. Averages with D2STGNN are means over three pairs of models.
 
 | Model | METR-LA | PEMS-BAY |
 |---|---|---|
@@ -44,6 +112,9 @@ seeds: five on METR-LA, three on PEMS-BAY.
 - **With a second model:** the package can also train [D2STGNN](docs/architecture.md#a-second-model-d2stgnn), a network
   that follows the road graph. On METR-LA, and with history on PEMS-BAY, its average with one V19 has lower errors
   at 30 and 60 minutes than any reviewed single model with comparable scoring, and is level with the best at 15.
+  Without history D2STGNN is on average the more accurate of the two, and
+  [two trainings of it, averaged](docs/results.md#which-models-to-average), have an average error at least as low as
+  this pair.
 - **Trained again in December 2026.** Version 0.2.0 reported 2.70 / 3.01 / 3.38 and 1.35 / 1.65 / 1.90,
   because `--compile` had [spoilt its training](docs/architecture.md#training-with---compile).
 
@@ -143,24 +214,6 @@ batch = next(iter(data.test))          # x: (B, 12, N, 1) scaled readings, tod /
 with torch.no_grad():
     forecast = scaler.inverse_transform(model(batch["x"], batch["tod"], batch["dow"]))   # (B, 12, N) mph
 ```
-
-## How it works
-
-```mermaid
-flowchart LR
-    A["Last 12 readings<br/>of every sensor"] --> B["One token per<br/>(time step, sensor)"]
-    B --> C["Temporal attention<br/>within each sensor"]
-    C --> D["Spatial attention<br/>across sensors"]
-    D --> E["Per-sensor head:<br/>next 12 steps"]
-```
-
-Each (time step, sensor) token combines the reading with time-of-day and day-of-week
-embeddings and a learned per-sensor embedding. Three temporal and three spatial attention
-layers follow (STAEformer design, 1.26 M parameters on METR-LA).
-
-Training uses the standard protocol: chronological 70/10/20 split, masked MAE on raw
-speeds, test windows identical to the literature. Details are in
-[docs/architecture.md](docs/architecture.md).
 
 ## Reproducing the published numbers
 

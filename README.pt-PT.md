@@ -19,10 +19,79 @@ O repositório inclui:
 - **As ferramentas para os reproduzir:** transferência dos dados, receitas de treino,
   estatísticas entre sementes e ensembles.
 
+## Como funciona
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 260, "rankSpacing": 32, "nodeSpacing": 40, "subGraphTitleMargin": {"top": 0, "bottom": 10}}}}%%
+flowchart TB
+    accTitle: Arquitetura do VISU Predict
+    accDescr: As leituras da última hora entram no V19, que prevê a hora seguinte. As leituras anteriores, um segundo modelo baseado na rede viária, uma correção e a média das duas previsões são opcionais.
+
+    H["<b>Leituras anteriores</b><br/>ontem, semana anterior"]
+    X["<b>Última hora</b><br/>12 leituras por sensor,<br/>hora, dia da semana"]
+    R["<b>Rede viária</b><br/>ligações entre sensores"]
+
+    subgraph V19["V19, o modelo principal"]
+        V1["<b>Um token por leitura</b><br/>com hora, dia e sensor"]
+        V2["<b>Atenção temporal</b><br/>3 camadas, em cada sensor"]
+        V3["<b>Atenção espacial</b><br/>3 camadas, em cada passo"]
+        V4["<b>Camada de saída</b><br/>12 passos por sensor"]
+        V1 ==> V2 ==> V3 ==> V4
+    end
+
+    subgraph D2["D2STGNN, um segundo modelo"]
+        D1["<b>Porta</b><br/>passa o que se propaga"]
+        D3["<b>Convoluções em grafo</b><br/>ao longo das estradas"]
+        D4["<b>Rede recorrente, atenção</b><br/>o resto, em cada sensor"]
+        D5["<b>Camada de saída</b><br/>soma 5 rondas destes passos"]
+        D1 -.-> D3 -.-> D4 -.-> D5
+        D3 -.-> D5
+    end
+
+    C["<b>Correção</b><br/>com os últimos 14 dias"]
+    A["<b>Média</b><br/>das duas previsões"]
+    Y["<b>Próxima hora</b><br/>12 previsões por sensor"]
+
+    H -..-> V19
+    X ===> V19
+    X -..-> D2
+    R -..-> D2
+    V4 ==> Y
+    V4 -.-> C
+    D5 -.-> C
+    C -.-> A -.-> Y
+
+    classDef main fill:#dbeafe,stroke:#2563eb,color:#0b1f44
+    classDef optional fill:transparent,stroke:#8b949e,stroke-dasharray:5 4
+    class X,V1,V2,V3,V4,Y main
+    class H,R,D1,D3,D4,D5,C,A optional
+    style V19 fill:transparent,stroke:#2563eb
+    style D2 fill:transparent,stroke:#8b949e,stroke-dasharray:5 4
+```
+
+A azul está o caminho normal, da última hora para a próxima. As partes a tracejado são opcionais:
+
+- **Leituras anteriores** (`train --history-lags 288 2016`): cada token recebe também uma leitura do dia anterior e
+  uma da semana anterior, à hora que se quer prever.
+- **D2STGNN** (`train --model d2stgnn`): uma [segunda rede](docs/architecture.md#a-second-model-d2stgnn), que
+  segue o grafo da rede viária.
+- **Correção** (`calibrate --history on`): uma [pequena rede](docs/architecture.md#correction-after-training)
+  usa os últimos 14 dias para ajustar as previsões de um modelo já treinado.
+- **Média** (`ensemble`, ou `ensemble --corrected` depois de uma correção): a média das duas previsões.
+
+No V19, cada token (passo, sensor) junta a leitura, a hora do dia, o dia da semana e uma
+representação aprendida de cada sensor. Seguem-se três camadas de atenção temporal e três de
+atenção espacial (desenho do STAEformer, 1,26 M de parâmetros no METR-LA).
+
+O treino segue o protocolo padrão: divisão cronológica 70/10/20, MAE com máscara sobre as
+velocidades originais e janelas de teste iguais às da literatura. Detalhes em
+[docs/architecture.md](docs/architecture.md) (em inglês).
+
 ## Resultados em resumo
 
 MAE de teste em mph a 15 / 30 / 60 minutos (quanto menor, melhor). As linhas V19 são médias de
-treinos com sementes (seeds) diferentes: cinco no METR-LA, três no PEMS-BAY.
+treinos com sementes (seeds) diferentes: cinco no METR-LA, três no PEMS-BAY. As combinações com o
+D2STGNN são médias de três pares de modelos.
 
 | Modelo | METR-LA | PEMS-BAY |
 |---|---|---|
@@ -45,7 +114,9 @@ treinos com sementes (seeds) diferentes: cinco no METR-LA, três no PEMS-BAY.
 - **Com um segundo modelo:** o pacote também treina o [D2STGNN](docs/architecture.md#a-second-model-d2stgnn), que se
   baseia no grafo da rede viária. No METR-LA, e com histórico no PEMS-BAY, a média das suas previsões com as de um
   V19 tem erros menores a 30 e a 60 minutos do que qualquer modelo individual revisto por pares e comparável, e está
-  ao nível dos melhores a 15.
+  ao nível dos melhores a 15. Sem histórico, o D2STGNN é em média o mais preciso dos dois, e
+  [a média de dois treinos do D2STGNN](docs/results.md#which-models-to-average) tem um erro médio igual ou inferior ao
+  desta combinação.
 - **Treinado de novo em dezembro de 2026.** A versão 0.2.0 indicava 2,70 / 3,01 / 3,38 e
   1,35 / 1,65 / 1,90, porque o `--compile` tinha
   [estragado o treino](docs/architecture.md#training-with---compile).
@@ -148,24 +219,6 @@ batch = next(iter(data.test))          # x: (B, 12, N, 1) leituras normalizadas;
 with torch.no_grad():
     forecast = scaler.inverse_transform(model(batch["x"], batch["tod"], batch["dow"]))   # (B, 12, N) mph
 ```
-
-## Como funciona
-
-```mermaid
-flowchart LR
-    A["Últimas 12 leituras<br/>de cada sensor"] --> B["Um token por<br/>(passo, sensor)"]
-    B --> C["Atenção temporal<br/>dentro de cada sensor"]
-    C --> D["Atenção espacial<br/>entre sensores"]
-    D --> E["Saída por sensor:<br/>próximos 12 passos"]
-```
-
-Cada token (passo, sensor) junta a leitura, a hora do dia, o dia da semana e uma
-representação aprendida de cada sensor. Seguem-se três camadas de atenção temporal e três de
-atenção espacial (desenho do STAEformer, 1,26 M de parâmetros no METR-LA).
-
-O treino segue o protocolo padrão: divisão cronológica 70/10/20, MAE com máscara sobre as
-velocidades originais e janelas de teste iguais às da literatura. Detalhes em
-[docs/architecture.md](docs/architecture.md) (em inglês).
 
 ## Reproduzir os resultados publicados
 

@@ -4,7 +4,7 @@ Research of 22 and 23 December 2026. It asks why V19 is behind the best publishe
 what the next version should change. No model was trained for it. The experiments that followed
 from it are in [experiments.md](experiments.md), and their outcome comes first.
 
-## Outcome of the experiments, 23 December 2026
+## Outcome of the experiments, 23 and 24 December 2026
 
 1. **The training fault (finding 2) was `--compile`.** PyTorch 2.11 compiled a wrong training pass for V19
    ([the proof](experiments.md#stage-a-23-december-2026---compile-spoilt-the-training)).
@@ -19,18 +19,23 @@ from it are in [experiments.md](experiments.md), and their outcome comes first.
 
 3. **V19's network did not get better.** None of the five changes to V19 in the table below reached its mark, which
    was set before the first run.
-4. **A second network closes the gap at 15 minutes.** D2STGNN, trained here once per dataset, repeats the errors of
-   its paper. Averages of it and one V19, in the terms of the table above
+4. **A second network closes the gap at 15 minutes.** D2STGNN, trained here with three seeds per dataset, about repeats
+   the errors of its paper. Averages of it and one V19, in the terms of the table above
    ([stage E](experiments.md#stage-e-23-december-2026-d2stgnn-beside-v19),
-   [stage F](experiments.md#stage-f-23-december-2026-d2stgnn-beside-v19-on-pems-bay)):
+   [stage F](experiments.md#stage-f-23-december-2026-d2stgnn-beside-v19-on-pems-bay),
+   [stage G](experiments.md#stage-g-24-december-2026-three-seeds-of-d2stgnn)):
 
    | | Test error at 15 / 30 / 60 | Difference to the best confirmed values |
    |---|---|---|
-   | METR-LA | 2.554 / 2.882 / 3.281 | -0.001 / -0.021 / -0.062 |
-   | PEMS-BAY, one hour of input | 1.252 / 1.549 / 1.816 | -0.001 / -0.017 / -0.039 |
-   | PEMS-BAY with history, against STEP | 1.226 / 1.498 / 1.727 | -0.036 / -0.050 / -0.054 |
+   | METR-LA | 2.555 / 2.884 / 3.277 | 0.000 / -0.019 / -0.066 |
+   | PEMS-BAY, one hour of input | 1.253 / 1.551 / 1.819 | 0.000 / -0.015 / -0.036 |
+   | PEMS-BAY with history, against STEP | 1.227 / 1.499 / 1.728 | -0.035 / -0.049 / -0.053 |
 
    They are averages of two models, so they do not count as single models in a ranking.
+5. **V19 clearly helps D2STGNN only when history is used.** Average test error of one of each against two D2STGNN:
+   1.440 against 1.462 with history. With one hour of input there is little between them: 1.493 against 1.492 on
+   PEMS-BAY, 2.850 against 2.841 on METR-LA. They were compared after the test set had been scored, but validation says
+   the same.
 
 Expected and measured gain in average MAE (minus: worse). Changes were judged on validation:
 
@@ -43,8 +48,9 @@ Expected and measured gain in average MAE (minus: worse). Changes were judged on
 | Near steps first (METR-LA) | 0 to 0.03 | -0.007 |
 | Decoupled blocks inside V19 (METR-LA) | 0 to 0.05 | -0.060 |
 | One-day branch (METR-LA) | 0 to 0.03 | -0.190 trained from scratch, 0.006 added to a finished V19 |
-| D2STGNN averaged with V19, against V19 models alone (METR-LA) | 0.02 to 0.06 | 0.040, and 0.037 on test |
+| One D2STGNN averaged with V19, against V19 models alone (METR-LA) | 0.02 to 0.06 | 0.040, and 0.037 on test |
 | The same on PEMS-BAY, with one hour of input / with history | 0.01 to 0.04 / 0 to 0.02 | 0.030 / 0.025, and 0.034 / 0.019 on test |
+| Three D2STGNN averaged with all V19, against V19 models alone: METR-LA, PEMS-BAY, PEMS-BAY with history | not stated | 0.065, 0.040 and 0.034, and on test 0.055, 0.043 and 0.024 |
 
 **From here on, the text is as it was before the experiments.** "V19" means the models of version 0.2.0.
 

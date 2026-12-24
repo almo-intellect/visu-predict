@@ -4,6 +4,9 @@ V19 is a node-level spatio-temporal Transformer from the STAEformer family
 (Liu et al., CIKM 2023), re-implemented with a few extensions. The code is in
 [`src/visu_predict/model.py`](../src/visu_predict/model.py).
 
+How V19, the second model, the correction and the average fit together is drawn on the
+[front page](../README.md#how-it-works).
+
 ## The model
 
 ```mermaid
@@ -98,7 +101,8 @@ shorter schedule with the same quality: `--epochs 24 --milestones 20 22` on METR
   another 9 to 18%, but see below. The final test pass always runs in full precision.
 - **Several runs on one GPU** gain little or nothing: 6% with two runs on an RTX 5090, and a loss on
   an A100 with a slow processor. With NVIDIA's sharing service (`nvidia-cuda-mps-control -d`) three
-  runs at once were 25% faster than one after the other.
+  runs at once were 25% faster than one after the other. Four D2STGNN trainings at once, also with it, took 166
+  minutes instead of about 230.
 - **Processor.** V19 needs a fast one. A METR-LA step took 15.6 ms on an RTX 5090 with a 5.1 GHz
   processor and 39.5 ms on an A100 with a 2.1 GHz one.
 
@@ -192,14 +196,18 @@ visu-predict ensemble runs/<D2STGNN run> runs/<V19 run> --weights 0.5 0.5
   37 and 78 minutes on an RTX 5090. A step takes 34 and 47 ms there (the authors' code: 58 and 91 ms).
 - **History.** `visu-predict calibrate runs/<D2STGNN run> --history on` adds the last 14 days after training. Such a
   result must be listed with 14 days of input.
-- **Effect.** Trained once per dataset, it repeats the errors of its paper. Averaged with one V19 it lowers the average
-  test error ([all numbers](results.md)):
+- **Effect.** With one hour of input D2STGNN alone is more accurate than V19 on average, with history the two are about
+  equal. The average of the two beats both. Average test error, means over the seeds ([all numbers](results.md)):
 
-  | | One V19 | V19 + D2STGNN | Several V19 averaged |
-  |---|---|---|---|
-  | METR-LA | 2.925 | **2.851** | 2.874 (ten) |
-  | PEMS-BAY | 1.542 | **1.491** | 1.519 (three) |
-  | PEMS-BAY with history | 1.469 | **1.439** | 1.454 (three) |
+  | | One V19 | One D2STGNN | Two V19 | V19 + D2STGNN | Two D2STGNN |
+  |---|---|---|---|---|---|
+  | METR-LA | 2.925 | 2.875 | 2.898 | 2.850 | **2.841** |
+  | PEMS-BAY | 1.542 | 1.512 | 1.525 | 1.493 | 1.492 |
+  | PEMS-BAY with history | 1.469 | 1.480 | 1.458 | **1.440** | 1.462 |
+
+- **Which two to train.** With history one of each, with one hour of input two D2STGNN or one of each. On METR-LA two D2STGNN
+  are better at 15 and 30 minutes and the mix at 60. The pairs were compared after the test split had been scored, but
+  validation says the same.
 
 ## Choosing on validation, scoring test once
 
