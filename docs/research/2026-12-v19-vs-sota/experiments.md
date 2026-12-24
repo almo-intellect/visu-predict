@@ -14,7 +14,7 @@ are in the [report](README.md).
    1.542 to 1.493 on PEMS-BAY, and from 1.469 to 1.440 on PEMS-BAY with history. With one hour of input, though, two
    D2STGNN do at least as well: 2.841 and 1.492.
 5. **Cost:** 29 full trainings, six short ones and all checks took about 11.6 hours of rented GPU time and
-   USD 5.20. The limit was 6.00.
+   USD 5.27, as billed. The limit was 6.00.
 
 ## Questions, in order
 
@@ -509,7 +509,7 @@ METR-LA windows, to 1e-13 mph and 1e-14 (relative) in double precision. With dro
 of 3,840 forecasts agree as well as two series of the authors' own code. The start weights follow the same
 distributions. Our version needs 34 ms per training step, theirs 58.
 
-**Training.** 79 epochs in 37 minutes on an RTX 5090, for USD 0.38 with set-up and scoring. The last epoch has the
+**Training.** 79 epochs in 37 minutes on an RTX 5090, for USD 0.37 with set-up and scoring. The last epoch has the
 lowest validation error, 2.677; from epoch 67 on it was never above 2.682. The model is healthy: 50.3% of the
 training readings above the forecast, largest typical miss 0.11 mph.
 
@@ -553,7 +553,7 @@ training readings above the forecast, largest typical miss 0.11 mph.
 learning rate and the number of forecast steps are the same as in the authors' training code in all 79 epochs, on both
 datasets.
 
-**Training.** 79 epochs in 78 minutes on an RTX 5090, for USD 0.66 with set-up and scoring. Lowest validation error in epoch
+**Training.** 79 epochs in 78 minutes on an RTX 5090, for USD 0.68 with set-up and scoring. Lowest validation error in epoch
 72; from epoch 64 on it lay between 1.511 and 1.523. After the first 30 epochs it had been 1.539. 51.2% of the training
 readings lie above the forecast (healthy). The largest typical miss above 40 mph is 0.154, just over the limit of 0.15.
 
@@ -597,7 +597,7 @@ new seeds also show what one seed could not: with one hour of input, a second D2
 networks belong together when days of history are used.
 
 **Training.** Four trainings at once on an RTX 5090, with NVIDIA's sharing service: 166 minutes, where one after the other
-would take about 230. USD 1.43 with set-up and scoring. In all four models 50.0 to 50.4% of the training readings lie above
+would take about 230. USD 1.44 with set-up and scoring. In all four models 50.0 to 50.4% of the training readings lie above
 the forecast (healthy). One model exceeds the other limit: METR-LA seed 43 has a typical miss of 0.17 mph around 47 mph
 (limit 0.15).
 
