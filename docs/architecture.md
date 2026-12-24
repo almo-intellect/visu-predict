@@ -43,10 +43,17 @@ kernels instead of a much slower fallback that builds every attention matrix in 
 | Option | Effect | Measured effect on the benchmarks |
 |---|---|---|
 | `--history-lags 288 2016` | adds, for each input step, the reading from the same time yesterday and last week (only past data) | real gain on PEMS-BAY, none on METR-LA |
-| `--graph-bias` | Graphormer-style spatial prior: a learned bias per head and shortest-path hop distance on the road graph, both directions, starting at zero | no gain |
+| `--graph-bias` | Graphormer-style spatial prior: a learned bias per head and shortest-path hop distance on the road graph, both directions, starting at zero | no gain, no harm |
 | `--weather` | hourly weather embedded and broadcast to all sensors, with an availability flag | slightly worse (dry test periods) |
 | `--holidays` | public holidays become an 8th day type | not measured on the benchmarks |
 | `--norm-first` | pre-LayerNorm blocks | not used for the published runs |
+| `--decoupled` | blocks of one spatial and one temporal layer replace "3 temporal, then 3 spatial", after D2STGNN. In each block a gate (from clock time, day and sensor) passes on the part of the signal that spreads between sensors. What spatial attention finds in it is subtracted, the rest goes through temporal attention, and the results of all six layers feed the forecast. 2.14 M parameters on METR-LA, 2.25 M on PEMS-BAY | experimental. 0.060 mph worse on METR-LA, it overfits |
+| `--day-branch` | a small convolution network reads the last 24 hours of every sensor and adds to the forecast, after LHMformer. Gaps hold the last valid reading and are flagged. No training window is dropped. 1.72 M parameters on METR-LA, 1.83 M on PEMS-BAY. Such a model must be listed with one day of input | experimental. 0.190 mph worse on METR-LA: trained from scratch, the branch takes over the forecast. Added to a finished V19 it gains 0.006 |
+| `--scaler observed` | the input mean and standard deviation come from the non-zero training readings only (METR-LA: 58.58 and 12.82 mph instead of 54.41 and 19.49). The zeros themselves stay in the inputs | 0.008 mph better on validation, 0.003 on test (METR-LA, five seeds): no clear gain |
+| `--curriculum-batches 2000` | near steps first: the loss starts with step 1 and takes in one more step every 2,000 batches. Validation always covers all 12 steps | none (0.007 mph worse on METR-LA) |
+| `--holdout-days 19` | the last 19 days of training windows are not trained on, nor are the 23 windows before them, which share readings with them. They come back as `data.holdout`, to fit a correction on days the model has not seen | the correction gains more, but the missing days cost 0.029 mph on PEMS-BAY: not worth it |
+| `--health-windows 512` | after every epoch, forecasts 512 training windows and logs the share of readings above the forecast (`train_above`). At the end, `results.json` gets the typical miss per speed band (`bias`). Healthy: 49 to 51.5% above, and no band above 40 mph off by more than 0.15 mph (`max_abs_miss_above_40`, also in the last lines of the log). In slower traffic even a healthy model can miss by more. The 16 published runs have 48.3 to 51.9% and at most 0.23 mph | none, it only looks |
+| `--no-test` | scores the validation split only, so that the test split stays unseen while variants are compared ([how to](#choosing-on-validation-scoring-test-once)) | none |
 
 ## The benchmark protocol
 
@@ -74,17 +81,146 @@ The STAEformer recipe:
 - **Early stopping.** On validation MAE, with patience 30 (METR-LA) or 20 (PEMS-BAY).
   Training is capped at 200 / 300 epochs.
 
-Every option can be overridden on the command line (`visu-predict train --help`).
+Every option can be overridden on the command line (`visu-predict train --help`). The published runs use a
+shorter schedule with the same quality: `--epochs 24 --milestones 20 22` on METR-LA and
+`--epochs 16 --milestones 10 14` on PEMS-BAY.
 
 - **Checkpoints.** Each epoch writes `last.pt` (full state, for `--resume`) and, when
   validation improves, `best.pt`. Writes go through a temporary file, so an interrupted save
-  never leaves a broken checkpoint. `best.pt` also stores the model class, its configuration
-  and the scaler, so `load_checkpoint()` and `visu-predict evaluate` can rebuild the model
-  from that one file.
+  never leaves a broken checkpoint. Both also store the model class, its configuration and
+  the scaler, so `load_checkpoint()` and `visu-predict evaluate` can rebuild the model from
+  one file.
 - **Logs.** `train_log.txt` and `history.json` are flushed every epoch, so a run folder on
-  Google Drive can be watched while it trains.
-- **Speed.** `--precision bf16 --compile` is the fastest setting on A100 / L4 GPUs. The final
-  test pass always runs in full precision.
+  Google Drive can be watched while it trains. `results.json` also records the package,
+  PyTorch, CUDA and Python versions, the GPU and the source commit. Set `VISU_COMMIT` where
+  the code is not a git checkout.
+- **Speed.** `--precision bf16` is the fastest safe setting on recent GPUs. `--compile` saves
+  another 9 to 18%, but see below. The final test pass always runs in full precision.
+- **Several runs on one GPU** gain little or nothing: 6% with two runs on an RTX 5090, and a loss on
+  an A100 with a slow processor. With NVIDIA's sharing service (`nvidia-cuda-mps-control -d`) three
+  runs at once were 25% faster than one after the other.
+- **Processor.** V19 needs a fast one. A METR-LA step took 15.6 ms on an RTX 5090 with a 5.1 GHz
+  processor and 39.5 ms on an A100 with a 2.1 GHz one.
+
+## Training with `--compile`
+
+`torch.compile` spoilt the training of version 0.2.0. In some PyTorch versions the compiled training
+pass of V19 computes something else than the model that is evaluated, as soon as dropout is on.
+Training then makes the weights right for the wrong pass, and the finished model is biased. No error
+and no warning appears. Difference between the compiled and the plain training pass of two stored
+models, in training loss (mph):
+
+| PyTorch | METR-LA | PEMS-BAY | `--compile` in this package |
+|---|---|---|---|
+| 2.9.1, 2.10.0 | none | none | works |
+| 2.11.0 | 0.007, bias 8.5 points | 0.111, bias 9.7 points | works: the faulty compiler step is switched off |
+| 2.12.1 | 2.32 | 0.86 | refused |
+| 2.13.0 | 0.57 | 0.71 | refused |
+| 2.14.1, 2.15.0, 2.16.0 | none | none | works |
+
+Tested on an NVIDIA A100. Check any other version before long training. The tool needs a finished run:
+
+```bash
+python tools/check_training_pass.py runs/<run> --data data --out check.json --parts loss,steps
+```
+
+How the fault was found: [experiments of December 2026](research/2026-12-v19-vs-sota/experiments.md).
+
+## Correction after training
+
+A model trained on absolute error should have half of the readings above its forecast and half
+below, at every speed. Where it does not, a small network can repair the finished model:
+
+```bash
+visu-predict calibrate runs/PEMS-BAY_st_base_s43          # fit on training windows, score on validation
+visu-predict aggregate runs/ --split val --corrected      # compare corrected runs
+```
+
+- **Inputs.** One sensor of one window at a time: the 12 forecasts and the 11 older readings,
+  both minus the last valid reading, and the distance to the usual speeds of the sensor. For runs
+  trained with history lags (or with `--history on`) also yesterday, last week, the last 14 days
+  and the average of the training period, by clock time and never from the day of the target.
+  A result with this history must be listed with 14 days of input.
+- **Network.** Two hidden layers of 96, about 13,000 weights (23,000 with history), the same for
+  all sensors. Its output is added to the forecast and starts at zero. Three networks with
+  different seeds are averaged.
+- **Fitting.** Masked absolute error on the model's own forecasts for 4,096 random training
+  windows. `--fit-on holdout` takes the days that `--holdout-days` kept out of training instead,
+  `--fit-from` the forecasts of another run. The last 23 windows of the period are left out,
+  because they share readings with the next one.
+- **Files.** `correction.pt` is enough to apply the correction later. `correction.json` has the
+  errors and the forecast bias before and after. `--save-predictions` adds
+  `val_predictions_corrected.npz`. The test split is read only with `--score test`.
+- **Fitting again or not.** Every call fits a new correction and replaces the old one, unless
+  `--frozen` is given. Then the stored one is scored as it is, and the command stops if its
+  validation error has moved by more than 0.002.
+- **Effect.** Without history it repairs a fault and brings no new skill: the published models of version
+  0.2.0 improve from 2.979 to 2.948 (METR-LA) and from 1.583 to 1.550 (PEMS-BAY) on test, models trained
+  without the fault do not change. With history it gains another 0.006 on PEMS-BAY (1.475 to 1.469).
+
+In Python: `fit_correction(...)`, `Correction.apply(...)`, `save` and `load`, in
+[`calibration.py`](../src/visu_predict/calibration.py).
+
+## A second model: D2STGNN
+
+[D2STGNN](https://arxiv.org/abs/2206.09112) (Shao et al., VLDB 2022) works differently from V19. V19 compares
+all steps and all sensors with attention and forecasts all steps at once. D2STGNN follows the road graph and
+moves through time step by step. So its errors differ, and the two can be averaged:
+
+```bash
+visu-predict train --dataset METR-LA --model d2stgnn --save-predictions
+visu-predict ensemble runs/<D2STGNN run> runs/<V19 run> --weights 0.5 0.5
+```
+
+- **How it works.** Five layers split the signal of every sensor in two. A gate (clock time, weekday, sensor)
+  passes on the part that spreads between sensors. Graph convolutions over 3 steps model it, on one learned
+  graph and on two graphs made from each window, upstream and downstream along the roads. What is left is the
+  traffic of the sensor itself. A recurrent unit and attention along time model that. Both parts are carried
+  into the future, one state for every 3 steps, and the forecast is made from the sum over all layers.
+- **Settings.** Options that are left out follow the authors' settings for METR-LA: batch 32, Adam with
+  learning rate 0.002 (halved after epochs 1, 30, 38, 46, 54, 62 and 70), weight decay 1e-5, clipping at 5,
+  79 epochs. The loss starts with the first step and takes in one more every 6 epochs. On PEMS-BAY, as the
+  authors do, the first 30 epochs cover all steps. Then the learning rate starts again and the near steps come
+  first, with one more step every 3 epochs (`--curriculum-after 30`).
+- **What it needs.** The adjacency matrix, `adj_<dataset>.pkl` or `.npy`. `--history-lags`, `calibrate`,
+  `evaluate` and `aggregate` work as for V19. `--weather`, `--compile` (checked for V19 only) and the options
+  of V19's network are refused.
+- **Same network as the authors'.** [`d2stgnn.py`](../src/visu_predict/d2stgnn.py) was written after their
+  code. With the same weights both give the same forecasts and gradients on METR-LA windows (to 1e-13 mph in
+  double precision), and with dropout on the same average and spread.
+- **Size and time.** 0.39 M parameters on METR-LA and 0.40 M on PEMS-BAY, less than a third of V19. The whole training takes
+  37 and 78 minutes on an RTX 5090. A step takes 34 and 47 ms there (the authors' code: 58 and 91 ms).
+- **History.** `visu-predict calibrate runs/<D2STGNN run> --history on` adds the last 14 days after training. Such a
+  result must be listed with 14 days of input.
+- **Effect.** Trained once per dataset, it repeats the errors of its paper. Averaged with one V19 it lowers the average
+  test error ([all numbers](results.md)):
+
+  | | One V19 | V19 + D2STGNN | Several V19 averaged |
+  |---|---|---|---|
+  | METR-LA | 2.925 | **2.851** | 2.874 (ten) |
+  | PEMS-BAY | 1.542 | **1.491** | 1.519 (three) |
+  | PEMS-BAY with history | 1.469 | **1.439** | 1.454 (three) |
+
+## Choosing on validation, scoring test once
+
+Runs made with `--no-test` are compared on validation only. When the choice is final, the same
+weights and the same corrections are scored on the test split:
+
+```bash
+visu-predict train --dataset METR-LA --seed 42 --no-test --save-predictions
+visu-predict calibrate runs/<run> --save-predictions
+visu-predict aggregate runs/ --split val --corrected      # choose
+
+visu-predict evaluate runs/<run> --split test --record --save-predictions runs/<run>/test_predictions.npz
+visu-predict calibrate runs/<run> --frozen --score test
+visu-predict aggregate runs/                              # test means over seeds, also with --corrected
+visu-predict ensemble runs/<run1> runs/<run2>
+```
+
+- **`evaluate`** reads the test split of such a run only with `--split test`. `--record` adds the
+  metrics to `results.json`, where `aggregate` looks for them. It never replaces recorded ones.
+- **`ensemble`** checks which split a prediction file belongs to and refuses the wrong one. `--weights` takes one
+  weight per run; choose them with `--split val`.
 
 ## Transfer to another network
 
@@ -101,14 +237,15 @@ model.adapt_to_graph(target.num_nodes, adj=target.adj, freeze_shared=True)
 fit(model, target, STTrainConfig(max_epochs=50, lr=1e-3), run_dir="runs/mycity_transfer", device="cuda")
 ```
 
-`adapt_to_graph` re-initialises the node and adaptive embeddings for the new sensor count.
-It keeps every attention and feed-forward layer, the output head and the hop-distance bias
-tables. With `freeze_shared=True` only the new embeddings (and the graph-bias tables) train,
-for few-shot fine-tuning. Unfreeze later for full fine-tuning (`p.requires_grad = True`).
+`adapt_to_graph` re-initialises the node and adaptive embeddings, and the two sensor embeddings
+of `--decoupled`, for the new sensor count. It keeps every attention and feed-forward layer, the
+output head and the hop-distance bias tables. With `freeze_shared=True` only the new embeddings
+(and the graph-bias tables) train, for few-shot fine-tuning. Unfreeze later for full fine-tuning
+(`p.requires_grad = True`).
 
 Source and target must share the same time resolution (the time-of-day embedding has one entry
 per slot of the day, 288 for 5-minute data) and the same input options: history lags,
-holidays and weather.
+holidays, weather and the one-day branch.
 
 ## Why V18 was replaced
 

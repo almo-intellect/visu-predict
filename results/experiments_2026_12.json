@@ -1,0 +1,4555 @@
+{
+ "about": "Experiments of December 2026, docs/research/2026-12-v19-vs-sota/experiments.md. MAE and RMSE in mph, MAPE in %. Every started run that finished is here. Setups were chosen on validation and scored on the test set once. sd: sample standard deviation over seeds.",
+ "environment": {
+  "package": "0.2.0",
+  "torch": "2.11.0+cu128",
+  "cuda": "12.8",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "python": "3.12.3",
+  "commit": "44830de39ff1+local.e182d41fba37"
+ },
+ "test, mean over seeds": {
+  "METR-LA, V19": {
+   "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+   ],
+   "15 min": {
+    "mae": 2.64123,
+    "mae_sd": 0.00577,
+    "rmse": 5.08588,
+    "rmse_sd": 0.02489,
+    "mape": 6.83362,
+    "mape_sd": 0.03447
+   },
+   "30 min": {
+    "mae": 2.95329,
+    "mae_sd": 0.00838,
+    "rmse": 5.98418,
+    "rmse_sd": 0.03117,
+    "mape": 8.12415,
+    "mape_sd": 0.05082
+   },
+   "60 min": {
+    "mae": 3.33042,
+    "mae_sd": 0.01187,
+    "rmse": 6.99966,
+    "rmse_sd": 0.04126,
+    "mape": 9.72808,
+    "mape_sd": 0.07988
+   },
+   "average": {
+    "mae": 2.92497,
+    "mae_sd": 0.00839,
+    "rmse": 5.95735,
+    "rmse_sd": 0.03102,
+    "mape": 8.04727,
+    "mape_sd": 0.05083
+   }
+  },
+  "METR-LA, V19, scaler without zeros": {
+   "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+   ],
+   "15 min": {
+    "mae": 2.63634,
+    "mae_sd": 0.00824,
+    "rmse": 5.05984,
+    "rmse_sd": 0.03901,
+    "mape": 6.81146,
+    "mape_sd": 0.0603
+   },
+   "30 min": {
+    "mae": 2.94852,
+    "mae_sd": 0.01032,
+    "rmse": 5.96864,
+    "rmse_sd": 0.04677,
+    "mape": 8.10813,
+    "mape_sd": 0.10258
+   },
+   "60 min": {
+    "mae": 3.33188,
+    "mae_sd": 0.01765,
+    "rmse": 7.00764,
+    "rmse_sd": 0.06798,
+    "mape": 9.72178,
+    "mape_sd": 0.19428
+   },
+   "average": {
+    "mae": 2.92168,
+    "mae_sd": 0.01201,
+    "rmse": 5.94729,
+    "rmse_sd": 0.05073,
+    "mape": 8.0308,
+    "mape_sd": 0.11733
+   }
+  },
+  "PEMS-BAY, V19": {
+   "seeds": [
+    42,
+    43,
+    44
+   ],
+   "15 min": {
+    "mae": 1.30404,
+    "mae_sd": 0.00619,
+    "rmse": 2.77408,
+    "rmse_sd": 0.00231,
+    "mape": 2.74262,
+    "mape_sd": 0.01562
+   },
+   "30 min": {
+    "mae": 1.60425,
+    "mae_sd": 0.00972,
+    "rmse": 3.65669,
+    "rmse_sd": 0.00438,
+    "mape": 3.59862,
+    "mape_sd": 0.02668
+   },
+   "60 min": {
+    "mae": 1.87303,
+    "mae_sd": 0.01543,
+    "rmse": 4.31084,
+    "rmse_sd": 0.01849,
+    "mape": 4.38811,
+    "mape_sd": 0.04794
+   },
+   "average": {
+    "mae": 1.54224,
+    "mae_sd": 0.00973,
+    "rmse": 3.54718,
+    "rmse_sd": 0.00825,
+    "mape": 3.45125,
+    "mape_sd": 0.02765
+   }
+  },
+  "PEMS-BAY, V19 with lags": {
+   "seeds": [
+    42,
+    43,
+    44
+   ],
+   "15 min": {
+    "mae": 1.27219,
+    "mae_sd": 0.00202,
+    "rmse": 2.74847,
+    "rmse_sd": 0.00297,
+    "mape": 2.68654,
+    "mape_sd": 0.00809
+   },
+   "30 min": {
+    "mae": 1.53867,
+    "mae_sd": 0.00303,
+    "rmse": 3.60012,
+    "rmse_sd": 0.00392,
+    "mape": 3.48839,
+    "mape_sd": 0.014
+   },
+   "60 min": {
+    "mae": 1.76097,
+    "mae_sd": 0.00613,
+    "rmse": 4.18791,
+    "rmse_sd": 0.00446,
+    "mape": 4.17691,
+    "mape_sd": 0.0058
+   },
+   "average": {
+    "mae": 1.47546,
+    "mae_sd": 0.00279,
+    "rmse": 3.47588,
+    "rmse_sd": 0.00193,
+    "mape": 3.33094,
+    "mape_sd": 0.00666
+   }
+  },
+  "PEMS-BAY, V19 with lags and history correction": {
+   "seeds": [
+    42,
+    43,
+    44
+   ],
+   "15 min": {
+    "mae": 1.26682,
+    "mae_sd": 0.00158,
+    "rmse": 2.73403,
+    "rmse_sd": 0.00457,
+    "mape": 2.68934,
+    "mape_sd": 0.00239
+   },
+   "30 min": {
+    "mae": 1.53264,
+    "mae_sd": 0.00178,
+    "rmse": 3.58012,
+    "rmse_sd": 0.00809,
+    "mape": 3.50056,
+    "mape_sd": 0.00266
+   },
+   "60 min": {
+    "mae": 1.75117,
+    "mae_sd": 0.00597,
+    "rmse": 4.15884,
+    "rmse_sd": 0.00832,
+    "mape": 4.17713,
+    "mape_sd": 0.01202
+   },
+   "average": {
+    "mae": 1.46937,
+    "mae_sd": 0.00232,
+    "rmse": 3.45625,
+    "rmse_sd": 0.00553,
+    "mape": 3.33542,
+    "mape_sd": 0.00103
+   }
+  }
+ },
+ "averages of models": {
+  "METR-LA, five V19": {
+   "runs": [
+    "METR-LA_v19_s42",
+    "METR-LA_v19_s43",
+    "METR-LA_v19_s44",
+    "METR-LA_v19_s45",
+    "METR-LA_v19_s46"
+   ],
+   "validation": {
+    "15 min": {
+     "mae": 2.425,
+     "rmse": 4.68753,
+     "mape": 6.27783
+    },
+    "30 min": {
+     "mae": 2.71645,
+     "rmse": 5.53547,
+     "mape": 7.52198
+    },
+    "60 min": {
+     "mae": 3.08509,
+     "rmse": 6.52643,
+     "mape": 9.08982
+    },
+    "average": {
+     "mae": 2.69665,
+     "rmse": 5.5259,
+     "mape": 7.46042
+    }
+   },
+   "test": {
+    "15 min": {
+     "mae": 2.6051,
+     "rmse": 4.97971,
+     "mape": 6.73304
+    },
+    "30 min": {
+     "mae": 2.90908,
+     "rmse": 5.8417,
+     "mape": 8.0064
+    },
+    "60 min": {
+     "mae": 3.2749,
+     "rmse": 6.83065,
+     "mape": 9.58723
+    },
+    "average": {
+     "mae": 2.88161,
+     "rmse": 5.82002,
+     "mape": 7.93171
+    }
+   }
+  },
+  "METR-LA, five V19, scaler without zeros": {
+   "runs": [
+    "METR-LA_v19_obs_s42",
+    "METR-LA_v19_obs_s43",
+    "METR-LA_v19_obs_s44",
+    "METR-LA_v19_obs_s45",
+    "METR-LA_v19_obs_s46"
+   ],
+   "validation": {
+    "15 min": {
+     "mae": 2.4223,
+     "rmse": 4.67944,
+     "mape": 6.26292
+    },
+    "30 min": {
+     "mae": 2.70916,
+     "rmse": 5.5217,
+     "mape": 7.48092
+    },
+    "60 min": {
+     "mae": 3.07208,
+     "rmse": 6.49986,
+     "mape": 8.99522
+    },
+    "average": {
+     "mae": 2.6887,
+     "rmse": 5.50878,
+     "mape": 7.40923
+    }
+   },
+   "test": {
+    "15 min": {
+     "mae": 2.60083,
+     "rmse": 4.95923,
+     "mape": 6.71151
+    },
+    "30 min": {
+     "mae": 2.90433,
+     "rmse": 5.82934,
+     "mape": 7.99012
+    },
+    "60 min": {
+     "mae": 3.27375,
+     "rmse": 6.83239,
+     "mape": 9.57517
+    },
+    "average": {
+     "mae": 2.87747,
+     "rmse": 5.81023,
+     "mape": 7.91317
+    }
+   }
+  },
+  "METR-LA, all ten": {
+   "runs": [
+    "METR-LA_v19_s42",
+    "METR-LA_v19_s43",
+    "METR-LA_v19_s44",
+    "METR-LA_v19_s45",
+    "METR-LA_v19_s46",
+    "METR-LA_v19_obs_s42",
+    "METR-LA_v19_obs_s43",
+    "METR-LA_v19_obs_s44",
+    "METR-LA_v19_obs_s45",
+    "METR-LA_v19_obs_s46"
+   ],
+   "validation": {
+    "15 min": {
+     "mae": 2.41996,
+     "rmse": 4.67313,
+     "mape": 6.26003
+    },
+    "30 min": {
+     "mae": 2.70819,
+     "rmse": 5.51438,
+     "mape": 7.48944
+    },
+    "60 min": {
+     "mae": 3.07246,
+     "rmse": 6.49527,
+     "mape": 9.02756
+    },
+    "average": {
+     "mae": 2.68808,
+     "rmse": 5.50331,
+     "mape": 7.42281
+    }
+   },
+   "test": {
+    "15 min": {
+     "mae": 2.59865,
+     "rmse": 4.95786,
+     "mape": 6.71046
+    },
+    "30 min": {
+     "mae": 2.90134,
+     "rmse": 5.81949,
+     "mape": 7.98393
+    },
+    "60 min": {
+     "mae": 3.26699,
+     "rmse": 6.81142,
+     "mape": 9.56268
+    },
+    "average": {
+     "mae": 2.87419,
+     "rmse": 5.79939,
+     "mape": 7.90824
+    }
+   }
+  },
+  "PEMS-BAY, three V19": {
+   "runs": [
+    "PEMS-BAY_v19_s42",
+    "PEMS-BAY_v19_s43",
+    "PEMS-BAY_v19_s44"
+   ],
+   "validation": {
+    "15 min": {
+     "mae": 1.30329,
+     "rmse": 2.76983,
+     "mape": 2.78832
+    },
+    "30 min": {
+     "mae": 1.57741,
+     "rmse": 3.62393,
+     "mape": 3.5964
+    },
+    "60 min": {
+     "mae": 1.80732,
+     "rmse": 4.24176,
+     "mape": 4.27109
+    },
+    "average": {
+     "mae": 1.51225,
+     "rmse": 3.50598,
+     "mape": 3.42857
+    }
+   },
+   "test": {
+    "15 min": {
+     "mae": 1.29022,
+     "rmse": 2.74244,
+     "mape": 2.71069
+    },
+    "30 min": {
+     "mae": 1.58118,
+     "rmse": 3.59884,
+     "mape": 3.54847
+    },
+    "60 min": {
+     "mae": 1.83578,
+     "rmse": 4.22731,
+     "mape": 4.31073
+    },
+    "average": {
+     "mae": 1.51876,
+     "rmse": 3.48875,
+     "mape": 3.40054
+    }
+   }
+  },
+  "PEMS-BAY, three V19 with lags and history correction": {
+   "runs": [
+    "PEMS-BAY_v19_lags_s42",
+    "PEMS-BAY_v19_lags_s43",
+    "PEMS-BAY_v19_lags_s44"
+   ],
+   "validation": {
+    "15 min": {
+     "mae": 1.28129,
+     "rmse": 2.74658,
+     "mape": 2.76294
+    },
+    "30 min": {
+     "mae": 1.53932,
+     "rmse": 3.57835,
+     "mape": 3.5592
+    },
+    "60 min": {
+     "mae": 1.74028,
+     "rmse": 4.14591,
+     "mape": 4.16724
+    },
+    "average": {
+     "mae": 1.47253,
+     "rmse": 3.45132,
+     "mape": 3.37553
+    }
+   },
+   "test": {
+    "15 min": {
+     "mae": 1.25703,
+     "rmse": 2.70655,
+     "mape": 2.66583
+    },
+    "30 min": {
+     "mae": 1.51775,
+     "rmse": 3.53359,
+     "mape": 3.46713
+    },
+    "60 min": {
+     "mae": 1.72809,
+     "rmse": 4.0948,
+     "mape": 4.12682
+    },
+    "average": {
+     "mae": 1.45437,
+     "rmse": 3.41001,
+     "mape": 3.30156
+    }
+   }
+  },
+  "METR-LA, one V19 and D2STGNN, half each, mean over five V19": {
+   "runs": [
+    [
+     "METR-LA_d2stgnn_s42",
+     "METR-LA_v19_s42"
+    ],
+    [
+     "METR-LA_d2stgnn_s42",
+     "METR-LA_v19_s43"
+    ],
+    [
+     "METR-LA_d2stgnn_s42",
+     "METR-LA_v19_s44"
+    ],
+    [
+     "METR-LA_d2stgnn_s42",
+     "METR-LA_v19_s45"
+    ],
+    [
+     "METR-LA_d2stgnn_s42",
+     "METR-LA_v19_s46"
+    ]
+   ],
+   "validation": {
+    "15 min": {
+     "mae": 2.3749
+    },
+    "30 min": {
+     "mae": 2.6853
+    },
+    "60 min": {
+     "mae": 3.08127
+    },
+    "average": {
+     "mae": 2.66238
+    }
+   },
+   "test": {
+    "15 min": {
+     "mae": 2.55353,
+     "rmse": 4.8454,
+     "mape": 6.53743
+    },
+    "30 min": {
+     "mae": 2.88219,
+     "rmse": 5.78467,
+     "mape": 7.88545
+    },
+    "60 min": {
+     "mae": 3.28071,
+     "rmse": 6.82755,
+     "mape": 9.52702
+    },
+    "average": {
+     "mae": 2.85083,
+     "rmse": 5.75679,
+     "mape": 7.78902
+    }
+   }
+  },
+  "METR-LA, two V19, mean over the ten pairs of five": {
+   "validation": {
+    "15 min": {
+     "mae": 2.4369
+    },
+    "30 min": {
+     "mae": 2.73076
+    },
+    "60 min": {
+     "mae": 3.10304
+    },
+    "average": {
+     "mae": 2.71079
+    }
+   }
+  },
+  "PEMS-BAY, two V19, mean over the three pairs": {
+   "validation": {
+    "15 min": {
+     "mae": 1.30684
+    },
+    "30 min": {
+     "mae": 1.58342
+    },
+    "60 min": {
+     "mae": 1.81748
+    },
+    "average": {
+     "mae": 1.51847
+    }
+   }
+  },
+  "PEMS-BAY, one V19 and D2STGNN, half each, mean over the three": {
+   "correction of D2STGNN": "none",
+   "validation": {
+    "15 min": {
+     "mae": 1.26706
+    },
+    "30 min": {
+     "mae": 1.55106
+    },
+    "60 min": {
+     "mae": 1.79711
+    },
+    "average": {
+     "mae": 1.48917
+    }
+   },
+   "test": {
+    "15 min": {
+     "mae": 1.25185,
+     "rmse": 2.62265,
+     "mape": 2.61676
+    },
+    "30 min": {
+     "mae": 1.54881,
+     "rmse": 3.50812,
+     "mape": 3.50093
+    },
+    "60 min": {
+     "mae": 1.81617,
+     "rmse": 4.19377,
+     "mape": 4.294
+    },
+    "average": {
+     "mae": 1.49147,
+     "rmse": 3.42363,
+     "mape": 3.35926
+    }
+   }
+  },
+  "PEMS-BAY, all three V19 and D2STGNN": {
+   "correction of D2STGNN": "none",
+   "weights": [
+    0.5,
+    0.1667,
+    0.1667,
+    0.1667
+   ],
+   "validation": {
+    "15 min": {
+     "mae": 1.26332
+    },
+    "30 min": {
+     "mae": 1.54473
+    },
+    "60 min": {
+     "mae": 1.78646
+    },
+    "average": {
+     "mae": 1.48263
+    }
+   },
+   "test": {
+    "15 min": {
+     "mae": 1.24811,
+     "rmse": 2.6143,
+     "mape": 2.60822
+    },
+    "30 min": {
+     "mae": 1.54263,
+     "rmse": 3.49312,
+     "mape": 3.48776
+    },
+    "60 min": {
+     "mae": 1.80616,
+     "rmse": 4.17245,
+     "mape": 4.2732
+    },
+    "average": {
+     "mae": 1.48518,
+     "rmse": 3.40857,
+     "mape": 3.34582
+    }
+   },
+   "validation error by weight of D2STGNN": {
+    "0": 1.51224,
+    "0.1": 1.50167,
+    "0.2": 1.49351,
+    "0.3": 1.48764,
+    "0.4": 1.484,
+    "0.5": 1.48263,
+    "0.6": 1.48352,
+    "0.7": 1.48671,
+    "0.8": 1.49224,
+    "0.9": 1.50023,
+    "1": 1.51066
+   }
+  },
+  "PEMS-BAY, two V19 with history, mean over the three pairs": {
+   "validation": {
+    "15 min": {
+     "mae": 1.28368
+    },
+    "30 min": {
+     "mae": 1.54294
+    },
+    "60 min": {
+     "mae": 1.74593
+    },
+    "average": {
+     "mae": 1.47623
+    }
+   }
+  },
+  "PEMS-BAY, one V19 with history and D2STGNN, half each, mean over the three": {
+   "correction of D2STGNN": "with history",
+   "validation": {
+    "15 min": {
+     "mae": 1.2466
+    },
+    "30 min": {
+     "mae": 1.51467
+    },
+    "60 min": {
+     "mae": 1.7314
+    },
+    "average": {
+     "mae": 1.45144
+    }
+   },
+   "test": {
+    "15 min": {
+     "mae": 1.22641,
+     "rmse": 2.5924,
+     "mape": 2.5786
+    },
+    "30 min": {
+     "mae": 1.49817,
+     "rmse": 3.44394,
+     "mape": 3.41258
+    },
+    "60 min": {
+     "mae": 1.72697,
+     "rmse": 4.06081,
+     "mape": 4.12561
+    },
+    "average": {
+     "mae": 1.43903,
+     "rmse": 3.34599,
+     "mape": 3.26198
+    }
+   }
+  },
+  "PEMS-BAY, all three V19 with history and D2STGNN": {
+   "correction of D2STGNN": "with history",
+   "weights": [
+    0.5,
+    0.1667,
+    0.1667,
+    0.1667
+   ],
+   "validation": {
+    "15 min": {
+     "mae": 1.24399
+    },
+    "30 min": {
+     "mae": 1.51082
+    },
+    "60 min": {
+     "mae": 1.72563
+    },
+    "average": {
+     "mae": 1.44757
+    }
+   },
+   "test": {
+    "15 min": {
+     "mae": 1.22377,
+     "rmse": 2.58516,
+     "mape": 2.5722
+    },
+    "30 min": {
+     "mae": 1.49413,
+     "rmse": 3.43189,
+     "mape": 3.40337
+    },
+    "60 min": {
+     "mae": 1.72092,
+     "rmse": 4.04449,
+     "mape": 4.1123
+    },
+    "average": {
+     "mae": 1.43502,
+     "rmse": 3.33409,
+     "mape": 3.25282
+    }
+   },
+   "validation error by weight of D2STGNN": {
+    "0": 1.47253,
+    "0.1": 1.4624,
+    "0.2": 1.45499,
+    "0.3": 1.45009,
+    "0.4": 1.44761,
+    "0.5": 1.44757,
+    "0.6": 1.44994,
+    "0.7": 1.45479,
+    "0.8": 1.46218,
+    "0.9": 1.47223,
+    "1": 1.48497
+   }
+  },
+  "METR-LA, all ten V19 and D2STGNN": {
+   "runs": [
+    "METR-LA_d2stgnn_s42",
+    "METR-LA_v19_obs_s42",
+    "METR-LA_v19_obs_s43",
+    "METR-LA_v19_obs_s44",
+    "METR-LA_v19_obs_s45",
+    "METR-LA_v19_obs_s46",
+    "METR-LA_v19_s42",
+    "METR-LA_v19_s43",
+    "METR-LA_v19_s44",
+    "METR-LA_v19_s45",
+    "METR-LA_v19_s46"
+   ],
+   "weights": [
+    0.6,
+    0.04,
+    0.04,
+    0.04,
+    0.04,
+    0.04,
+    0.04,
+    0.04,
+    0.04,
+    0.04,
+    0.04
+   ],
+   "validation": {
+    "15 min": {
+     "mae": 2.36009
+    },
+    "30 min": {
+     "mae": 2.67166
+    },
+    "60 min": {
+     "mae": 3.07052
+    },
+    "average": {
+     "mae": 2.6486
+    }
+   },
+   "test": {
+    "15 min": {
+     "mae": 2.53779,
+     "rmse": 4.81048,
+     "mape": 6.48005
+    },
+    "30 min": {
+     "mae": 2.8684,
+     "rmse": 5.75926,
+     "mape": 7.83742
+    },
+    "60 min": {
+     "mae": 3.27247,
+     "rmse": 6.81449,
+     "mape": 9.48827
+    },
+    "average": {
+     "mae": 2.83729,
+     "rmse": 5.73288,
+     "mape": 7.73826
+    }
+   },
+   "validation error by weight of D2STGNN": {
+    "0": 2.68808,
+    "0.1": 2.67494,
+    "0.2": 2.66454,
+    "0.3": 2.65674,
+    "0.4": 2.65149,
+    "0.5": 2.64876,
+    "0.6": 2.6486,
+    "0.7": 2.65109,
+    "0.8": 2.65636,
+    "0.9": 2.66472,
+    "1": 2.67648
+   }
+  }
+ },
+ "runs": {
+  "METR-LA_c1_curriculum_s42": {
+   "stage": "C",
+   "options": "--dataset METR-LA --curriculum-batches 2000 --milestones 24 28 --epochs 30 --seed 42 --precision bf16 --health-windows 512 --no-test --save-predictions",
+   "seed": 42,
+   "weights": 1258932,
+   "best epoch": 25,
+   "epochs": 30,
+   "training loss at the end": 2.6624,
+   "training readings above the forecast, %": 49.8,
+   "validation": {
+    "15 min": {
+     "mae": 2.47599,
+     "rmse": 4.8238,
+     "mape": 6.45053
+    },
+    "30 min": {
+     "mae": 2.76585,
+     "rmse": 5.71588,
+     "mape": 7.69634
+    },
+    "60 min": {
+     "mae": 3.13784,
+     "rmse": 6.72949,
+     "mape": 9.31045
+    },
+    "average": {
+     "mae": 2.74469,
+     "rmse": 5.69329,
+     "mape": 7.63786
+    }
+   },
+   "validation, corrected": {
+    "15 min": {
+     "mae": 2.47006,
+     "rmse": 4.83727,
+     "mape": 6.44416
+    },
+    "30 min": {
+     "mae": 2.76687,
+     "rmse": 5.71966,
+     "mape": 7.72119
+    },
+    "60 min": {
+     "mae": 3.14043,
+     "rmse": 6.72867,
+     "mape": 9.31706
+    },
+    "average": {
+     "mae": 2.74395,
+     "rmse": 5.69721,
+     "mape": 7.63238
+    }
+   }
+  },
+  "METR-LA_c1_curriculum_s43": {
+   "stage": "C",
+   "options": "--dataset METR-LA --curriculum-batches 2000 --milestones 24 28 --epochs 30 --seed 43 --precision bf16 --health-windows 512 --no-test --save-predictions",
+   "seed": 43,
+   "weights": 1258932,
+   "best epoch": 26,
+   "epochs": 30,
+   "training loss at the end": 2.6538,
+   "training readings above the forecast, %": 48.1,
+   "validation": {
+    "15 min": {
+     "mae": 2.46726,
+     "rmse": 4.81798,
+     "mape": 6.41833
+    },
+    "30 min": {
+     "mae": 2.7689,
+     "rmse": 5.7135,
+     "mape": 7.71862
+    },
+    "60 min": {
+     "mae": 3.13953,
+     "rmse": 6.69966,
+     "mape": 9.25149
+    },
+    "average": {
+     "mae": 2.74366,
+     "rmse": 5.68279,
+     "mape": 7.61197
+    }
+   },
+   "validation, corrected": {
+    "15 min": {
+     "mae": 2.463,
+     "rmse": 4.81503,
+     "mape": 6.43719
+    },
+    "30 min": {
+     "mae": 2.76773,
+     "rmse": 5.70418,
+     "mape": 7.73852
+    },
+    "60 min": {
+     "mae": 3.14043,
+     "rmse": 6.68767,
+     "mape": 9.26857
+    },
+    "average": {
+     "mae": 2.74218,
+     "rmse": 5.67605,
+     "mape": 7.62819
+    }
+   }
+  },
+  "METR-LA_c2_decoupled_s42": {
+   "stage": "C",
+   "options": "--dataset METR-LA --decoupled --milestones 20 22 --epochs 24 --seed 42 --precision bf16 --health-windows 512 --no-test --save-predictions",
+   "seed": 42,
+   "weights": 2135679,
+   "best epoch": 21,
+   "epochs": 24,
+   "training loss at the end": 2.609,
+   "training readings above the forecast, %": 49.2,
+   "validation": {
+    "15 min": {
+     "mae": 2.49624,
+     "rmse": 4.89734,
+     "mape": 6.49531
+    },
+    "30 min": {
+     "mae": 2.81724,
+     "rmse": 5.84597,
+     "mape": 7.8953
+    },
+    "60 min": {
+     "mae": 3.22086,
+     "rmse": 6.89877,
+     "mape": 9.6008
+    },
+    "average": {
+     "mae": 2.7944,
+     "rmse": 5.82359,
+     "mape": 7.80011
+    }
+   },
+   "validation, corrected": {
+    "15 min": {
+     "mae": 2.49605,
+     "rmse": 4.89457,
+     "mape": 6.52573
+    },
+    "30 min": {
+     "mae": 2.82098,
+     "rmse": 5.84806,
+     "mape": 7.93548
+    },
+    "60 min": {
+     "mae": 3.22522,
+     "rmse": 6.90059,
+     "mape": 9.64159
+    },
+    "average": {
+     "mae": 2.79677,
+     "rmse": 5.82623,
+     "mape": 7.83307
+    }
+   }
+  },
+  "METR-LA_c2_decoupled_s43": {
+   "stage": "C",
+   "options": "--dataset METR-LA --decoupled --milestones 20 22 --epochs 24 --seed 43 --precision bf16 --health-windows 512 --no-test --save-predictions",
+   "seed": 43,
+   "weights": 2135679,
+   "best epoch": 14,
+   "epochs": 24,
+   "training loss at the end": 2.5975,
+   "training readings above the forecast, %": 44.7,
+   "validation": {
+    "15 min": {
+     "mae": 2.52448,
+     "rmse": 5.01037,
+     "mape": 6.68414
+    },
+    "30 min": {
+     "mae": 2.8276,
+     "rmse": 5.91838,
+     "mape": 7.93655
+    },
+    "60 min": {
+     "mae": 3.20631,
+     "rmse": 6.88904,
+     "mape": 9.45178
+    },
+    "average": {
+     "mae": 2.80362,
+     "rmse": 5.87298,
+     "mape": 7.82853
+    }
+   },
+   "validation, corrected": {
+    "15 min": {
+     "mae": 2.51809,
+     "rmse": 4.99001,
+     "mape": 6.65222
+    },
+    "30 min": {
+     "mae": 2.82353,
+     "rmse": 5.88561,
+     "mape": 7.98559
+    },
+    "60 min": {
+     "mae": 3.20151,
+     "rmse": 6.87565,
+     "mape": 9.54523
+    },
+    "average": {
+     "mae": 2.7961,
+     "rmse": 5.84552,
+     "mape": 7.86707
+    }
+   }
+  },
+  "METR-LA_c3_day_s42": {
+   "stage": "C",
+   "options": "--dataset METR-LA --day-branch --milestones 20 22 --epochs 24 --seed 42 --precision bf16 --health-windows 512 --no-test --save-predictions",
+   "seed": 42,
+   "weights": 1720036,
+   "best epoch": 23,
+   "epochs": 24,
+   "training loss at the end": 2.9117,
+   "training readings above the forecast, %": 48.0,
+   "validation": {
+    "15 min": {
+     "mae": 2.60473,
+     "rmse": 5.18998,
+     "mape": 6.91152
+    },
+    "30 min": {
+     "mae": 2.98152,
+     "rmse": 6.17752,
+     "mape": 8.56094
+    },
+    "60 min": {
+     "mae": 3.37894,
+     "rmse": 7.15309,
+     "mape": 10.18783
+    },
+    "average": {
+     "mae": 2.9334,
+     "rmse": 6.10121,
+     "mape": 8.35382
+    }
+   },
+   "validation, corrected": {
+    "15 min": {
+     "mae": 2.59652,
+     "rmse": 5.18517,
+     "mape": 6.91439
+    },
+    "30 min": {
+     "mae": 2.975,
+     "rmse": 6.19807,
+     "mape": 8.60536
+    },
+    "60 min": {
+     "mae": 3.37522,
+     "rmse": 7.14188,
+     "mape": 10.31188
+    },
+    "average": {
+     "mae": 2.92701,
+     "rmse": 6.1089,
+     "mape": 8.39615
+    }
+   }
+  },
+  "METR-LA_c3_day_s43": {
+   "stage": "C",
+   "options": "--dataset METR-LA --day-branch --milestones 20 22 --epochs 24 --seed 43 --precision bf16 --health-windows 512 --no-test --save-predictions",
+   "seed": 43,
+   "weights": 1720036,
+   "best epoch": 23,
+   "epochs": 24,
+   "training loss at the end": 2.9189,
+   "training readings above the forecast, %": 49.4,
+   "validation": {
+    "15 min": {
+     "mae": 2.60142,
+     "rmse": 5.18648,
+     "mape": 6.9026
+    },
+    "30 min": {
+     "mae": 2.97727,
+     "rmse": 6.1747,
+     "mape": 8.56103
+    },
+    "60 min": {
+     "mae": 3.38156,
+     "rmse": 7.16212,
+     "mape": 10.20702
+    },
+    "average": {
+     "mae": 2.93148,
+     "rmse": 6.10164,
+     "mape": 8.35363
+    }
+   },
+   "validation, corrected": {
+    "15 min": {
+     "mae": 2.59375,
+     "rmse": 5.18573,
+     "mape": 6.90932
+    },
+    "30 min": {
+     "mae": 2.97157,
+     "rmse": 6.18474,
+     "mape": 8.58923
+    },
+    "60 min": {
+     "mae": 3.38044,
+     "rmse": 7.15127,
+     "mape": 10.35359
+    },
+    "average": {
+     "mae": 2.92647,
+     "rmse": 6.1047,
+     "mape": 8.40195
+    }
+   }
+  },
+  "METR-LA_v19_obs_s42": {
+   "stage": "B",
+   "options": "--dataset METR-LA --scaler observed --milestones 20 22 --epochs 24 --seed 42 --precision bf16 --health-windows 512 --no-test --save-predictions",
+   "seed": 42,
+   "weights": 1258932,
+   "best epoch": 21,
+   "epochs": 24,
+   "training loss at the end": 2.6367,
+   "training readings above the forecast, %": 49.7,
+   "validation": {
+    "15 min": {
+     "mae": 2.45597,
+     "rmse": 4.7808,
+     "mape": 6.37146
+    },
+    "30 min": {
+     "mae": 2.74683,
+     "rmse": 5.64967,
+     "mape": 7.5854
+    },
+    "60 min": {
+     "mae": 3.10283,
+     "rmse": 6.6135,
+     "mape": 9.04071
+    },
+    "average": {
+     "mae": 2.72297,
+     "rmse": 5.62276,
+     "mape": 7.49151
+    }
+   },
+   "validation, corrected": {
+    "15 min": {
+     "mae": 2.45484,
+     "rmse": 4.78904,
+     "mape": 6.42149
+    },
+    "30 min": {
+     "mae": 2.74886,
+     "rmse": 5.65273,
+     "mape": 7.62809
+    },
+    "60 min": {
+     "mae": 3.10559,
+     "rmse": 6.60278,
+     "mape": 9.07902
+    },
+    "average": {
+     "mae": 2.72365,
+     "rmse": 5.62004,
+     "mape": 7.5324
+    }
+   },
+   "test": {
+    "15 min": {
+     "mae": 2.63204,
+     "rmse": 5.05163,
+     "mape": 6.78913
+    },
+    "30 min": {
+     "mae": 2.94289,
+     "rmse": 5.96218,
+     "mape": 8.08542
+    },
+    "60 min": {
+     "mae": 3.32343,
+     "rmse": 6.97756,
+     "mape": 9.62998
+    },
+    "average": {
+     "mae": 2.91708,
+     "rmse": 5.93466,
+     "mape": 7.98843
+    }
+   }
+  },
+  "METR-LA_v19_obs_s43": {
+   "stage": "B",
+   "options": "--dataset METR-LA --scaler observed --milestones 20 22 --epochs 24 --seed 43 --precision bf16 --health-windows 512 --no-test --save-predictions",
+   "seed": 43,
+   "weights": 1258932,
+   "best epoch": 21,
+   "epochs": 24,
+   "training loss at the end": 2.627,
+   "training readings above the forecast, %": 49.0,
+   "validation": {
+    "15 min": {
+     "mae": 2.46024,
+     "rmse": 4.81043,
+     "mape": 6.3975
+    },
+    "30 min": {
+     "mae": 2.75262,
+     "rmse": 5.66187,
+     "mape": 7.62662
+    },
+    "60 min": {
+     "mae": 3.12745,
+     "rmse": 6.66662,
+     "mape": 9.17938
+    },
+    "average": {
+     "mae": 2.73263,
+     "rmse": 5.64932,
+     "mape": 7.55343
+    }
+   },
+   "validation, corrected": {
+    "15 min": {
+     "mae": 2.45626,
+     "rmse": 4.80942,
+     "mape": 6.39054
+    },
+    "30 min": {
+     "mae": 2.7536,
+     "rmse": 5.66181,
+     "mape": 7.63829
+    },
+    "60 min": {
+     "mae": 3.13023,
+     "rmse": 6.6706,
+     "mape": 9.19286
+    },
+    "average": {
+     "mae": 2.73263,
+     "rmse": 5.65042,
+     "mape": 7.55833
+    }
+   },
+   "test": {
+    "15 min": {
+     "mae": 2.64656,
+     "rmse": 5.09962,
+     "mape": 6.8576
+    },
+    "30 min": {
+     "mae": 2.9506,
+     "rmse": 5.98256,
+     "mape": 8.13636
+    },
+    "60 min": {
+     "mae": 3.32884,
+     "rmse": 7.0024,
+     "mape": 9.72485
+    },
+    "average": {
+     "mae": 2.92442,
+     "rmse": 5.96021,
+     "mape": 8.04928
+    }
+   }
+  },
+  "METR-LA_v19_obs_s44": {
+   "stage": "B",
+   "options": "--dataset METR-LA --scaler observed --milestones 20 22 --epochs 24 --seed 44 --precision bf16 --health-windows 512 --no-test --save-predictions",
+   "seed": 44,
+   "weights": 1258932,
+   "best epoch": 23,
+   "epochs": 24,
+   "training loss at the end": 2.6406,
+   "training readings above the forecast, %": 49.4,
+   "validation": {
+    "15 min": {
+     "mae": 2.44879,
+     "rmse": 4.77338,
+     "mape": 6.35375
+    },
+    "30 min": {
+     "mae": 2.74103,
+     "rmse": 5.64641,
+     "mape": 7.57362
+    },
+    "60 min": {
+     "mae": 3.11952,
+     "rmse": 6.6608,
+     "mape": 9.11769
+    },
+    "average": {
+     "mae": 2.72281,
+     "rmse": 5.63479,
+     "mape": 7.5115
+    }
+   },
+   "validation, corrected": {
+    "15 min": {
+     "mae": 2.445,
+     "rmse": 4.77859,
+     "mape": 6.36701
+    },
+    "30 min": {
+     "mae": 2.74266,
+     "rmse": 5.64814,
+     "mape": 7.63167
+    },
+    "60 min": {
+     "mae": 3.12494,
+     "rmse": 6.657,
+     "mape": 9.17823
+    },
+    "average": {
+     "mae": 2.72365,
+     "rmse": 5.63494,
+     "mape": 7.54751
+    }
+   },
+   "test": {
+    "15 min": {
+     "mae": 2.63179,
+     "rmse": 5.05382,
+     "mape": 6.81371
+    },
+    "30 min": {
+     "mae": 2.94529,
+     "rmse": 5.9681,
+     "mape": 8.10358
+    },
+    "60 min": {
+     "mae": 3.32873,
+     "rmse": 7.00938,
+     "mape": 9.76376
+    },
+    "average": {
+     "mae": 2.91892,
+     "rmse": 5.94893,
+     "mape": 8.04572
+    }
+   }
+  },
+  "METR-LA_v19_obs_s45": {
+   "stage": "D",
+   "options": "--dataset METR-LA --scaler observed --milestones 20 22 --epochs 24 --seed 45 --precision bf16 --health-windows 512 --no-test --save-predictions",
+   "seed": 45,
+   "weights": 1258932,
+   "best epoch": 21,
+   "epochs": 24,
+   "training loss at the end": 2.6342,
+   "training readings above the forecast, %": 49.0,
+   "validation": {
+    "15 min": {
+     "mae": 2.45518,
+     "rmse": 4.78486,
+     "mape": 6.35951
+    },
+    "30 min": {
+     "mae": 2.7569,
+     "rmse": 5.68846,
+     "mape": 7.64365
+    },
+    "60 min": {
+     "mae": 3.14257,
+     "rmse": 6.74288,
+     "mape": 9.29161
+    },
+    "average": {
+     "mae": 2.73837,
+     "rmse": 5.68319,
+     "mape": 7.59502
+    }
+   },
+   "validation, corrected": {
+    "15 min": {
+     "mae": 2.45263,
+     "rmse": 4.79115,
+     "mape": 6.35819
+    },
+    "30 min": {
+     "mae": 2.75769,
+     "rmse": 5.67807,
+     "mape": 7.63396
+    },
+    "60 min": {
+     "mae": 3.14438,
+     "rmse": 6.73479,
+     "mape": 9.28081
+    },
+    "average": {
+     "mae": 2.73806,
+     "rmse": 5.67654,
+     "mape": 7.57498
+    }
+   },
+   "test": {
+    "15 min": {
+     "mae": 2.64361,
+     "rmse": 5.09222,
+     "mape": 6.87451
+    },
+    "30 min": {
+     "mae": 2.96526,
+     "rmse": 6.03034,
+     "mape": 8.25041
+    },
+    "60 min": {
+     "mae": 3.3621,
+     "rmse": 7.11658,
+     "mape": 10.00942
+    },
+    "average": {
+     "mae": 2.94026,
+     "rmse": 6.01689,
+     "mape": 8.19757
+    }
+   }
+  },
+  "METR-LA_v19_obs_s46": {
+   "stage": "D",
+   "options": "--dataset METR-LA --scaler observed --milestones 20 22 --epochs 24 --seed 46 --precision bf16 --health-windows 512 --no-test --save-predictions",
+   "seed": 46,
+   "weights": 1258932,
+   "best epoch": 21,
+   "epochs": 24,
+   "training loss at the end": 2.6431,
+   "training readings above the forecast, %": 51.9,
+   "validation": {
+    "15 min": {
+     "mae": 2.4476,
+     "rmse": 4.71305,
+     "mape": 6.27765
+    },
+    "30 min": {
+     "mae": 2.73835,
+     "rmse": 5.58586,
+     "mape": 7.47746
+    },
+    "60 min": {
+     "mae": 3.10944,
+     "rmse": 6.59206,
+     "mape": 8.9446
+    },
+    "average": {
+     "mae": 2.71541,
+     "rmse": 5.56711,
+     "mape": 7.39442
+    }
+   },
+   "validation, corrected": {
+    "15 min": {
+     "mae": 2.44175,
+     "rmse": 4.73162,
+     "mape": 6.31824
+    },
+    "30 min": {
+     "mae": 2.73854,
+     "rmse": 5.60971,
+     "mape": 7.55674
+    },
+    "60 min": {
+     "mae": 3.1135,
+     "rmse": 6.59921,
+     "mape": 9.06696
+    },
+    "average": {
+     "mae": 2.71517,
+     "rmse": 5.58472,
+     "mape": 7.46934
+    }
+   },
+   "test": {
+    "15 min": {
+     "mae": 2.62769,
+     "rmse": 5.00193,
+     "mape": 6.72236
+    },
+    "30 min": {
+     "mae": 2.93855,
+     "rmse": 5.90002,
+     "mape": 7.9649
+    },
+    "60 min": {
+     "mae": 3.3163,
+     "rmse": 6.93227,
+     "mape": 9.48087
+    },
+    "average": {
+     "mae": 2.90771,
+     "rmse": 5.87574,
+     "mape": 7.87301
+    }
+   }
+  },
+  "METR-LA_v19_s42": {
+   "stage": "B",
+   "options": "--dataset METR-LA --milestones 20 22 --epochs 24 --seed 42 --precision bf16 --health-windows 512 --no-test --save-predictions",
+   "seed": 42,
+   "weights": 1258932,
+   "best epoch": 24,
+   "epochs": 24,
+   "training loss at the end": 2.651,
+   "training readings above the forecast, %": 50.0,
+   "validation": {
+    "15 min": {
+     "mae": 2.45156,
+     "rmse": 4.7487,
+     "mape": 6.34587
+    },
+    "30 min": {
+     "mae": 2.75104,
+     "rmse": 5.64066,
+     "mape": 7.60153
+    },
+    "60 min": {
+     "mae": 3.13404,
+     "rmse": 6.67686,
+     "mape": 9.21395
+    },
+    "average": {
+     "mae": 2.73093,
+     "rmse": 5.63034,
+     "mape": 7.54047
+    }
+   },
+   "validation, corrected": {
+    "15 min": {
+     "mae": 2.44775,
+     "rmse": 4.75528,
+     "mape": 6.33396
+    },
+    "30 min": {
+     "mae": 2.75178,
+     "rmse": 5.64887,
+     "mape": 7.61937
+    },
+    "60 min": {
+     "mae": 3.13803,
+     "rmse": 6.6795,
+     "mape": 9.26153
+    },
+    "average": {
+     "mae": 2.7309,
+     "rmse": 5.63353,
+     "mape": 7.55797
+    }
+   },
+   "test": {
+    "15 min": {
+     "mae": 2.63268,
+     "rmse": 5.0449,
+     "mape": 6.81912
+    },
+    "30 min": {
+     "mae": 2.94557,
+     "rmse": 5.95246,
+     "mape": 8.11489
+    },
+    "60 min": {
+     "mae": 3.31668,
+     "rmse": 6.95953,
+     "mape": 9.69544
+    },
+    "average": {
+     "mae": 2.91418,
+     "rmse": 5.9192,
+     "mape": 8.02292
+    }
+   }
+  },
+  "METR-LA_v19_s43": {
+   "stage": "B",
+   "options": "--dataset METR-LA --milestones 20 22 --epochs 24 --seed 43 --precision bf16 --health-windows 512 --no-test --save-predictions",
+   "seed": 43,
+   "weights": 1258932,
+   "best epoch": 21,
+   "epochs": 24,
+   "training loss at the end": 2.6325,
+   "training readings above the forecast, %": 48.7,
+   "validation": {
+    "15 min": {
+     "mae": 2.45701,
+     "rmse": 4.79142,
+     "mape": 6.35863
+    },
+    "30 min": {
+     "mae": 2.75707,
+     "rmse": 5.6626,
+     "mape": 7.6357
+    },
+    "60 min": {
+     "mae": 3.12875,
+     "rmse": 6.66206,
+     "mape": 9.1962
+    },
+    "average": {
+     "mae": 2.73358,
+     "rmse": 5.64366,
+     "mape": 7.55666
+    }
+   },
+   "validation, corrected": {
+    "15 min": {
+     "mae": 2.45355,
+     "rmse": 4.79176,
+     "mape": 6.36629
+    },
+    "30 min": {
+     "mae": 2.75846,
+     "rmse": 5.66686,
+     "mape": 7.65832
+    },
+    "60 min": {
+     "mae": 3.13225,
+     "rmse": 6.66695,
+     "mape": 9.21357
+    },
+    "average": {
+     "mae": 2.73412,
+     "rmse": 5.64748,
+     "mape": 7.57707
+    }
+   },
+   "test": {
+    "15 min": {
+     "mae": 2.64462,
+     "rmse": 5.11022,
+     "mape": 6.83525
+    },
+    "30 min": {
+     "mae": 2.95677,
+     "rmse": 6.00409,
+     "mape": 8.1226
+    },
+    "60 min": {
+     "mae": 3.33121,
+     "rmse": 7.00401,
+     "mape": 9.7095
+    },
+    "average": {
+     "mae": 2.92806,
+     "rmse": 5.97204,
+     "mape": 8.0397
+    }
+   }
+  },
+  "METR-LA_v19_s44": {
+   "stage": "B",
+   "options": "--dataset METR-LA --milestones 20 22 --epochs 24 --seed 44 --precision bf16 --health-windows 512 --no-test --save-predictions",
+   "seed": 44,
+   "weights": 1258932,
+   "best epoch": 23,
+   "epochs": 24,
+   "training loss at the end": 2.6421,
+   "training readings above the forecast, %": 48.6,
+   "validation": {
+    "15 min": {
+     "mae": 2.46237,
+     "rmse": 4.79666,
+     "mape": 6.41006
+    },
+    "30 min": {
+     "mae": 2.76359,
+     "rmse": 5.69581,
+     "mape": 7.67132
+    },
+    "60 min": {
+     "mae": 3.14142,
+     "rmse": 6.69815,
+     "mape": 9.23034
+    },
+    "average": {
+     "mae": 2.74266,
+     "rmse": 5.67566,
+     "mape": 7.60104
+    }
+   },
+   "validation, corrected": {
+    "15 min": {
+     "mae": 2.45953,
+     "rmse": 4.80173,
+     "mape": 6.41449
+    },
+    "30 min": {
+     "mae": 2.76776,
+     "rmse": 5.70101,
+     "mape": 7.70911
+    },
+    "60 min": {
+     "mae": 3.14693,
+     "rmse": 6.69872,
+     "mape": 9.26765
+    },
+    "average": {
+     "mae": 2.74446,
+     "rmse": 5.67812,
+     "mape": 7.61481
+    }
+   },
+   "test": {
+    "15 min": {
+     "mae": 2.64775,
+     "rmse": 5.09593,
+     "mape": 6.8926
+    },
+    "30 min": {
+     "mae": 2.96388,
+     "rmse": 6.00608,
+     "mape": 8.20478
+    },
+    "60 min": {
+     "mae": 3.335,
+     "rmse": 7.01001,
+     "mape": 9.82319
+    },
+    "average": {
+     "mae": 2.93266,
+     "rmse": 5.97567,
+     "mape": 8.12706
+    }
+   }
+  },
+  "METR-LA_v19_s45": {
+   "stage": "D",
+   "options": "--dataset METR-LA --milestones 20 22 --epochs 24 --seed 45 --precision bf16 --health-windows 512 --no-test --save-predictions",
+   "seed": 45,
+   "weights": 1258932,
+   "best epoch": 24,
+   "epochs": 24,
+   "training loss at the end": 2.6363,
+   "training readings above the forecast, %": 50.3,
+   "validation": {
+    "15 min": {
+     "mae": 2.46155,
+     "rmse": 4.80417,
+     "mape": 6.38159
+    },
+    "30 min": {
+     "mae": 2.7633,
+     "rmse": 5.70066,
+     "mape": 7.66748
+    },
+    "60 min": {
+     "mae": 3.15479,
+     "rmse": 6.76011,
+     "mape": 9.39729
+    },
+    "average": {
+     "mae": 2.74598,
+     "rmse": 5.69747,
+     "mape": 7.64058
+    }
+   },
+   "validation, corrected": {
+    "15 min": {
+     "mae": 2.46051,
+     "rmse": 4.8177,
+     "mape": 6.40508
+    },
+    "30 min": {
+     "mae": 2.7659,
+     "rmse": 5.70468,
+     "mape": 7.71157
+    },
+    "60 min": {
+     "mae": 3.15974,
+     "rmse": 6.76781,
+     "mape": 9.45999
+    },
+    "average": {
+     "mae": 2.74766,
+     "rmse": 5.70475,
+     "mape": 7.6774
+    }
+   },
+   "test": {
+    "15 min": {
+     "mae": 2.64215,
+     "rmse": 5.09565,
+     "mape": 6.81059
+    },
+    "30 min": {
+     "mae": 2.95634,
+     "rmse": 6.01039,
+     "mape": 8.11478
+    },
+    "60 min": {
+     "mae": 3.34722,
+     "rmse": 7.0611,
+     "mape": 9.79013
+    },
+    "average": {
+     "mae": 2.93192,
+     "rmse": 5.99016,
+     "mape": 8.05631
+    }
+   }
+  },
+  "METR-LA_v19_s46": {
+   "stage": "D",
+   "options": "--dataset METR-LA --milestones 20 22 --epochs 24 --seed 46 --precision bf16 --health-windows 512 --no-test --save-predictions",
+   "seed": 46,
+   "weights": 1258932,
+   "best epoch": 21,
+   "epochs": 24,
+   "training loss at the end": 2.6586,
+   "training readings above the forecast, %": 50.3,
+   "validation": {
+    "15 min": {
+     "mae": 2.44776,
+     "rmse": 4.77121,
+     "mape": 6.328
+    },
+    "30 min": {
+     "mae": 2.73229,
+     "rmse": 5.60305,
+     "mape": 7.51645
+    },
+    "60 min": {
+     "mae": 3.09775,
+     "rmse": 6.5792,
+     "mape": 8.99103
+    },
+    "average": {
+     "mae": 2.71289,
+     "rmse": 5.5863,
+     "mape": 7.44583
+    }
+   },
+   "validation, corrected": {
+    "15 min": {
+     "mae": 2.44867,
+     "rmse": 4.77485,
+     "mape": 6.38217
+    },
+    "30 min": {
+     "mae": 2.73705,
+     "rmse": 5.62018,
+     "mape": 7.59219
+    },
+    "60 min": {
+     "mae": 3.1044,
+     "rmse": 6.5917,
+     "mape": 9.08811
+    },
+    "average": {
+     "mae": 2.71642,
+     "rmse": 5.59875,
+     "mape": 7.51467
+    }
+   },
+   "test": {
+    "15 min": {
+     "mae": 2.63897,
+     "rmse": 5.08268,
+     "mape": 6.81056
+    },
+    "30 min": {
+     "mae": 2.94391,
+     "rmse": 5.9479,
+     "mape": 8.0637
+    },
+    "60 min": {
+     "mae": 3.32197,
+     "rmse": 6.96365,
+     "mape": 9.62216
+    },
+    "average": {
+     "mae": 2.91803,
+     "rmse": 5.92966,
+     "mape": 7.99037
+    }
+   }
+  },
+  "PEMS-BAY_c4_holdout_s42": {
+   "stage": "C",
+   "options": "--dataset PEMS-BAY --history-lags 288 2016 --holdout-days 19 --milestones 10 14 --epochs 16 --seed 42 --precision bf16 --health-windows 512 --no-test --save-predictions",
+   "seed": 42,
+   "weights": 1372260,
+   "best epoch": 11,
+   "epochs": 16,
+   "training loss at the end": 1.3827,
+   "training readings above the forecast, %": 51.3,
+   "validation": {
+    "15 min": {
+     "mae": 1.31666,
+     "rmse": 2.80987,
+     "mape": 2.8318
+    },
+    "30 min": {
+     "mae": 1.59097,
+     "rmse": 3.67682,
+     "mape": 3.65131
+    },
+    "60 min": {
+     "mae": 1.81534,
+     "rmse": 4.29365,
+     "mape": 4.33759
+    },
+    "average": {
+     "mae": 1.52353,
+     "rmse": 3.55381,
+     "mape": 3.4825
+    }
+   },
+   "validation, corrected on train days": {
+    "15 min": {
+     "mae": 1.3111,
+     "rmse": 2.80095,
+     "mape": 2.84253
+    },
+    "30 min": {
+     "mae": 1.58649,
+     "rmse": 3.65916,
+     "mape": 3.70613
+    },
+    "60 min": {
+     "mae": 1.80331,
+     "rmse": 4.25586,
+     "mape": 4.36783
+    },
+    "average": {
+     "mae": 1.51777,
+     "rmse": 3.53778,
+     "mape": 3.51806
+    }
+   },
+   "validation, corrected on holdout days": {
+    "15 min": {
+     "mae": 1.30619,
+     "rmse": 2.78285,
+     "mape": 2.79344
+    },
+    "30 min": {
+     "mae": 1.57735,
+     "rmse": 3.62187,
+     "mape": 3.61436
+    },
+    "60 min": {
+     "mae": 1.78999,
+     "rmse": 4.17027,
+     "mape": 4.28628
+    },
+    "average": {
+     "mae": 1.50942,
+     "rmse": 3.4914,
+     "mape": 3.44242
+    }
+   }
+  },
+  "PEMS-BAY_v19_lags_s42": {
+   "stage": "B",
+   "options": "--dataset PEMS-BAY --history-lags 288 2016 --milestones 10 14 --epochs 16 --seed 42 --precision bf16 --health-windows 512 --no-test --save-predictions",
+   "seed": 42,
+   "weights": 1372260,
+   "best epoch": 16,
+   "epochs": 16,
+   "training loss at the end": 1.3797,
+   "training readings above the forecast, %": 48.6,
+   "validation": {
+    "15 min": {
+     "mae": 1.29857,
+     "rmse": 2.78636,
+     "mape": 2.78857
+    },
+    "30 min": {
+     "mae": 1.56146,
+     "rmse": 3.64169,
+     "mape": 3.58271
+    },
+    "60 min": {
+     "mae": 1.77243,
+     "rmse": 4.23098,
+     "mape": 4.19579
+    },
+    "average": {
+     "mae": 1.49445,
+     "rmse": 3.51278,
+     "mape": 3.40218
+    }
+   },
+   "validation, corrected": {
+    "15 min": {
+     "mae": 1.29093,
+     "rmse": 2.7698,
+     "mape": 2.78567
+    },
+    "30 min": {
+     "mae": 1.55288,
+     "rmse": 3.61579,
+     "mape": 3.59027
+    },
+    "60 min": {
+     "mae": 1.75921,
+     "rmse": 4.19364,
+     "mape": 4.19905
+    },
+    "average": {
+     "mae": 1.48582,
+     "rmse": 3.4887,
+     "mape": 3.40393
+    }
+   },
+   "test": {
+    "15 min": {
+     "mae": 1.27369,
+     "rmse": 2.74523,
+     "mape": 2.69588
+    },
+    "30 min": {
+     "mae": 1.54205,
+     "rmse": 3.59803,
+     "mape": 3.50071
+    },
+    "60 min": {
+     "mae": 1.76533,
+     "rmse": 4.19231,
+     "mape": 4.17651
+    },
+    "average": {
+     "mae": 1.47807,
+     "rmse": 3.47544,
+     "mape": 3.33746
+    }
+   },
+   "test, corrected": {
+    "15 min": {
+     "mae": 1.26679,
+     "rmse": 2.72878,
+     "mape": 2.692
+    },
+    "30 min": {
+     "mae": 1.53216,
+     "rmse": 3.57089,
+     "mape": 3.50282
+    },
+    "60 min": {
+     "mae": 1.74983,
+     "rmse": 4.15189,
+     "mape": 4.16795
+    },
+    "average": {
+     "mae": 1.4687,
+     "rmse": 3.44986,
+     "mape": 3.3343
+    }
+   },
+   "validation, corrected with the held-out days of PEMS-BAY_c4_holdout_s42": {
+    "15 min": {
+     "mae": 1.29626,
+     "rmse": 2.76652,
+     "mape": 2.76683
+    },
+    "30 min": {
+     "mae": 1.55627,
+     "rmse": 3.59287,
+     "mape": 3.56607
+    },
+    "60 min": {
+     "mae": 1.75632,
+     "rmse": 4.11936,
+     "mape": 4.17562
+    },
+    "average": {
+     "mae": 1.48868,
+     "rmse": 3.45884,
+     "mape": 3.38424
+    }
+   }
+  },
+  "PEMS-BAY_v19_lags_s43": {
+   "stage": "B",
+   "options": "--dataset PEMS-BAY --history-lags 288 2016 --milestones 10 14 --epochs 16 --seed 43 --precision bf16 --health-windows 512 --no-test --save-predictions",
+   "seed": 43,
+   "weights": 1372260,
+   "best epoch": 16,
+   "epochs": 16,
+   "training loss at the end": 1.3682,
+   "training readings above the forecast, %": 50.0,
+   "validation": {
+    "15 min": {
+     "mae": 1.29728,
+     "rmse": 2.78973,
+     "mape": 2.77958
+    },
+    "30 min": {
+     "mae": 1.55854,
+     "rmse": 3.63921,
+     "mape": 3.56924
+    },
+    "60 min": {
+     "mae": 1.7751,
+     "rmse": 4.23886,
+     "mape": 4.22847
+    },
+    "average": {
+     "mae": 1.49339,
+     "rmse": 3.51366,
+     "mape": 3.40153
+    }
+   },
+   "validation, corrected": {
+    "15 min": {
+     "mae": 1.291,
+     "rmse": 2.77162,
+     "mape": 2.78407
+    },
+    "30 min": {
+     "mae": 1.55283,
+     "rmse": 3.61635,
+     "mape": 3.59059
+    },
+    "60 min": {
+     "mae": 1.76545,
+     "rmse": 4.20812,
+     "mape": 4.2306
+    },
+    "average": {
+     "mae": 1.48725,
+     "rmse": 3.49146,
+     "mape": 3.41068
+    }
+   },
+   "test": {
+    "15 min": {
+     "mae": 1.27298,
+     "rmse": 2.75106,
+     "mape": 2.68207
+    },
+    "30 min": {
+     "mae": 1.53778,
+     "rmse": 3.59769,
+     "mape": 3.47316
+    },
+    "60 min": {
+     "mae": 1.76361,
+     "rmse": 4.18802,
+     "mape": 4.1829
+    },
+    "average": {
+     "mae": 1.47579,
+     "rmse": 3.47421,
+     "mape": 3.32415
+    }
+   },
+   "test, corrected": {
+    "15 min": {
+     "mae": 1.26842,
+     "rmse": 2.73618,
+     "mape": 2.68863
+    },
+    "30 min": {
+     "mae": 1.53462,
+     "rmse": 3.5835,
+     "mape": 3.49763
+    },
+    "60 min": {
+     "mae": 1.75769,
+     "rmse": 4.16806,
+     "mape": 4.19074
+    },
+    "average": {
+     "mae": 1.47195,
+     "rmse": 3.45941,
+     "mape": 3.33631
+    }
+   }
+  },
+  "PEMS-BAY_v19_lags_s44": {
+   "stage": "B",
+   "options": "--dataset PEMS-BAY --history-lags 288 2016 --milestones 10 14 --epochs 16 --seed 44 --precision bf16 --health-windows 512 --no-test --save-predictions",
+   "seed": 44,
+   "weights": 1372260,
+   "best epoch": 15,
+   "epochs": 16,
+   "training loss at the end": 1.3759,
+   "training readings above the forecast, %": 48.3,
+   "validation": {
+    "15 min": {
+     "mae": 1.29707,
+     "rmse": 2.79395,
+     "mape": 2.78578
+    },
+    "30 min": {
+     "mae": 1.56232,
+     "rmse": 3.66282,
+     "mape": 3.58871
+    },
+    "60 min": {
+     "mae": 1.77251,
+     "rmse": 4.25157,
+     "mape": 4.22183
+    },
+    "average": {
+     "mae": 1.49524,
+     "rmse": 3.53162,
+     "mape": 3.41172
+    }
+   },
+   "validation, corrected": {
+    "15 min": {
+     "mae": 1.29038,
+     "rmse": 2.77802,
+     "mape": 2.78871
+    },
+    "30 min": {
+     "mae": 1.55533,
+     "rmse": 3.63766,
+     "mape": 3.59663
+    },
+    "60 min": {
+     "mae": 1.76238,
+     "rmse": 4.21907,
+     "mape": 4.22104
+    },
+    "average": {
+     "mae": 1.48806,
+     "rmse": 3.50738,
+     "mape": 3.41346
+    }
+   },
+   "test": {
+    "15 min": {
+     "mae": 1.26989,
+     "rmse": 2.74913,
+     "mape": 2.68168
+    },
+    "30 min": {
+     "mae": 1.53618,
+     "rmse": 3.60465,
+     "mape": 3.49131
+    },
+    "60 min": {
+     "mae": 1.75396,
+     "rmse": 4.18339,
+     "mape": 4.17133
+    },
+    "average": {
+     "mae": 1.47252,
+     "rmse": 3.478,
+     "mape": 3.33121
+    }
+   },
+   "test, corrected": {
+    "15 min": {
+     "mae": 1.26526,
+     "rmse": 2.73714,
+     "mape": 2.68738
+    },
+    "30 min": {
+     "mae": 1.53115,
+     "rmse": 3.58597,
+     "mape": 3.50122
+    },
+    "60 min": {
+     "mae": 1.74598,
+     "rmse": 4.15658,
+     "mape": 4.1727
+    },
+    "average": {
+     "mae": 1.46746,
+     "rmse": 3.45947,
+     "mape": 3.33566
+    }
+   }
+  },
+  "PEMS-BAY_v19_s42": {
+   "stage": "B",
+   "options": "--dataset PEMS-BAY --milestones 10 14 --epochs 16 --seed 42 --precision bf16 --health-windows 512 --no-test --save-predictions",
+   "seed": 42,
+   "weights": 1372212,
+   "best epoch": 15,
+   "epochs": 16,
+   "training loss at the end": 1.3368,
+   "training readings above the forecast, %": 50.0,
+   "validation": {
+    "15 min": {
+     "mae": 1.32058,
+     "rmse": 2.79631,
+     "mape": 2.82635
+    },
+    "30 min": {
+     "mae": 1.60518,
+     "rmse": 3.66929,
+     "mape": 3.65451
+    },
+    "60 min": {
+     "mae": 1.85635,
+     "rmse": 4.32371,
+     "mape": 4.37644
+    },
+    "average": {
+     "mae": 1.54198,
+     "rmse": 3.55805,
+     "mape": 3.49187
+    }
+   },
+   "validation, corrected": {
+    "15 min": {
+     "mae": 1.31866,
+     "rmse": 2.79719,
+     "mape": 2.82295
+    },
+    "30 min": {
+     "mae": 1.60517,
+     "rmse": 3.67194,
+     "mape": 3.66126
+    },
+    "60 min": {
+     "mae": 1.85603,
+     "rmse": 4.31839,
+     "mape": 4.38125
+    },
+    "average": {
+     "mae": 1.54114,
+     "rmse": 3.5573,
+     "mape": 3.49453
+    }
+   },
+   "test": {
+    "15 min": {
+     "mae": 1.31089,
+     "rmse": 2.77647,
+     "mape": 2.76064
+    },
+    "30 min": {
+     "mae": 1.61514,
+     "rmse": 3.66163,
+     "mape": 3.62854
+    },
+    "60 min": {
+     "mae": 1.89083,
+     "rmse": 4.33202,
+     "mape": 4.44344
+    },
+    "average": {
+     "mae": 1.55338,
+     "rmse": 3.55632,
+     "mape": 3.48285
+    }
+   }
+  },
+  "PEMS-BAY_v19_s43": {
+   "stage": "B",
+   "options": "--dataset PEMS-BAY --milestones 10 14 --epochs 16 --seed 43 --precision bf16 --health-windows 512 --no-test --save-predictions",
+   "seed": 43,
+   "weights": 1372212,
+   "best epoch": 15,
+   "epochs": 16,
+   "training loss at the end": 1.3558,
+   "training readings above the forecast, %": 49.6,
+   "validation": {
+    "15 min": {
+     "mae": 1.31403,
+     "rmse": 2.80154,
+     "mape": 2.81936
+    },
+    "30 min": {
+     "mae": 1.59765,
+     "rmse": 3.68536,
+     "mape": 3.64478
+    },
+    "60 min": {
+     "mae": 1.84297,
+     "rmse": 4.33474,
+     "mape": 4.35263
+    },
+    "average": {
+     "mae": 1.53364,
+     "rmse": 3.56978,
+     "mape": 3.48106
+    }
+   },
+   "validation, corrected": {
+    "15 min": {
+     "mae": 1.31287,
+     "rmse": 2.80403,
+     "mape": 2.81792
+    },
+    "30 min": {
+     "mae": 1.59789,
+     "rmse": 3.6848,
+     "mape": 3.65531
+    },
+    "60 min": {
+     "mae": 1.84095,
+     "rmse": 4.32089,
+     "mape": 4.35955
+    },
+    "average": {
+     "mae": 1.53237,
+     "rmse": 3.5643,
+     "mape": 3.48328
+    }
+   },
+   "test": {
+    "15 min": {
+     "mae": 1.29883,
+     "rmse": 2.77187,
+     "mape": 2.73294
+    },
+    "30 min": {
+     "mae": 1.59645,
+     "rmse": 3.65328,
+     "mape": 3.5773
+    },
+    "60 min": {
+     "mae": 1.86471,
+     "rmse": 4.29793,
+     "mape": 4.35918
+    },
+    "average": {
+     "mae": 1.5354,
+     "rmse": 3.54027,
+     "mape": 3.43146
+    }
+   }
+  },
+  "PEMS-BAY_v19_s44": {
+   "stage": "B",
+   "options": "--dataset PEMS-BAY --milestones 10 14 --epochs 16 --seed 44 --precision bf16 --health-windows 512 --no-test --save-predictions",
+   "seed": 44,
+   "weights": 1372212,
+   "best epoch": 16,
+   "epochs": 16,
+   "training loss at the end": 1.3561,
+   "training readings above the forecast, %": 49.0,
+   "validation": {
+    "15 min": {
+     "mae": 1.31738,
+     "rmse": 2.80465,
+     "mape": 2.81906
+    },
+    "30 min": {
+     "mae": 1.60055,
+     "rmse": 3.68579,
+     "mape": 3.65012
+    },
+    "60 min": {
+     "mae": 1.84143,
+     "rmse": 4.32097,
+     "mape": 4.34167
+    },
+    "average": {
+     "mae": 1.5343,
+     "rmse": 3.5648,
+     "mape": 3.47657
+    }
+   },
+   "validation, corrected": {
+    "15 min": {
+     "mae": 1.31606,
+     "rmse": 2.80796,
+     "mape": 2.82072
+    },
+    "30 min": {
+     "mae": 1.60094,
+     "rmse": 3.68642,
+     "mape": 3.66473
+    },
+    "60 min": {
+     "mae": 1.8407,
+     "rmse": 4.30884,
+     "mape": 4.35113
+    },
+    "average": {
+     "mae": 1.53344,
+     "rmse": 3.56062,
+     "mape": 3.48234
+    }
+   },
+   "test": {
+    "15 min": {
+     "mae": 1.30241,
+     "rmse": 2.77389,
+     "mape": 2.73427
+    },
+    "30 min": {
+     "mae": 1.60116,
+     "rmse": 3.65515,
+     "mape": 3.59003
+    },
+    "60 min": {
+     "mae": 1.86354,
+     "rmse": 4.30258,
+     "mape": 4.3617
+    },
+    "average": {
+     "mae": 1.53795,
+     "rmse": 3.54496,
+     "mape": 3.43945
+    }
+   }
+  },
+  "METR-LA_c3b_branch_s42": {
+   "stage": "C",
+   "options": "the same with a one-day branch that starts at zero, rate 1e-3 (C3b)",
+   "seed": 42,
+   "weights": 1720036,
+   "best epoch": 3,
+   "epochs": 7,
+   "training loss at the end": 2.6327,
+   "training readings above the forecast, %": 49.4,
+   "validation": {
+    "15 min": {
+     "mae": 2.45197,
+     "rmse": 4.75744,
+     "mape": 6.39638
+    },
+    "30 min": {
+     "mae": 2.74814,
+     "rmse": 5.64825,
+     "mape": 7.61706
+    },
+    "60 min": {
+     "mae": 3.1282,
+     "rmse": 6.65214,
+     "mape": 9.16686
+    },
+    "average": {
+     "mae": 2.72843,
+     "rmse": 5.62497,
+     "mape": 7.54113
+    }
+   }
+  },
+  "METR-LA_c3b_branch_s43": {
+   "stage": "C",
+   "options": "the same with a one-day branch that starts at zero, rate 1e-3 (C3b)",
+   "seed": 43,
+   "weights": 1720036,
+   "best epoch": 7,
+   "epochs": 7,
+   "training loss at the end": 2.6158,
+   "training readings above the forecast, %": 49.3,
+   "validation": {
+    "15 min": {
+     "mae": 2.45736,
+     "rmse": 4.79566,
+     "mape": 6.39917
+    },
+    "30 min": {
+     "mae": 2.765,
+     "rmse": 5.7018,
+     "mape": 7.6538
+    },
+    "60 min": {
+     "mae": 3.13858,
+     "rmse": 6.70715,
+     "mape": 9.18697
+    },
+    "average": {
+     "mae": 2.74058,
+     "rmse": 5.67537,
+     "mape": 7.57559
+    }
+   }
+  },
+  "METR-LA_c3b_control_s42": {
+   "stage": "C",
+   "options": "7 more epochs from the finished run METR-LA_v19 of the same seed, V19 at 1e-4, no branch",
+   "seed": 42,
+   "weights": 1258932,
+   "best epoch": 3,
+   "epochs": 7,
+   "training loss at the end": 2.6329,
+   "training readings above the forecast, %": 49.7,
+   "validation": {
+    "15 min": {
+     "mae": 2.45129,
+     "rmse": 4.7577,
+     "mape": 6.35886
+    },
+    "30 min": {
+     "mae": 2.7481,
+     "rmse": 5.64217,
+     "mape": 7.58514
+    },
+    "60 min": {
+     "mae": 3.13129,
+     "rmse": 6.65257,
+     "mape": 9.15206
+    },
+    "average": {
+     "mae": 2.72913,
+     "rmse": 5.62366,
+     "mape": 7.51966
+    }
+   }
+  },
+  "METR-LA_c3b_control_s43": {
+   "stage": "C",
+   "options": "7 more epochs from the finished run METR-LA_v19 of the same seed, V19 at 1e-4, no branch",
+   "seed": 43,
+   "weights": 1258932,
+   "best epoch": 3,
+   "epochs": 7,
+   "training loss at the end": 2.6157,
+   "training readings above the forecast, %": 49.6,
+   "validation": {
+    "15 min": {
+     "mae": 2.45903,
+     "rmse": 4.79483,
+     "mape": 6.41794
+    },
+    "30 min": {
+     "mae": 2.76469,
+     "rmse": 5.69928,
+     "mape": 7.65772
+    },
+    "60 min": {
+     "mae": 3.13628,
+     "rmse": 6.69918,
+     "mape": 9.1832
+    },
+    "average": {
+     "mae": 2.74024,
+     "rmse": 5.67146,
+     "mape": 7.5749
+    }
+   }
+  },
+  "METR-LA_c3b_free_s42": {
+   "stage": "C",
+   "options": "the same, without weight decay on the branch (C3c)",
+   "seed": 42,
+   "weights": 1720036,
+   "best epoch": 7,
+   "epochs": 7,
+   "training loss at the end": 2.6267,
+   "training readings above the forecast, %": 49.7,
+   "validation": {
+    "15 min": {
+     "mae": 2.44507,
+     "rmse": 4.74721,
+     "mape": 6.3146
+    },
+    "30 min": {
+     "mae": 2.74409,
+     "rmse": 5.64516,
+     "mape": 7.57178
+    },
+    "60 min": {
+     "mae": 3.12764,
+     "rmse": 6.68092,
+     "mape": 9.21168
+    },
+    "average": {
+     "mae": 2.72444,
+     "rmse": 5.63172,
+     "mape": 7.519
+    }
+   }
+  },
+  "METR-LA_c3b_free_s43": {
+   "stage": "C",
+   "options": "the same, without weight decay on the branch (C3c)",
+   "seed": 43,
+   "weights": 1720036,
+   "best epoch": 7,
+   "epochs": 7,
+   "training loss at the end": 2.6103,
+   "training readings above the forecast, %": 49.5,
+   "validation": {
+    "15 min": {
+     "mae": 2.45127,
+     "rmse": 4.78828,
+     "mape": 6.38721
+    },
+    "30 min": {
+     "mae": 2.75746,
+     "rmse": 5.69366,
+     "mape": 7.6395
+    },
+    "60 min": {
+     "mae": 3.12669,
+     "rmse": 6.69453,
+     "mape": 9.15942
+    },
+    "average": {
+     "mae": 2.73258,
+     "rmse": 5.66666,
+     "mape": 7.55893
+    }
+   }
+  },
+  "METR-LA_d2stgnn_s42": {
+   "stage": "E",
+   "options": "--dataset METR-LA --model d2stgnn --seed 42 --precision fp32 --epochs 79 --health-windows 512 --no-test --save-predictions",
+   "seed": 42,
+   "weights": 391290,
+   "best epoch": 79,
+   "epochs": 79,
+   "training loss at the end": 2.592,
+   "training readings above the forecast, %": 50.3,
+   "validation": {
+    "15 min": {
+     "mae": 2.36924,
+     "rmse": 4.58941,
+     "mape": 5.97628
+    },
+    "30 min": {
+     "mae": 2.69865,
+     "rmse": 5.60051,
+     "mape": 7.35364
+    },
+    "60 min": {
+     "mae": 3.13272,
+     "rmse": 6.68326,
+     "mape": 8.9869
+    },
+    "average": {
+     "mae": 2.6765,
+     "rmse": 5.56575,
+     "mape": 7.24554
+    }
+   },
+   "validation, corrected": {
+    "15 min": {
+     "mae": 2.37183,
+     "rmse": 4.59459,
+     "mape": 5.98015
+    },
+    "30 min": {
+     "mae": 2.70312,
+     "rmse": 5.59875,
+     "mape": 7.38678
+    },
+    "60 min": {
+     "mae": 3.1322,
+     "rmse": 6.69031,
+     "mape": 9.03698
+    },
+    "average": {
+     "mae": 2.67686,
+     "rmse": 5.5697,
+     "mape": 7.25976
+    }
+   },
+   "test": {
+    "15 min": {
+     "mae": 2.55553,
+     "rmse": 4.90242,
+     "mape": 6.48862
+    },
+    "30 min": {
+     "mae": 2.90549,
+     "rmse": 5.93121,
+     "mape": 7.89795
+    },
+    "60 min": {
+     "mae": 3.34867,
+     "rmse": 7.06857,
+     "mape": 9.62643
+    },
+    "average": {
+     "mae": 2.87494,
+     "rmse": 5.90255,
+     "mape": 7.79204
+    }
+   }
+  },
+  "PEMS-BAY_d2stgnn_s42": {
+   "stage": "F",
+   "options": "--dataset PEMS-BAY --model d2stgnn --seed 42 --precision fp32 --epochs 79 --health-windows 512 --no-test --save-predictions",
+   "seed": 42,
+   "weights": 398484,
+   "best epoch": 72,
+   "epochs": 79,
+   "training loss at the end": 1.3203,
+   "training readings above the forecast, %": 51.2,
+   "validation": {
+    "15 min": {
+     "mae": 1.27036,
+     "rmse": 2.67666,
+     "mape": 2.70425
+    },
+    "30 min": {
+     "mae": 1.57382,
+     "rmse": 3.64844,
+     "mape": 3.6272
+    },
+    "60 min": {
+     "mae": 1.84022,
+     "rmse": 4.35198,
+     "mape": 4.40149
+    },
+    "average": {
+     "mae": 1.5107,
+     "rmse": 3.54132,
+     "mape": 3.45997
+    }
+   },
+   "test": {
+    "15 min": {
+     "mae": 1.25176,
+     "rmse": 2.63743,
+     "mape": 2.61392
+    },
+    "30 min": {
+     "mae": 1.56531,
+     "rmse": 3.60448,
+     "mape": 3.5658
+    },
+    "60 min": {
+     "mae": 1.85185,
+     "rmse": 4.33155,
+     "mape": 4.39449
+    },
+    "average": {
+     "mae": 1.50883,
+     "rmse": 3.51852,
+     "mape": 3.4189
+    }
+   },
+   "validation, corrected": {
+    "15 min": {
+     "mae": 1.26987,
+     "rmse": 2.68423,
+     "mape": 2.69257
+    },
+    "30 min": {
+     "mae": 1.57229,
+     "rmse": 3.6597,
+     "mape": 3.59031
+    },
+    "60 min": {
+     "mae": 1.84068,
+     "rmse": 4.35348,
+     "mape": 4.37702
+    },
+    "average": {
+     "mae": 1.50919,
+     "rmse": 3.54623,
+     "mape": 3.43005
+    }
+   },
+   "test, corrected": {
+    "15 min": {
+     "mae": 1.25331,
+     "rmse": 2.64712,
+     "mape": 2.61001
+    },
+    "30 min": {
+     "mae": 1.56481,
+     "rmse": 3.61211,
+     "mape": 3.53697
+    },
+    "60 min": {
+     "mae": 1.85198,
+     "rmse": 4.32678,
+     "mape": 4.37048
+    },
+    "average": {
+     "mae": 1.50724,
+     "rmse": 3.51723,
+     "mape": 3.39179
+    }
+   },
+   "validation, corrected with history": {
+    "15 min": {
+     "mae": 1.25676,
+     "rmse": 2.66763,
+     "mape": 2.67468
+    },
+    "30 min": {
+     "mae": 1.55036,
+     "rmse": 3.62836,
+     "mape": 3.54755
+    },
+    "60 min": {
+     "mae": 1.79004,
+     "rmse": 4.27183,
+     "mape": 4.28179
+    },
+    "average": {
+     "mae": 1.48503,
+     "rmse": 3.5105,
+     "mape": 3.38451
+    }
+   },
+   "test, corrected with history": {
+    "15 min": {
+     "mae": 1.23909,
+     "rmse": 2.63119,
+     "mape": 2.59311
+    },
+    "30 min": {
+     "mae": 1.53823,
+     "rmse": 3.57874,
+     "mape": 3.49351
+    },
+    "60 min": {
+     "mae": 1.79436,
+     "rmse": 4.24297,
+     "mape": 4.27098
+    },
+    "average": {
+     "mae": 1.47823,
+     "rmse": 3.4785,
+     "mape": 3.34459
+    }
+   }
+  }
+ },
+ "V19 of version 0.2.0 with the frozen correction": {
+  "runs": {
+   "METR-LA_st_base": {
+    "validation, before": {
+     "15 min": {
+      "mae": 2.49568,
+      "rmse": 4.80169,
+      "mape": 6.41078
+     },
+     "30 min": {
+      "mae": 2.78742,
+      "rmse": 5.71851,
+      "mape": 7.67169
+     },
+     "60 min": {
+      "mae": 3.18533,
+      "rmse": 6.74372,
+      "mape": 9.34364
+     },
+     "average": {
+      "mae": 2.77658,
+      "rmse": 5.70152,
+      "mape": 7.63289
+     }
+    },
+    "validation": {
+     "15 min": {
+      "mae": 2.45757,
+      "rmse": 4.77841,
+      "mape": 6.38781
+     },
+     "30 min": {
+      "mae": 2.76381,
+      "rmse": 5.68486,
+      "mape": 7.7051
+     },
+     "60 min": {
+      "mae": 3.16463,
+      "rmse": 6.73938,
+      "mape": 9.40237
+     },
+     "average": {
+      "mae": 2.74875,
+      "rmse": 5.67938,
+      "mape": 7.65305
+     }
+    },
+    "test, before": {
+     "15 min": {
+      "mae": 2.68095,
+      "rmse": 5.13338,
+      "mape": 6.91032
+     },
+     "30 min": {
+      "mae": 2.99053,
+      "rmse": 6.06265,
+      "mape": 8.19452
+     },
+     "60 min": {
+      "mae": 3.37468,
+      "rmse": 7.05082,
+      "mape": 9.86209
+     },
+     "average": {
+      "mae": 2.96584,
+      "rmse": 6.01752,
+      "mape": 8.13967
+     }
+    },
+    "test": {
+     "15 min": {
+      "mae": 2.6446,
+      "rmse": 5.09974,
+      "mape": 6.87709
+     },
+     "30 min": {
+      "mae": 2.96344,
+      "rmse": 6.01376,
+      "mape": 8.20183
+     },
+     "60 min": {
+      "mae": 3.35649,
+      "rmse": 7.04331,
+      "mape": 9.91571
+     },
+     "average": {
+      "mae": 2.93771,
+      "rmse": 5.98605,
+      "mape": 8.14441
+     }
+    }
+   },
+   "METR-LA_st_base_s43": {
+    "validation, before": {
+     "15 min": {
+      "mae": 2.49173,
+      "rmse": 4.80977,
+      "mape": 6.46643
+     },
+     "30 min": {
+      "mae": 2.80122,
+      "rmse": 5.69933,
+      "mape": 7.73205
+     },
+     "60 min": {
+      "mae": 3.16893,
+      "rmse": 6.70232,
+      "mape": 9.29144
+     },
+     "average": {
+      "mae": 2.77088,
+      "rmse": 5.67879,
+      "mape": 7.64774
+     }
+    },
+    "validation": {
+     "15 min": {
+      "mae": 2.46798,
+      "rmse": 4.807,
+      "mape": 6.43986
+     },
+     "30 min": {
+      "mae": 2.76946,
+      "rmse": 5.6972,
+      "mape": 7.72514
+     },
+     "60 min": {
+      "mae": 3.14772,
+      "rmse": 6.71667,
+      "mape": 9.34431
+     },
+     "average": {
+      "mae": 2.748,
+      "rmse": 5.6813,
+      "mape": 7.65449
+     }
+    },
+    "test, before": {
+     "15 min": {
+      "mae": 2.6784,
+      "rmse": 5.1311,
+      "mape": 6.93467
+     },
+     "30 min": {
+      "mae": 3.00246,
+      "rmse": 6.04407,
+      "mape": 8.24594
+     },
+     "60 min": {
+      "mae": 3.37191,
+      "rmse": 7.04715,
+      "mape": 9.83882
+     },
+     "average": {
+      "mae": 2.96514,
+      "rmse": 6.00641,
+      "mape": 8.15067
+     }
+    },
+    "test": {
+     "15 min": {
+      "mae": 2.65522,
+      "rmse": 5.11582,
+      "mape": 6.90478
+     },
+     "30 min": {
+      "mae": 2.97418,
+      "rmse": 6.03428,
+      "mape": 8.23561
+     },
+     "60 min": {
+      "mae": 3.35452,
+      "rmse": 7.06082,
+      "mape": 9.89088
+     },
+     "average": {
+      "mae": 2.94454,
+      "rmse": 6.00374,
+      "mape": 8.15566
+     }
+    }
+   },
+   "METR-LA_st_base_s44": {
+    "validation, before": {
+     "15 min": {
+      "mae": 2.55435,
+      "rmse": 4.85878,
+      "mape": 6.47689
+     },
+     "30 min": {
+      "mae": 2.83043,
+      "rmse": 5.76162,
+      "mape": 7.68316
+     },
+     "60 min": {
+      "mae": 3.18573,
+      "rmse": 6.74984,
+      "mape": 9.18065
+     },
+     "average": {
+      "mae": 2.81115,
+      "rmse": 5.72968,
+      "mape": 7.6099
+     }
+    },
+    "validation": {
+     "15 min": {
+      "mae": 2.48233,
+      "rmse": 4.84434,
+      "mape": 6.4431
+     },
+     "30 min": {
+      "mae": 2.78242,
+      "rmse": 5.73948,
+      "mape": 7.72094
+     },
+     "60 min": {
+      "mae": 3.15631,
+      "rmse": 6.73556,
+      "mape": 9.25775
+     },
+     "average": {
+      "mae": 2.76068,
+      "rmse": 5.71455,
+      "mape": 7.63304
+     }
+    },
+    "test, before": {
+     "15 min": {
+      "mae": 2.73437,
+      "rmse": 5.16972,
+      "mape": 6.95051
+     },
+     "30 min": {
+      "mae": 3.02985,
+      "rmse": 6.09045,
+      "mape": 8.22182
+     },
+     "60 min": {
+      "mae": 3.39963,
+      "rmse": 7.13726,
+      "mape": 9.79763
+     },
+     "average": {
+      "mae": 3.00491,
+      "rmse": 6.06484,
+      "mape": 8.14412
+     }
+    },
+    "test": {
+     "15 min": {
+      "mae": 2.67094,
+      "rmse": 5.14737,
+      "mape": 6.92154
+     },
+     "30 min": {
+      "mae": 2.98625,
+      "rmse": 6.05755,
+      "mape": 8.25428
+     },
+     "60 min": {
+      "mae": 3.37824,
+      "rmse": 7.12086,
+      "mape": 9.87905
+     },
+     "average": {
+      "mae": 2.96159,
+      "rmse": 6.04384,
+      "mape": 8.16963
+     }
+    }
+   },
+   "METR-LA_st_graph": {
+    "validation, before": {
+     "15 min": {
+      "mae": 2.4692,
+      "rmse": 4.81121,
+      "mape": 6.36591
+     },
+     "30 min": {
+      "mae": 2.78126,
+      "rmse": 5.74054,
+      "mape": 7.6032
+     },
+     "60 min": {
+      "mae": 3.19678,
+      "rmse": 6.80394,
+      "mape": 9.01779
+     },
+     "average": {
+      "mae": 2.77297,
+      "rmse": 5.72463,
+      "mape": 7.49071
+     }
+    },
+    "validation": {
+     "15 min": {
+      "mae": 2.45339,
+      "rmse": 4.78712,
+      "mape": 6.32091
+     },
+     "30 min": {
+      "mae": 2.76541,
+      "rmse": 5.688,
+      "mape": 7.59199
+     },
+     "60 min": {
+      "mae": 3.17083,
+      "rmse": 6.74503,
+      "mape": 9.11134
+     },
+     "average": {
+      "mae": 2.74874,
+      "rmse": 5.67994,
+      "mape": 7.50247
+     }
+    },
+    "test, before": {
+     "15 min": {
+      "mae": 2.66241,
+      "rmse": 5.11806,
+      "mape": 6.89735
+     },
+     "30 min": {
+      "mae": 2.99495,
+      "rmse": 6.05931,
+      "mape": 8.17063
+     },
+     "60 min": {
+      "mae": 3.3913,
+      "rmse": 7.08837,
+      "mape": 9.57254
+     },
+     "average": {
+      "mae": 2.96847,
+      "rmse": 6.02016,
+      "mape": 8.02826
+     }
+    },
+    "test": {
+     "15 min": {
+      "mae": 2.64416,
+      "rmse": 5.08548,
+      "mape": 6.84253
+     },
+     "30 min": {
+      "mae": 2.96843,
+      "rmse": 5.98583,
+      "mape": 8.12714
+     },
+     "60 min": {
+      "mae": 3.36924,
+      "rmse": 7.02584,
+      "mape": 9.66206
+     },
+     "average": {
+      "mae": 2.94215,
+      "rmse": 5.96375,
+      "mape": 8.02709
+     }
+    }
+   },
+   "METR-LA_st_hist": {
+    "validation, before": {
+     "15 min": {
+      "mae": 2.51332,
+      "rmse": 4.87282,
+      "mape": 6.52142
+     },
+     "30 min": {
+      "mae": 2.81052,
+      "rmse": 5.80085,
+      "mape": 7.81815
+     },
+     "60 min": {
+      "mae": 3.21332,
+      "rmse": 6.86379,
+      "mape": 9.45012
+     },
+     "average": {
+      "mae": 2.79605,
+      "rmse": 5.78685,
+      "mape": 7.74454
+     }
+    },
+    "validation": {
+     "15 min": {
+      "mae": 2.48997,
+      "rmse": 4.88634,
+      "mape": 6.57705
+     },
+     "30 min": {
+      "mae": 2.79893,
+      "rmse": 5.80352,
+      "mape": 7.87644
+     },
+     "60 min": {
+      "mae": 3.1966,
+      "rmse": 6.86691,
+      "mape": 9.54049
+     },
+     "average": {
+      "mae": 2.77646,
+      "rmse": 5.78714,
+      "mape": 7.79142
+     }
+    },
+    "test, before": {
+     "15 min": {
+      "mae": 2.70141,
+      "rmse": 5.17483,
+      "mape": 6.96822
+     },
+     "30 min": {
+      "mae": 3.01542,
+      "rmse": 6.13855,
+      "mape": 8.3412
+     },
+     "60 min": {
+      "mae": 3.42601,
+      "rmse": 7.2194,
+      "mape": 10.06967
+     },
+     "average": {
+      "mae": 2.99361,
+      "rmse": 6.11334,
+      "mape": 8.26537
+     }
+    },
+    "test": {
+     "15 min": {
+      "mae": 2.67923,
+      "rmse": 5.18394,
+      "mape": 7.01157
+     },
+     "30 min": {
+      "mae": 3.00612,
+      "rmse": 6.13728,
+      "mape": 8.3928
+     },
+     "60 min": {
+      "mae": 3.41161,
+      "rmse": 7.2216,
+      "mape": 10.15096
+     },
+     "average": {
+      "mae": 2.97639,
+      "rmse": 6.11072,
+      "mape": 8.30519
+     }
+    }
+   },
+   "METR-LA_st_hist_s43": {
+    "validation, before": {
+     "15 min": {
+      "mae": 2.54328,
+      "rmse": 4.87732,
+      "mape": 6.59549
+     },
+     "30 min": {
+      "mae": 2.88841,
+      "rmse": 5.79946,
+      "mape": 7.91965
+     },
+     "60 min": {
+      "mae": 3.26578,
+      "rmse": 6.82542,
+      "mape": 9.53196
+     },
+     "average": {
+      "mae": 2.85069,
+      "rmse": 5.77265,
+      "mape": 7.8419
+     }
+    },
+    "validation": {
+     "15 min": {
+      "mae": 2.49321,
+      "rmse": 4.90029,
+      "mape": 6.61228
+     },
+     "30 min": {
+      "mae": 2.7981,
+      "rmse": 5.81157,
+      "mape": 7.90099
+     },
+     "60 min": {
+      "mae": 3.19937,
+      "rmse": 6.85024,
+      "mape": 9.5946
+     },
+     "average": {
+      "mae": 2.77948,
+      "rmse": 5.78543,
+      "mape": 7.84061
+     }
+    },
+    "test, before": {
+     "15 min": {
+      "mae": 2.72026,
+      "rmse": 5.16927,
+      "mape": 7.01445
+     },
+     "30 min": {
+      "mae": 3.0748,
+      "rmse": 6.12356,
+      "mape": 8.38802
+     },
+     "60 min": {
+      "mae": 3.44135,
+      "rmse": 7.12239,
+      "mape": 9.9488
+     },
+     "average": {
+      "mae": 3.02847,
+      "rmse": 6.07309,
+      "mape": 8.27421
+     }
+    },
+    "test": {
+     "15 min": {
+      "mae": 2.68271,
+      "rmse": 5.19378,
+      "mape": 7.04548
+     },
+     "30 min": {
+      "mae": 3.00317,
+      "rmse": 6.13674,
+      "mape": 8.38766
+     },
+     "60 min": {
+      "mae": 3.38642,
+      "rmse": 7.14837,
+      "mape": 10.0147
+     },
+     "average": {
+      "mae": 2.97111,
+      "rmse": 6.08652,
+      "mape": 8.28494
+     }
+    }
+   },
+   "METR-LA_st_hist_s44": {
+    "validation, before": {
+     "15 min": {
+      "mae": 2.56347,
+      "rmse": 5.01548,
+      "mape": 6.62186
+     },
+     "30 min": {
+      "mae": 2.8693,
+      "rmse": 5.85674,
+      "mape": 7.90663
+     },
+     "60 min": {
+      "mae": 3.25823,
+      "rmse": 6.82511,
+      "mape": 9.50633
+     },
+     "average": {
+      "mae": 2.85225,
+      "rmse": 5.81959,
+      "mape": 7.86578
+     }
+    },
+    "validation": {
+     "15 min": {
+      "mae": 2.52975,
+      "rmse": 4.99465,
+      "mape": 6.65548
+     },
+     "30 min": {
+      "mae": 2.83304,
+      "rmse": 5.88758,
+      "mape": 7.95842
+     },
+     "60 min": {
+      "mae": 3.20574,
+      "rmse": 6.85023,
+      "mape": 9.49669
+     },
+     "average": {
+      "mae": 2.80354,
+      "rmse": 5.83753,
+      "mape": 7.84969
+     }
+    },
+    "test, before": {
+     "15 min": {
+      "mae": 2.77446,
+      "rmse": 5.35014,
+      "mape": 7.1036
+     },
+     "30 min": {
+      "mae": 3.10861,
+      "rmse": 6.23599,
+      "mape": 8.43957
+     },
+     "60 min": {
+      "mae": 3.52179,
+      "rmse": 7.25076,
+      "mape": 10.1032
+     },
+     "average": {
+      "mae": 3.08212,
+      "rmse": 6.19162,
+      "mape": 8.38676
+     }
+    },
+    "test": {
+     "15 min": {
+      "mae": 2.73927,
+      "rmse": 5.31609,
+      "mape": 7.14161
+     },
+     "30 min": {
+      "mae": 3.07554,
+      "rmse": 6.26448,
+      "mape": 8.49765
+     },
+     "60 min": {
+      "mae": 3.47322,
+      "rmse": 7.27068,
+      "mape": 10.08655
+     },
+     "average": {
+      "mae": 3.03739,
+      "rmse": 6.20411,
+      "mape": 8.37388
+     }
+    }
+   },
+   "METR-LA_st_weather": {
+    "validation, before": {
+     "15 min": {
+      "mae": 2.56193,
+      "rmse": 4.97694,
+      "mape": 6.63256
+     },
+     "30 min": {
+      "mae": 2.89531,
+      "rmse": 5.92737,
+      "mape": 8.02002
+     },
+     "60 min": {
+      "mae": 3.36456,
+      "rmse": 7.14884,
+      "mape": 9.77098
+     },
+     "average": {
+      "mae": 2.88466,
+      "rmse": 5.9511,
+      "mape": 7.96171
+     }
+    },
+    "validation": {
+     "15 min": {
+      "mae": 2.54164,
+      "rmse": 4.9423,
+      "mape": 6.64908
+     },
+     "30 min": {
+      "mae": 2.89769,
+      "rmse": 5.93609,
+      "mape": 8.12321
+     },
+     "60 min": {
+      "mae": 3.37835,
+      "rmse": 7.19153,
+      "mape": 9.9413
+     },
+     "average": {
+      "mae": 2.88549,
+      "rmse": 5.96855,
+      "mape": 8.03706
+     }
+    },
+    "test, before": {
+     "15 min": {
+      "mae": 2.72873,
+      "rmse": 5.25941,
+      "mape": 7.08074
+     },
+     "30 min": {
+      "mae": 3.0609,
+      "rmse": 6.21959,
+      "mape": 8.47391
+     },
+     "60 min": {
+      "mae": 3.51039,
+      "rmse": 7.42105,
+      "mape": 10.3124
+     },
+     "average": {
+      "mae": 3.04133,
+      "rmse": 6.22753,
+      "mape": 8.42774
+     }
+    },
+    "test": {
+     "15 min": {
+      "mae": 2.70499,
+      "rmse": 5.22379,
+      "mape": 7.09656
+     },
+     "30 min": {
+      "mae": 3.06284,
+      "rmse": 6.23044,
+      "mape": 8.5828
+     },
+     "60 min": {
+      "mae": 3.52725,
+      "rmse": 7.46839,
+      "mape": 10.50863
+     },
+     "average": {
+      "mae": 3.04072,
+      "rmse": 6.24479,
+      "mape": 8.50991
+     }
+    }
+   },
+   "PEMS-BAY_st_base": {
+    "validation, before": {
+     "15 min": {
+      "mae": 1.31429,
+      "rmse": 2.79389,
+      "mape": 2.81114
+     },
+     "30 min": {
+      "mae": 1.59612,
+      "rmse": 3.6709,
+      "mape": 3.62916
+     },
+     "60 min": {
+      "mae": 1.8305,
+      "rmse": 4.2945,
+      "mape": 4.30407
+     },
+     "average": {
+      "mae": 1.5298,
+      "rmse": 3.54961,
+      "mape": 3.45857
+     }
+    },
+    "validation": {
+     "15 min": {
+      "mae": 1.31337,
+      "rmse": 2.79561,
+      "mape": 2.81534
+     },
+     "30 min": {
+      "mae": 1.59588,
+      "rmse": 3.67027,
+      "mape": 3.63692
+     },
+     "60 min": {
+      "mae": 1.82978,
+      "rmse": 4.28647,
+      "mape": 4.30794
+     },
+     "average": {
+      "mae": 1.52871,
+      "rmse": 3.54543,
+      "mape": 3.4615
+     }
+    },
+    "test, before": {
+     "15 min": {
+      "mae": 1.30889,
+      "rmse": 2.7814,
+      "mape": 2.74813
+     },
+     "30 min": {
+      "mae": 1.61665,
+      "rmse": 3.68057,
+      "mape": 3.61659
+     },
+     "60 min": {
+      "mae": 1.88146,
+      "rmse": 4.32823,
+      "mape": 4.38998
+     },
+     "average": {
+      "mae": 1.55207,
+      "rmse": 3.56585,
+      "mape": 3.46207
+     }
+    },
+    "test": {
+     "15 min": {
+      "mae": 1.30756,
+      "rmse": 2.78097,
+      "mape": 2.74984
+     },
+     "30 min": {
+      "mae": 1.61539,
+      "rmse": 3.67558,
+      "mape": 3.62001
+     },
+     "60 min": {
+      "mae": 1.87967,
+      "rmse": 4.31702,
+      "mape": 4.38923
+     },
+     "average": {
+      "mae": 1.54974,
+      "rmse": 3.55729,
+      "mape": 3.45998
+     }
+    }
+   },
+   "PEMS-BAY_st_base_s43": {
+    "validation, before": {
+     "15 min": {
+      "mae": 1.40013,
+      "rmse": 2.85503,
+      "mape": 3.01791
+     },
+     "30 min": {
+      "mae": 1.66304,
+      "rmse": 3.71067,
+      "mape": 3.79872
+     },
+     "60 min": {
+      "mae": 1.88849,
+      "rmse": 4.34255,
+      "mape": 4.45747
+     },
+     "average": {
+      "mae": 1.59842,
+      "rmse": 3.59599,
+      "mape": 3.6344
+     }
+    },
+    "validation": {
+     "15 min": {
+      "mae": 1.32687,
+      "rmse": 2.80442,
+      "mape": 2.83845
+     },
+     "30 min": {
+      "mae": 1.61091,
+      "rmse": 3.67734,
+      "mape": 3.67089
+     },
+     "60 min": {
+      "mae": 1.85586,
+      "rmse": 4.30459,
+      "mape": 4.3694
+     },
+     "average": {
+      "mae": 1.54519,
+      "rmse": 3.55512,
+      "mape": 3.49729
+     }
+    },
+    "test, before": {
+     "15 min": {
+      "mae": 1.38227,
+      "rmse": 2.83016,
+      "mape": 2.9067
+     },
+     "30 min": {
+      "mae": 1.66226,
+      "rmse": 3.69445,
+      "mape": 3.72976
+     },
+     "60 min": {
+      "mae": 1.91093,
+      "rmse": 4.34721,
+      "mape": 4.49371
+     },
+     "average": {
+      "mae": 1.60026,
+      "rmse": 3.58765,
+      "mape": 3.5869
+     }
+    },
+    "test": {
+     "15 min": {
+      "mae": 1.31025,
+      "rmse": 2.77917,
+      "mape": 2.75518
+     },
+     "30 min": {
+      "mae": 1.60903,
+      "rmse": 3.65609,
+      "mape": 3.61341
+     },
+     "60 min": {
+      "mae": 1.8713,
+      "rmse": 4.29876,
+      "mape": 4.3974
+     },
+     "average": {
+      "mae": 1.54488,
+      "rmse": 3.54079,
+      "mape": 3.46078
+     }
+    }
+   },
+   "PEMS-BAY_st_base_s44": {
+    "validation, before": {
+     "15 min": {
+      "mae": 1.38333,
+      "rmse": 2.83938,
+      "mape": 2.95852
+     },
+     "30 min": {
+      "mae": 1.6659,
+      "rmse": 3.71205,
+      "mape": 3.78663
+     },
+     "60 min": {
+      "mae": 1.90062,
+      "rmse": 4.3595,
+      "mape": 4.47883
+     },
+     "average": {
+      "mae": 1.59782,
+      "rmse": 3.59617,
+      "mape": 3.61547
+     }
+    },
+    "validation": {
+     "15 min": {
+      "mae": 1.32852,
+      "rmse": 2.80773,
+      "mape": 2.8439
+     },
+     "30 min": {
+      "mae": 1.61373,
+      "rmse": 3.68199,
+      "mape": 3.67411
+     },
+     "60 min": {
+      "mae": 1.85968,
+      "rmse": 4.32374,
+      "mape": 4.39919
+     },
+     "average": {
+      "mae": 1.54866,
+      "rmse": 3.56323,
+      "mape": 3.51086
+     }
+    },
+    "test, before": {
+     "15 min": {
+      "mae": 1.36573,
+      "rmse": 2.81721,
+      "mape": 2.87222
+     },
+     "30 min": {
+      "mae": 1.6655,
+      "rmse": 3.70718,
+      "mape": 3.74467
+     },
+     "60 min": {
+      "mae": 1.9129,
+      "rmse": 4.35166,
+      "mape": 4.491
+     },
+     "average": {
+      "mae": 1.59754,
+      "rmse": 3.59111,
+      "mape": 3.57964
+     }
+    },
+    "test": {
+     "15 min": {
+      "mae": 1.31514,
+      "rmse": 2.78555,
+      "mape": 2.77311
+     },
+     "30 min": {
+      "mae": 1.61902,
+      "rmse": 3.67294,
+      "mape": 3.64586
+     },
+     "60 min": {
+      "mae": 1.88645,
+      "rmse": 4.33296,
+      "mape": 4.45038
+     },
+     "average": {
+      "mae": 1.55564,
+      "rmse": 3.56216,
+      "mape": 3.49633
+     }
+    }
+   },
+   "PEMS-BAY_st_graph": {
+    "validation, before": {
+     "15 min": {
+      "mae": 1.38789,
+      "rmse": 2.80018,
+      "mape": 2.95045
+     },
+     "30 min": {
+      "mae": 1.69354,
+      "rmse": 3.68866,
+      "mape": 3.82181
+     },
+     "60 min": {
+      "mae": 1.9625,
+      "rmse": 4.36956,
+      "mape": 4.54945
+     },
+     "average": {
+      "mae": 1.63621,
+      "rmse": 3.59088,
+      "mape": 3.66725
+     }
+    },
+    "validation": {
+     "15 min": {
+      "mae": 1.31271,
+      "rmse": 2.74541,
+      "mape": 2.78915
+     },
+     "30 min": {
+      "mae": 1.6055,
+      "rmse": 3.63584,
+      "mape": 3.6446
+     },
+     "60 min": {
+      "mae": 1.8684,
+      "rmse": 4.30858,
+      "mape": 4.38236
+     },
+     "average": {
+      "mae": 1.54576,
+      "rmse": 3.53286,
+      "mape": 3.48799
+     }
+    },
+    "test, before": {
+     "15 min": {
+      "mae": 1.3743,
+      "rmse": 2.78348,
+      "mape": 2.85688
+     },
+     "30 min": {
+      "mae": 1.6852,
+      "rmse": 3.66525,
+      "mape": 3.72776
+     },
+     "60 min": {
+      "mae": 1.96766,
+      "rmse": 4.35688,
+      "mape": 4.52742
+     },
+     "average": {
+      "mae": 1.63072,
+      "rmse": 3.57606,
+      "mape": 3.59645
+     }
+    },
+    "test": {
+     "15 min": {
+      "mae": 1.29595,
+      "rmse": 2.72645,
+      "mape": 2.70479
+     },
+     "30 min": {
+      "mae": 1.59825,
+      "rmse": 3.60987,
+      "mape": 3.5685
+     },
+     "60 min": {
+      "mae": 1.87936,
+      "rmse": 4.30206,
+      "mape": 4.38092
+     },
+     "average": {
+      "mae": 1.54184,
+      "rmse": 3.51797,
+      "mape": 3.43363
+     }
+    }
+   },
+   "PEMS-BAY_st_hist": {
+    "validation, before": {
+     "15 min": {
+      "mae": 1.35514,
+      "rmse": 2.82996,
+      "mape": 2.90946
+     },
+     "30 min": {
+      "mae": 1.60682,
+      "rmse": 3.70377,
+      "mape": 3.67425
+     },
+     "60 min": {
+      "mae": 1.82096,
+      "rmse": 4.30364,
+      "mape": 4.3144
+     },
+     "average": {
+      "mae": 1.54641,
+      "rmse": 3.57561,
+      "mape": 3.51547
+     }
+    },
+    "validation": {
+     "15 min": {
+      "mae": 1.30304,
+      "rmse": 2.79048,
+      "mape": 2.81493
+     },
+     "30 min": {
+      "mae": 1.56539,
+      "rmse": 3.66159,
+      "mape": 3.6079
+     },
+     "60 min": {
+      "mae": 1.77681,
+      "rmse": 4.2464,
+      "mape": 4.24077
+     },
+     "average": {
+      "mae": 1.4995,
+      "rmse": 3.53013,
+      "mape": 3.43233
+     }
+    },
+    "test, before": {
+     "15 min": {
+      "mae": 1.3355,
+      "rmse": 2.81697,
+      "mape": 2.83353
+     },
+     "30 min": {
+      "mae": 1.59632,
+      "rmse": 3.69396,
+      "mape": 3.62293
+     },
+     "60 min": {
+      "mae": 1.81515,
+      "rmse": 4.27966,
+      "mape": 4.28221
+     },
+     "average": {
+      "mae": 1.53543,
+      "rmse": 3.56258,
+      "mape": 3.46274
+     }
+    },
+    "test": {
+     "15 min": {
+      "mae": 1.28805,
+      "rmse": 2.78284,
+      "mape": 2.75599
+     },
+     "30 min": {
+      "mae": 1.56046,
+      "rmse": 3.66199,
+      "mape": 3.57552
+     },
+     "60 min": {
+      "mae": 1.78042,
+      "rmse": 4.2384,
+      "mape": 4.23484
+     },
+     "average": {
+      "mae": 1.49473,
+      "rmse": 3.52759,
+      "mape": 3.3997
+     }
+    }
+   },
+   "PEMS-BAY_st_hist_s43": {
+    "validation, before": {
+     "15 min": {
+      "mae": 1.35512,
+      "rmse": 2.83159,
+      "mape": 2.89777
+     },
+     "30 min": {
+      "mae": 1.60938,
+      "rmse": 3.68248,
+      "mape": 3.67433
+     },
+     "60 min": {
+      "mae": 1.82,
+      "rmse": 4.28146,
+      "mape": 4.32465
+     },
+     "average": {
+      "mae": 1.54944,
+      "rmse": 3.55812,
+      "mape": 3.51831
+     }
+    },
+    "validation": {
+     "15 min": {
+      "mae": 1.30193,
+      "rmse": 2.78518,
+      "mape": 2.79751
+     },
+     "30 min": {
+      "mae": 1.56351,
+      "rmse": 3.62744,
+      "mape": 3.6048
+     },
+     "60 min": {
+      "mae": 1.76973,
+      "rmse": 4.20648,
+      "mape": 4.24339
+     },
+     "average": {
+      "mae": 1.49688,
+      "rmse": 3.4995,
+      "mape": 3.42742
+     }
+    },
+    "test, before": {
+     "15 min": {
+      "mae": 1.32763,
+      "rmse": 2.78953,
+      "mape": 2.78474
+     },
+     "30 min": {
+      "mae": 1.58209,
+      "rmse": 3.62448,
+      "mape": 3.55856
+     },
+     "60 min": {
+      "mae": 1.79984,
+      "rmse": 4.21015,
+      "mape": 4.25013
+     },
+     "average": {
+      "mae": 1.52488,
+      "rmse": 3.50172,
+      "mape": 3.41787
+     }
+    },
+    "test": {
+     "15 min": {
+      "mae": 1.27633,
+      "rmse": 2.74527,
+      "mape": 2.69569
+     },
+     "30 min": {
+      "mae": 1.5404,
+      "rmse": 3.58083,
+      "mape": 3.50623
+     },
+     "60 min": {
+      "mae": 1.75421,
+      "rmse": 4.15371,
+      "mape": 4.18523
+     },
+     "average": {
+      "mae": 1.47633,
+      "rmse": 3.45554,
+      "mape": 3.3433
+     }
+    }
+   },
+   "PEMS-BAY_st_hist_s44": {
+    "validation, before": {
+     "15 min": {
+      "mae": 1.33643,
+      "rmse": 2.83031,
+      "mape": 2.90057
+     },
+     "30 min": {
+      "mae": 1.59002,
+      "rmse": 3.68825,
+      "mape": 3.68038
+     },
+     "60 min": {
+      "mae": 1.80435,
+      "rmse": 4.27716,
+      "mape": 4.32712
+     },
+     "average": {
+      "mae": 1.53129,
+      "rmse": 3.559,
+      "mape": 3.51876
+     }
+    },
+    "validation": {
+     "15 min": {
+      "mae": 1.29915,
+      "rmse": 2.78507,
+      "mape": 2.80848
+     },
+     "30 min": {
+      "mae": 1.56247,
+      "rmse": 3.6511,
+      "mape": 3.61691
+     },
+     "60 min": {
+      "mae": 1.7711,
+      "rmse": 4.23789,
+      "mape": 4.26043
+     },
+     "average": {
+      "mae": 1.49622,
+      "rmse": 3.52269,
+      "mape": 3.43835
+     }
+    },
+    "test, before": {
+     "15 min": {
+      "mae": 1.31415,
+      "rmse": 2.80218,
+      "mape": 2.80515
+     },
+     "30 min": {
+      "mae": 1.57384,
+      "rmse": 3.66046,
+      "mape": 3.59912
+     },
+     "60 min": {
+      "mae": 1.79476,
+      "rmse": 4.23223,
+      "mape": 4.28089
+     },
+     "average": {
+      "mae": 1.5161,
+      "rmse": 3.52951,
+      "mape": 3.44542
+     }
+    },
+    "test": {
+     "15 min": {
+      "mae": 1.27901,
+      "rmse": 2.7602,
+      "mape": 2.72489
+     },
+     "30 min": {
+      "mae": 1.54854,
+      "rmse": 3.63038,
+      "mape": 3.54601
+     },
+     "60 min": {
+      "mae": 1.76866,
+      "rmse": 4.20738,
+      "mape": 4.23627
+     },
+     "average": {
+      "mae": 1.48516,
+      "rmse": 3.50253,
+      "mape": 3.38094
+     }
+    }
+   },
+   "PEMS-BAY_st_weather": {
+    "validation, before": {
+     "15 min": {
+      "mae": 1.34611,
+      "rmse": 2.84604,
+      "mape": 2.87827
+     },
+     "30 min": {
+      "mae": 1.63009,
+      "rmse": 3.74489,
+      "mape": 3.73194
+     },
+     "60 min": {
+      "mae": 1.87748,
+      "rmse": 4.40352,
+      "mape": 4.51485
+     },
+     "average": {
+      "mae": 1.56497,
+      "rmse": 3.62276,
+      "mape": 3.57476
+     }
+    },
+    "validation": {
+     "15 min": {
+      "mae": 1.33032,
+      "rmse": 2.83652,
+      "mape": 2.84745
+     },
+     "30 min": {
+      "mae": 1.61942,
+      "rmse": 3.73728,
+      "mape": 3.70267
+     },
+     "60 min": {
+      "mae": 1.86325,
+      "rmse": 4.37947,
+      "mape": 4.45312
+     },
+     "average": {
+      "mae": 1.55096,
+      "rmse": 3.61059,
+      "mape": 3.537
+     }
+    },
+    "test, before": {
+     "15 min": {
+      "mae": 1.33811,
+      "rmse": 2.82085,
+      "mape": 2.80206
+     },
+     "30 min": {
+      "mae": 1.63619,
+      "rmse": 3.7134,
+      "mape": 3.65236
+     },
+     "60 min": {
+      "mae": 1.8935,
+      "rmse": 4.33987,
+      "mape": 4.4299
+     },
+     "average": {
+      "mae": 1.57055,
+      "rmse": 3.58781,
+      "mape": 3.50072
+     }
+    },
+    "test": {
+     "15 min": {
+      "mae": 1.32032,
+      "rmse": 2.81031,
+      "mape": 2.76856
+     },
+     "30 min": {
+      "mae": 1.62452,
+      "rmse": 3.7097,
+      "mape": 3.62485
+     },
+     "60 min": {
+      "mae": 1.88477,
+      "rmse": 4.33547,
+      "mape": 4.38633
+     },
+     "average": {
+      "mae": 1.55716,
+      "rmse": 3.58235,
+      "mape": 3.46745
+     }
+    }
+   }
+  },
+  "averages of models, test": {
+   "METR-LA, three V19": {
+    "15 min": {
+     "mae": 2.62603,
+     "rmse": 5.02704,
+     "mape": 6.81563
+    },
+    "30 min": {
+     "mae": 2.93654,
+     "rmse": 5.90951,
+     "mape": 8.12928
+    },
+    "60 min": {
+     "mae": 3.31202,
+     "rmse": 6.92457,
+     "mape": 9.76682
+    },
+    "average": {
+     "mae": 2.91014,
+     "rmse": 5.89042,
+     "mape": 8.05619
+    }
+   },
+   "PEMS-BAY, three V19": {
+    "15 min": {
+     "mae": 1.29276,
+     "rmse": 2.73958,
+     "mape": 2.71853
+    },
+    "30 min": {
+     "mae": 1.58242,
+     "rmse": 3.58694,
+     "mape": 3.55603
+    },
+    "60 min": {
+     "mae": 1.8307,
+     "rmse": 4.2062,
+     "mape": 4.31201
+    },
+    "average": {
+     "mae": 1.51904,
+     "rmse": 3.47442,
+     "mape": 3.4057
+    }
+   },
+   "PEMS-BAY, three V19 with lags": {
+    "15 min": {
+     "mae": 1.26844,
+     "rmse": 2.72124,
+     "mape": 2.69408
+    },
+    "30 min": {
+     "mae": 1.52893,
+     "rmse": 3.55149,
+     "mape": 3.49449
+    },
+    "60 min": {
+     "mae": 1.73756,
+     "rmse": 4.10939,
+     "mape": 4.15233
+    },
+    "average": {
+     "mae": 1.46527,
+     "rmse": 3.42584,
+     "mape": 3.32821
+    }
+   }
+  }
+ },
+ "METR-LA test error under other papers' rules, 15 / 30 / 60 min": {
+  "stored V19": {
+   "standard": [
+    2.6979,
+    3.0075,
+    3.3821
+   ],
+   "running mean": [
+    2.5083,
+    2.71,
+    2.9786
+   ],
+   "missing counts as zero error": [
+    2.3713,
+    2.6433,
+    2.9725
+   ],
+   "batches of 64, empty ones count as zero error": [
+    2.5881,
+    2.9037,
+    3.249
+   ]
+  },
+  "B1": {
+   "standard": [
+    2.6412,
+    2.9533,
+    3.3304
+   ],
+   "running mean": [
+    2.4606,
+    2.6596,
+    2.9249
+   ],
+   "missing counts as zero error": [
+    2.3214,
+    2.5957,
+    2.9271
+   ],
+   "batches of 64, empty ones count as zero error": [
+    2.5327,
+    2.8502,
+    3.1969
+   ]
+  },
+  "B2": {
+   "standard": [
+    2.6363,
+    2.9485,
+    3.3319
+   ],
+   "running mean": [
+    2.4557,
+    2.6546,
+    2.9217
+   ],
+   "missing counts as zero error": [
+    2.3171,
+    2.5915,
+    2.9283
+   ],
+   "batches of 64, empty ones count as zero error": [
+    2.5276,
+    2.8464,
+    3.2012
+   ]
+  }
+ }
+}

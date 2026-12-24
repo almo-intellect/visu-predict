@@ -18,12 +18,16 @@ The previous model (V18 ``TrafficTransformer``) lives in :mod:`visu_predict.lega
 
 __version__ = "0.2.0"
 
+from .calibration import Correction, fit_correction
+from .d2stgnn import D2STGNN
 from .data import STDataBundle, ZScoreScaler, load_st_benchmark
 from .metrics import horizon_metrics, masked_mae_loss, masked_metrics
 from .model import GraphDistanceBias, STTransformer, build_model
 from .training import STTrainConfig, evaluate, fit, load_checkpoint, naive_baselines, predict
 
 __all__ = [
+    "D2STGNN",
+    "Correction",
     "GraphDistanceBias",
     "STDataBundle",
     "STTrainConfig",
@@ -33,6 +37,7 @@ __all__ = [
     "build_model",
     "evaluate",
     "fit",
+    "fit_correction",
     "horizon_metrics",
     "load_checkpoint",
     "load_st_benchmark",

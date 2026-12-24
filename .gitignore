@@ -60,6 +60,10 @@ Transformers_Input/
 *.npy
 *.npz
 
+# ... but the small tables behind the research reports belong to them
+!docs/research/*/data/
+!docs/research/*/data/*.csv
+
 # Internal scratch
 _extracted/
 *.bak

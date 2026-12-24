@@ -15,6 +15,7 @@ All functions accept numpy arrays or torch tensors shaped
 """
 
 from collections.abc import Iterable
+from typing import Any
 
 import numpy as np
 import torch
@@ -77,6 +78,42 @@ def horizon_metrics(
     out["all"] = masked_metrics(p, y, null_val)
     out["per_step"] = [masked_metrics(p[:, i], y[:, i], null_val) for i in range(p.shape[1])]
     return out
+
+
+def bias_profile(
+    preds: ArrayLike,
+    labels: ArrayLike,
+    null_val: float | None = 0.0,
+    bands: int = 20,
+) -> dict[str, Any]:
+    """Do the forecasts lie in the middle of the readings?
+
+    ``share_above`` is the share of valid readings above their forecast (%).
+    ``bands`` groups the forecasts by speed into equally large bands, each with
+    its ``median_forecast``, ``median_miss`` (reading - forecast) and ``count``.
+    ``max_abs_miss`` is the largest median miss of a band, without its sign, and
+    ``max_abs_miss_above_40`` that of the bands with a median forecast above 40.
+
+    Absolute error is lowest at the median, so a well-trained model has about
+    half of its training readings above the forecast, at every speed. Healthy (in
+    mph): 49 to 51.5 % above, and no band above 40 mph off by more than 0.15.
+    Slower bands do not count, because there even a sound model can miss by more.
+    """
+    p, y = _to_numpy(preds), _to_numpy(labels)
+    mask = _valid_mask(y, null_val)
+    p, miss = p[mask], (y - p)[mask]
+    profile = [{"median_forecast": float(np.median(p[i])), "median_miss": float(np.median(miss[i])), "count": len(i)}
+               for i in np.array_split(np.argsort(p), bands) if len(i)]
+
+    def largest(of: list[dict[str, Any]]) -> float:
+        return max((abs(b["median_miss"]) for b in of), default=float("nan"))
+
+    return {
+        "share_above": float((miss > 0).mean() * 100) if len(miss) else float("nan"),
+        "bands": profile,
+        "max_abs_miss": largest(profile),
+        "max_abs_miss_above_40": largest([b for b in profile if b["median_forecast"] > 40]),
+    }
 
 
 def format_horizon_table(results: dict[str, dict[str, float]], title: str = "") -> str:

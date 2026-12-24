@@ -3,8 +3,9 @@ Command-line interface: ``visu-predict <command> [options]`` (or ``python -m vis
 
     visu-predict download                              # METR-LA + PEMS-BAY into ./data
     visu-predict baselines --dataset METR-LA           # persistence / historical average
-    visu-predict train --dataset METR-LA               # train + test the V19 model
+    visu-predict train --dataset METR-LA               # train + test the V19 model (or --model d2stgnn)
     visu-predict evaluate runs/<run>                   # re-score a trained run
+    visu-predict calibrate runs/<run>                  # correct a trained run's forecasts
     visu-predict aggregate runs/                       # mean +/- sd over seeds
     visu-predict ensemble runs/<run1> runs/<run2> ...  # average several runs' predictions
     visu-predict queue --queue configs/paper_runs.json # many runs, a few at a time
@@ -20,9 +21,10 @@ from . import __version__
 EPILOG = """examples:
   visu-predict download --dest data
   visu-predict baselines --dataset METR-LA
-  visu-predict train --dataset METR-LA --precision bf16 --compile --save-predictions
+  visu-predict train --dataset METR-LA --precision bf16 --save-predictions
   visu-predict train --dataset PEMS-BAY --history-lags 288 2016 --seed 43
   visu-predict evaluate runs/<run-name>
+  visu-predict calibrate runs/<run-name>
   visu-predict aggregate runs/
   visu-predict ensemble runs/<run-seed42> runs/<run-seed43> runs/<run-seed44>
 
@@ -48,7 +50,7 @@ def add_data_args(p: argparse.ArgumentParser) -> None:
     g.add_argument("--run-name", default=None, help="sub-folder for this run (default: generated from the options)")
     g.add_argument("--device", default=None, help="cuda, cpu, mps, ... (default: cuda if available)")
     g.add_argument("--seed", type=int, default=42, help="random seed")
-    g.add_argument("--batch-size", type=int, default=16, help="training batch size")
+    g.add_argument("--batch-size", type=int, default=None, help="training batch size (recipe: 16, d2stgnn 32)")
     g.add_argument("--in-steps", type=int, default=12, help="input window length in steps")
     g.add_argument("--out-steps", type=int, default=12, help="forecast horizon in steps")
     g.add_argument("--weather", action="store_true", help="add weather inputs (build them with `visu-predict weather`)")
@@ -58,11 +60,19 @@ def add_data_args(p: argparse.ArgumentParser) -> None:
     g.add_argument("--history-lags", type=int, nargs="*", default=[],
                    help="add the readings this many steps before each target, e.g. 288 2016 = "
                         "same time yesterday and last week on 5-minute data")
+    g.add_argument("--scaler", choices=["all", "observed"], default="all",
+                   help="compute the input mean and standard deviation from all training readings, or only "
+                        "from the observed ones (a zero means missing)")
+    g.add_argument("--holdout-days", type=int, default=0,
+                   help="keep the last N days of training windows out of training, to fit a correction "
+                        "on days the model has not seen (0 = off)")
 
 
 def add_train_args(p: argparse.ArgumentParser) -> None:
-    p.add_argument("--model", choices=["st_transformer", "legacy", "baselines"], default="st_transformer",
-                   help="st_transformer = V19; legacy = V18 (needs the [legacy] extra)")
+    p.add_argument("--model", choices=["st_transformer", "d2stgnn", "legacy", "baselines"], default="st_transformer",
+                   help="st_transformer = V19; d2stgnn = D2STGNN, a graph network to average with V19 (needs "
+                        "adj_<dataset>.pkl or .npy, takes --dropout, --history-lags and the training options); "
+                        "legacy = V18 (needs the [legacy] extra)")
     m = p.add_argument_group("model (st_transformer)")
     m.add_argument("--dim-input", type=int, default=24, help="value embedding size")
     m.add_argument("--dim-tod", type=int, default=24, help="time-of-day embedding size")
@@ -78,29 +88,55 @@ def add_train_args(p: argparse.ArgumentParser) -> None:
     m.add_argument("--norm-first", action="store_true", help="pre-LayerNorm blocks instead of post-LN")
     m.add_argument("--graph-bias", action="store_true", help="road-graph hop-distance prior in spatial attention")
     m.add_argument("--graph-max-hops", type=int, default=6, help="hop distances beyond this share one bias")
+    m.add_argument("--decoupled", action="store_true",
+                   help="blocks of one spatial and one temporal layer that split the signal between them, instead "
+                        "of all temporal layers before all spatial ones; needs as many --t-layers as --s-layers "
+                        "(experimental)")
+    m.add_argument("--day-branch", action="store_true",
+                   help="add a small convolution branch that reads the last 24 hours of every sensor (experimental)")
     lg = p.add_argument_group("model (legacy)")
     lg.add_argument("--legacy-d-model", type=int, default=256, help="V18 model width")
     lg.add_argument("--legacy-layers", type=int, default=4, help="V18 encoder layers")
     lg.add_argument("--legacy-heads", type=int, default=8, help="V18 attention heads")
-    t = p.add_argument_group("training (unset options follow the per-dataset recipe)")
-    t.add_argument("--epochs", type=int, default=None, help="maximum epochs (recipe: 200 METR-LA, 300 PEMS-BAY)")
-    t.add_argument("--patience", type=int, default=None, help="early-stopping patience (recipe: 30 / 20)")
-    t.add_argument("--lr", type=float, default=None, help="learning rate (recipe: 1e-3)")
-    t.add_argument("--weight-decay", type=float, default=None, help="weight decay (recipe: 3e-4 / 1e-4)")
+    t = p.add_argument_group("training (unset options follow the recipe of the model and dataset)")
+    t.add_argument("--epochs", type=int, default=None,
+                   help="maximum epochs (recipe: 200 METR-LA, 300 PEMS-BAY, d2stgnn 79)")
+    t.add_argument("--patience", type=int, default=None,
+                   help="early-stopping patience (recipe: 30 METR-LA, 20 PEMS-BAY, d2stgnn 79)")
+    t.add_argument("--lr", type=float, default=None, help="learning rate (recipe: 1e-3, d2stgnn 2e-3)")
+    t.add_argument("--weight-decay", type=float, default=None,
+                   help="weight decay (recipe: 3e-4 METR-LA, 1e-4 PEMS-BAY, d2stgnn 1e-5)")
     t.add_argument("--milestones", type=int, nargs="*", default=None,
-                   help="epochs where the learning rate drops (recipe: 20 30 / 10 30)")
-    t.add_argument("--lr-decay", type=float, default=0.1, help="learning-rate factor at each milestone")
+                   help="epochs where the learning rate drops (recipe: 20 30 METR-LA, 10 30 PEMS-BAY, "
+                        "d2stgnn 1 30 38 46 54 62 70)")
+    t.add_argument("--lr-decay", type=float, default=None,
+                   help="learning-rate factor at each milestone (recipe: 0.1, d2stgnn 0.5)")
     t.add_argument("--optimizer", choices=["adam", "adamw"], default=None, help="(recipe: adam)")
     t.add_argument("--scheduler", choices=["multistep", "cosine", "none"], default=None, help="(recipe: multistep)")
     t.add_argument("--warmup-epochs", type=int, default=None, help="linear warm-up epochs (recipe: 0)")
-    t.add_argument("--clip-grad", type=float, default=0.0, help="gradient-norm clipping (0 = off)")
+    t.add_argument("--clip-grad", type=float, default=None,
+                   help="gradient-norm clipping, 0 = off (recipe: 0, d2stgnn 5)")
     t.add_argument("--loss", choices=["masked_mae", "masked_huber"], default="masked_mae", help="training loss")
+    t.add_argument("--curriculum-batches", type=int, default=None,
+                   help="near steps first: the loss starts with step 1 and takes in one more step every N batches, "
+                        "0 = all steps from the start (recipe: 0, d2stgnn 6 epochs, on PEMS-BAY 3)")
+    t.add_argument("--curriculum-after", type=int, default=None, metavar="EPOCHS",
+                   help="with --curriculum-batches: train this many epochs on all steps first; then the learning rate "
+                        "starts again and the near steps come first (recipe: 0, d2stgnn on PEMS-BAY 30)")
+    t.add_argument("--health-windows", type=int, default=0,
+                   help="after every epoch, forecast N training windows and log the share of readings above the "
+                        "forecast (train_above, healthy: 49 to 51.5%%); results.json gets the typical miss per "
+                        "speed band, the log the largest one above 40 mph (healthy: at most 0.15) (0 = off)")
     t.add_argument("--precision", choices=["fp32", "tf32", "bf16", "fp16"], default="tf32",
                    help="bf16 is fastest on A100 / L4 GPUs; test metrics are always computed in full precision")
-    t.add_argument("--compile", action="store_true", help="torch.compile the model (faster on GPU)")
+    t.add_argument("--compile", action="store_true", help="torch.compile the model (faster on GPU). Check a PyTorch version that is new to you with "
+                        "tools/check_training_pass.py first")
     t.add_argument("--resume", action="store_true", help="continue an interrupted run (same --run-name)")
     t.add_argument("--save-predictions", action="store_true",
-                   help="write test_predictions.npz (needed by `visu-predict ensemble`)")
+                   help="write val_predictions.npz and test_predictions.npz (needed by `visu-predict ensemble`)")
+    t.add_argument("--no-test", action="store_true",
+                   help="score the validation split only; use it while choosing between variants, "
+                        "so the test split stays unseen")
     t.add_argument("--log-every", type=int, default=0, help="log every N batches (0 = once per epoch)")
     t.add_argument("--max-train-batches", type=int, default=None, help=argparse.SUPPRESS)
     t.add_argument("--max-eval-batches", type=int, default=None, help=argparse.SUPPRESS)
@@ -133,25 +169,63 @@ def build_parser() -> argparse.ArgumentParser:
     add_train_args(p)
     p.set_defaults(func=cmd_train)
 
-    p = command("evaluate", "re-score a trained run on the test split")
+    p = command("evaluate", "re-score a trained run on the test or validation split")
     p.add_argument("run", help="run folder (uses its best.pt) or a checkpoint file")
     p.add_argument("--data", "--data-dir", dest="data_dir", default="data", help="folder with the input files")
     p.add_argument("--dataset", default=None, help="override the dataset recorded in the run")
     p.add_argument("--device", default=None, help="cuda, cpu, ... (default: cuda if available)")
     p.add_argument("--precision", choices=["fp32", "tf32", "bf16"], default=None,
                    help="default: tf32 on GPU, fp32 on CPU")
+    p.add_argument("--split", choices=["test", "val"], default=None,
+                   help="which windows to score (default: test; must be given for runs trained with --no-test)")
     p.add_argument("--batch-size", type=int, default=64, help="evaluation batch size")
     p.add_argument("--save-predictions", metavar="NPZ", default=None, help="write the predictions to this file")
+    p.add_argument("--record", action="store_true",
+                   help="add the metrics to the run's results.json if it has none for this split, so that "
+                        "`visu-predict aggregate` finds them")
     p.add_argument("--json", metavar="FILE", default=None, help="write the metrics to this JSON file")
     p.set_defaults(func=cmd_evaluate)
 
+    p = command("calibrate", "correct the forecasts of trained runs with a small network fitted on training data")
+    p.add_argument("runs", nargs="+", metavar="RUN", help="run folder; correction.pt and correction.json go there")
+    p.add_argument("--data", "--data-dir", dest="data_dir", default="data", help="folder with the input files")
+    p.add_argument("--device", default=None, help="cuda, cpu, ... (default: cuda if available)")
+    p.add_argument("--history", choices=["auto", "on", "off"], default="auto",
+                   help="let the correction also read yesterday, last week, the last 14 days and the average of "
+                        "the training period (auto: only for runs trained with --history-lags)")
+    p.add_argument("--fit-on", choices=["train", "holdout"], default="train",
+                   help="fit on training windows, or on the days that --holdout-days kept out of training")
+    p.add_argument("--fit-from", metavar="OTHER_RUN", default=None,
+                   help="fit on the forecasts of this run and apply the result to every RUN")
+    p.add_argument("--fit-windows", type=int, default=4096, metavar="N",
+                   help="number of windows to forecast for the fit, chosen at random (0 = all)")
+    p.add_argument("--rows", type=int, default=None, metavar="N",
+                   help="number of (window, sensor) pairs to fit on (default: 120000, with history 60000)")
+    p.add_argument("--passes", type=int, default=None, metavar="N",
+                   help="passes over these pairs (default: 6, with history 10)")
+    p.add_argument("--frozen", action="store_true",
+                   help="score the correction.pt of every RUN as it is instead of fitting a new one; the options "
+                        "of the fit then have no effect")
+    p.add_argument("--score", choices=["val", "test"], default="val",
+                   help="test also scores the test split and writes test_predictions_corrected.npz; "
+                        "val never reads the test split")
+    p.add_argument("--save-predictions", action="store_true", help="write val_predictions_corrected.npz")
+    p.set_defaults(func=cmd_calibrate)
+
     p = command("aggregate", "mean and standard deviation over runs that differ only by seed")
     p.add_argument("runs", nargs="+", help="run folders, or folders containing runs")
+    p.add_argument("--split", choices=["test", "val"], default="test",
+                   help="val compares runs made with `train --no-test`")
+    p.add_argument("--corrected", action="store_true", help="use the results of `visu-predict calibrate`")
     p.add_argument("--json", metavar="FILE", default=None, help="also write the statistics to this file")
     p.set_defaults(func=cmd_aggregate)
 
-    p = command("ensemble", "score the average of several runs' test predictions")
-    p.add_argument("runs", nargs="+", help="run folders with test_predictions.npz")
+    p = command("ensemble", "score the average of several runs' predictions")
+    p.add_argument("runs", nargs="+", help="run folders with saved predictions")
+    p.add_argument("--weights", type=float, nargs="+", default=None, metavar="W",
+                   help="one weight per run, in the same order (default: all equal); choose them with --split val")
+    p.add_argument("--split", choices=["test", "val"], default="test", help="which predictions to average")
+    p.add_argument("--corrected", action="store_true", help="use the predictions of `visu-predict calibrate`")
     p.add_argument("--json", metavar="FILE", default=None, help="also write the result to this file")
     p.set_defaults(func=cmd_ensemble)
 
@@ -223,15 +297,24 @@ def cmd_evaluate(a) -> int:
     return 0
 
 
+def cmd_calibrate(a) -> int:
+    from .calibration import run_calibrate
+
+    a.device = _device(a)
+    run_calibrate(a)
+    return 0
+
+
 def cmd_aggregate(a) -> int:
     from .analysis import aggregate, find_runs, format_aggregate
 
-    runs = find_runs(a.runs)
+    runs = find_runs(a.runs, a.split, a.corrected)
     if not runs:
-        print("no finished runs found (folders with a results.json)", file=sys.stderr)
+        print(f"no finished runs with {a.split} metrics found (folders with a "
+              f"{'correction' if a.corrected else 'results'}.json)", file=sys.stderr)
         return 1
-    groups = aggregate(runs)
-    print(format_aggregate(groups))
+    groups = aggregate(runs, a.split, a.corrected)
+    print(format_aggregate(groups, a.split, a.corrected))
     if a.json:
         with open(a.json, "w") as f:
             json.dump(groups, f, indent=1)
@@ -241,7 +324,7 @@ def cmd_aggregate(a) -> int:
 def cmd_ensemble(a) -> int:
     from .analysis import ensemble, format_ensemble
 
-    result = ensemble(a.runs)
+    result = ensemble(a.runs, a.split, a.corrected, a.weights)
     print(format_ensemble(result))
     if a.json:
         with open(a.json, "w") as f:

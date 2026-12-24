@@ -20,26 +20,37 @@ The repository includes:
 
 ## Results at a glance
 
-Test MAE in mph at 15 / 30 / 60 minutes (lower is better). V19 rows are means over three
-training seeds.
+Test MAE in mph at 15 / 30 / 60 minutes (lower is better). V19 rows are means over training
+seeds: five on METR-LA, three on PEMS-BAY.
 
 | Model | METR-LA | PEMS-BAY |
 |---|---|---|
-| **V19** | **2.70 / 3.01 / 3.38** | **1.35 / 1.65 / 1.90** |
-| V19 + day/week history lags | 2.73 / 3.07 / 3.46 | 1.33 / 1.58 / 1.80 |
-| V19, ensemble of 3 seeds | 2.66 / 2.97 / 3.33 | 1.32 / 1.61 / 1.85 |
+| **V19** | **2.64 / 2.95 / 3.33** | **1.30 / 1.60 / 1.87** |
+| **V19 + history** (yesterday, last week, last 14 days) | | **1.27 / 1.53 / 1.75** |
+| V19, average of its seeds | 2.61 / 2.91 / 3.27 | 1.29 / 1.58 / 1.84 |
+| **V19 + D2STGNN**, average of 2 models | **2.55 / 2.88 / 3.28** | **1.25 / 1.55 / 1.82** |
+| **V19 + D2STGNN, both with history**, average of 2 models | | **1.23 / 1.50 / 1.73** |
+| D2STGNN (VLDB 2022) | 2.56 / 2.90 / 3.35 | 1.24 / 1.55 / 1.85 |
 | STAEformer (CIKM 2023) | 2.65 / 2.97 / 3.34 | 1.31 / 1.62 / 1.88 |
 | Graph WaveNet (IJCAI 2019) | 2.69 / 3.07 / 3.53 | 1.30 / 1.63 / 1.95 |
 | DCRNN (ICLR 2018) | 2.77 / 3.15 / 3.60 | 1.38 / 1.74 / 2.07 |
 | V18 (previous VISU model) | 3.64 / 3.79 / 4.11 | 2.15 / 2.24 / 2.39 |
 | Repeat the last reading | 4.02 / 5.09 / 6.80 | 1.59 / 2.17 / 3.04 |
 
-- **Against V18:** average error is 22% lower on METR-LA and 30% lower on PEMS-BAY, with
+- **Against V18:** average error is 23% lower on METR-LA and 32% lower on PEMS-BAY, with
   about half the parameters.
-- **Against the field:** a few percent behind the best peer-reviewed models.
+- **Against the field:** among the best reviewed models at 60 minutes on METR-LA, and about 0.1 mph
+  behind the best at 15 minutes. With history on PEMS-BAY, second at 30 and 60 minutes.
+- **With a second model:** the package can also train [D2STGNN](docs/architecture.md#a-second-model-d2stgnn), a network
+  that follows the road graph. On METR-LA, and with history on PEMS-BAY, its average with one V19 has lower errors
+  at 30 and 60 minutes than any reviewed single model with comparable scoring, and is level with the best at 15.
+- **Trained again in December 2026.** Version 0.2.0 reported 2.70 / 3.01 / 3.38 and 1.35 / 1.65 / 1.90,
+  because `--compile` had [spoilt its training](docs/architecture.md#training-with---compile).
 
-Full tables (RMSE, MAPE, seed spread), the comparison with published models, the METR-LA
-ranking and the ablations are in **[docs/results.md](docs/results.md)**.
+Full tables (RMSE, MAPE, seed spread), the comparison with published models, the ranking and
+the ablations are in **[docs/results.md](docs/results.md)**. How V19 compares with the state of the art, and
+what was tried to improve it, is in the
+[research of December 2026](docs/research/2026-12-v19-vs-sota/README.md).
 
 ## Quick start
 
@@ -53,7 +64,8 @@ visu-predict train --dataset METR-LA        # train and test V19; results in ./r
 
 - **GPU.** Training uses the GPU automatically. Install a CUDA build of PyTorch first if
   needed (see [pytorch.org](https://pytorch.org/get-started/locally/)). On an A100 or L4,
-  add `--precision bf16 --compile` for the fastest training.
+  add `--precision bf16` for faster training. Avoid `--compile` for now: with some PyTorch
+  versions it [spoils the training](docs/architecture.md#training-with---compile).
 - **CPU.** CPU works for the tests and for trying things out, but a full run needs a GPU
   (about one to a few hours).
 - **No local GPU?** Use the [Colab notebook](notebooks/benchmark_colab.ipynb).
@@ -62,11 +74,12 @@ Each run writes to `runs/<run-name>/`:
 
 | File | Content |
 |---|---|
-| `results.json` | test MAE / RMSE / MAPE per horizon, training options, timings |
+| `results.json` | validation and test MAE / RMSE / MAPE per horizon, training options, timings |
 | `train_log.txt`, `history.json` | per-epoch log (flushed each epoch, so it can be watched on Google Drive) |
 | `best.pt` | best weights, self-contained (model configuration and scaler included) |
 | `last.pt` | full training state, used by `--resume` |
-| `test_predictions.npz` | with `--save-predictions`; needed by `visu-predict ensemble` |
+| `val_predictions.npz`, `test_predictions.npz` | with `--save-predictions`; needed by `visu-predict ensemble` |
+| `correction.pt`, `correction.json` | written by `visu-predict calibrate` |
 
 ## Commands
 
@@ -76,6 +89,7 @@ Each run writes to `runs/<run-name>/`:
 | `visu-predict baselines --dataset D` | Score persistence and the historical average |
 | `visu-predict train --dataset D` | Train with early stopping and report test metrics |
 | `visu-predict evaluate runs/<run>` | Re-score a trained run, optionally saving its predictions |
+| `visu-predict calibrate runs/<run>` | Correct a trained run's forecasts with a small network fitted on training data |
 | `visu-predict aggregate runs/` | Mean ± standard deviation over runs that differ only by seed |
 | `visu-predict ensemble runs/a runs/b ...` | Score the average of several runs' predictions |
 | `visu-predict queue --queue file.json` | Run many trainings, a few at a time on one GPU, resuming interrupted ones |
@@ -89,8 +103,10 @@ Every command has `--help`. Common `train` options:
 | `--history-lags 288 2016` | add the readings from the same time yesterday and last week |
 | `--weather`, `--holidays` | extra inputs |
 | `--graph-bias` | road-graph attention prior |
+| `--model d2stgnn` | train [D2STGNN](docs/architecture.md#a-second-model-d2stgnn), a road-graph network to average with V19 |
 | `--model legacy` | train V18 under the same protocol |
 | `--epochs`, `--lr` | override the training recipe |
+| `--no-test` | score validation only, so the test split [stays unseen](docs/architecture.md#choosing-on-validation-scoring-test-once) while variants are compared |
 
 ## Your own data
 
@@ -102,7 +118,7 @@ visu-predict train --dataset MYCITY
 ```
 
 Readings of `0` count as missing. An adjacency matrix (`adj_MYCITY.pkl` / `.npy`) is only
-needed for `--graph-bias`. To add weather, give the network's location:
+needed for `--graph-bias` and `--model d2stgnn`. To add weather, give the network's location:
 `visu-predict weather --datasets MYCITY --lat -25.97 --lon 32.57 --tz Africa/Maputo`.
 
 To start from a model trained on a large network, see
@@ -150,9 +166,10 @@ speeds, test windows identical to the literature. Details are in
 
 ```bash
 visu-predict download
-visu-predict queue --queue configs/paper_runs.json --max-concurrent 3   # all 17 runs
+visu-predict queue --queue configs/v19_runs.json --max-concurrent 1   # all 16 runs
 visu-predict aggregate runs/
-visu-predict ensemble runs/METR-LA_st_base runs/METR-LA_st_base_s43 runs/METR-LA_st_base_s44
+visu-predict calibrate runs/PEMS-BAY_v19_lags_s* --score test          # V19 + history
+visu-predict ensemble runs/METR-LA_v19_s*
 ```
 
 The queue skips finished runs and resumes interrupted ones, so it can simply be restarted
@@ -164,20 +181,23 @@ after a Colab disconnect. The metrics of the published runs are in [`results/`](
 src/visu_predict/
 ├── data.py          # benchmark data pipeline: windows, splits, scaling, calendar, weather
 ├── model.py         # STTransformer (+ graph prior, transfer to other networks)
+├── d2stgnn.py       # D2STGNN, the second model
 ├── training.py      # training loop, early stopping, checkpoints, evaluation, baselines
 ├── metrics.py       # masked MAE / RMSE / MAPE per horizon
 ├── benchmark.py     # train / baselines / evaluate commands
+├── calibration.py   # correction of a trained model's forecasts
 ├── analysis.py      # seed statistics and ensembles
 ├── job_queue.py     # multi-run queue
 ├── weather.py       # ERA5 weather builder
 ├── download.py      # dataset download
 ├── cli.py           # `visu-predict` command
 └── legacy/          # V18 TrafficTransformer (pip install "visu-predict[legacy]")
-configs/paper_runs.json   # every run behind docs/results.md
+configs/                  # v19_runs.json: the runs behind docs/results.md; paper_runs.json: those of 0.2.0
 notebooks/                # Colab notebook
 results/                  # metrics of the published runs
-docs/                     # results and architecture
-tests/                    # pytest suite (CPU, about 30 s)
+tools/                    # check of the compiled training pass on finished runs
+docs/                     # results, architecture, research
+tests/                    # pytest suite (CPU, 1 to 2 min)
 ```
 
 ## Versions
@@ -195,8 +215,8 @@ tests/                    # pytest suite (CPU, about 30 s)
 ```bash
 git clone https://github.com/almo-intellect/visu-predict && cd visu-predict
 pip install -e ".[dev,legacy]"
-pytest                 # about 30 s on CPU; VISU_DATA_DIR=<data folder> adds the real-data checks
-ruff check src tests
+pytest                 # 1 to 2 min on CPU; VISU_DATA_DIR=<data folder> adds the real-data checks
+ruff check src tests tools
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -10,7 +10,8 @@ What the protocol fixes, and why it matters:
 * Windows follow the DCRNN convention (x = 12 past steps, y = next 12 steps)
   and are split 70/10/20 by window index, so the test windows are the same
   ones used in the literature.
-* Inputs are z-scored with statistics of the training portion only.
+* Inputs are z-scored with statistics of the training portion only, over all
+  its readings or (``scaler="observed"``) over the non-zero ones.
 * Calendar information is given as integer indices at the data resolution:
   time-of-day slot (288 per day for 5-minute data) and day-of-week (optionally
   "holiday" as an 8th day type), consumed by embedding tables in the model.
@@ -31,6 +32,7 @@ Input files for a dataset called ``NAME`` (see DATA.md):
   local time, e.g. built with ``visu-predict weather``.
 """
 
+import copy
 import os
 import pickle
 import warnings
@@ -184,6 +186,29 @@ def calendar_indices(
     return tod, dow, hol
 
 
+def last_day_channels(x: np.ndarray, missing: np.ndarray, timestamps: pd.DatetimeIndex,
+                      steps_per_day: int, in_steps: int) -> np.ndarray:
+    """Input of the model's one-day branch: ``(lead + T, N, 4)`` with the channels reading, time of
+    day (0 to 1), weekday / 7 and missing flag.
+
+    ``x`` (T, N) holds the z-scored readings. A missing one is replaced by the last valid reading of
+    the same sensor, or by 0 if there is none yet. Later readings are never used. The first
+    ``lead = steps_per_day - in_steps`` rows lie before the series (reading 0, flagged as missing).
+    With them the 24 hours up to the last input of window ``s`` are the rows ``s`` to
+    ``s + steps_per_day - 1``, and the earliest training windows stay usable.
+    """
+    lead = steps_per_day - in_steps
+    before = pd.date_range(end=timestamps[0], periods=lead + 1, freq=pd.Timedelta("1D") / steps_per_day)[:-1]
+    tod, dow, _ = calendar_indices(before.append(timestamps), steps_per_day)
+    day = np.zeros((lead + len(x), x.shape[1], 4), dtype=np.float32)
+    day[lead:, :, 0] = pd.DataFrame(np.where(missing, np.nan, x)).ffill().fillna(0.0)
+    day[:, :, 1] = tod[:, None] / steps_per_day
+    day[:, :, 2] = dow[:, None] / 7
+    day[:lead, :, 3] = 1.0
+    day[lead:, :, 3] = missing
+    return day
+
+
 def dcrnn_window_splits(
     num_timesteps: int,
     in_steps: int,
@@ -280,6 +305,8 @@ class WindowBatcher:
       ``tod`` (B, in)            time-of-day slot (long)
       ``dow`` (B, in)            day type (long; 7 = holiday if enabled)
       ``exo`` (B, in, E)         exogenous features (only if present)
+      ``day`` (B, S, N, 4)       the S = steps_per_day rows up to the last input (only if
+                                 present), see :func:`last_day_channels`
       ``y``   (B, out, N)        raw targets (zeros = missing)
 
     ``history_lags`` (e.g. ``(288, 2016)`` = one day / one week at 5-min
@@ -320,6 +347,8 @@ class WindowBatcher:
             if min(self.history_lags) < in_steps + out_steps:
                 raise ValueError("history lags must be >= in_steps + out_steps to use past data only")
         self._lag_offs = [self._out_off - lag for lag in self.history_lags]
+        if "day" in tensors:        # starts steps_per_day - in_steps rows before the series
+            self._day_off = torch.arange(len(tensors["day"]) - len(tensors["y"]) + in_steps, device=self.device)
 
     def __len__(self) -> int:
         n = len(self.starts)
@@ -328,6 +357,19 @@ class WindowBatcher:
     @property
     def num_samples(self) -> int:
         return len(self.starts)
+
+    def at(self, starts: Sequence[int] | np.ndarray | torch.Tensor, batch_size: int | None = None) -> "WindowBatcher":
+        """A new batcher over the windows ``starts`` of the same data, in the given order and without dropping any."""
+        other = copy.copy(self)         # shares the tensors, the lags and every other setting
+        other.starts = torch.as_tensor(starts, dtype=torch.long, device=self.device)
+        other.batch_size = batch_size or self.batch_size
+        other.shuffle = other.drop_last = False
+        # a row index below 0 would silently read the end of the series, i.e. the test period
+        first = max(0, max(self.history_lags, default=0) - self.in_steps)
+        last = len(self.t["y"]) - self.in_steps - self.out_steps
+        if len(other.starts) and not first <= int(other.starts.min()) <= int(other.starts.max()) <= last:
+            raise ValueError(f"window starts must lie between {first} and {last}")
+        return other
 
     def __iter__(self) -> Iterator[dict[str, torch.Tensor]]:
         n = len(self.starts)
@@ -352,6 +394,8 @@ class WindowBatcher:
             }
             if "exo" in self.t:
                 batch["exo"] = self.t["exo"][xi]
+            if "day" in self.t:
+                batch["day"] = self.t["day"][s[:, None] + self._day_off]
             yield batch
 
 
@@ -376,6 +420,7 @@ class STDataBundle:
     sensor_ids: list[str] = field(default_factory=list)
     splits: dict[str, np.ndarray] = field(default_factory=dict)
     info: dict[str, object] = field(default_factory=dict)
+    holdout: WindowBatcher | None = None        # training windows kept out of training (``holdout_days``)
 
 
 def load_st_benchmark(
@@ -394,13 +439,31 @@ def load_st_benchmark(
     eval_batch_size: int | None = None,
     split_ratios: Sequence[float] = (0.7, 0.1, 0.2),
     history_lags: Sequence[int] = (),
+    scaler: str = "all",
+    holdout_days: int = 0,
+    day_input: bool = False,
 ) -> STDataBundle:
     """Load a dataset under the benchmark protocol and build batchers.
 
     With ``history_lags`` the earliest training windows (those without a full
     lag history) are dropped; validation and test windows are unchanged, so
     test metrics stay comparable with the literature.
+
+    ``scaler="observed"`` computes the input mean and standard deviation from
+    the non-zero training readings; ``"all"`` includes the zeros.
+
+    ``holdout_days`` keeps the last days of training windows out of training
+    and returns them as ``holdout``, for fitting something on days the model
+    has not seen. The windows just before them are dropped, because they share
+    readings with them. Validation windows, test windows and the scaler do not
+    change. As in the standard split, the last holdout windows share readings
+    with the first validation windows.
+
+    ``day_input`` adds the last 24 hours to every batch (key ``day``), for a
+    model with ``day_branch``. No window is dropped for it.
     """
+    if scaler not in ("all", "observed"):
+        raise ValueError(f"scaler must be 'all' or 'observed', not {scaler!r}")
     df = load_traffic_frame(input_dir, dataset_name)
     values = df.to_numpy(dtype=np.float32)            # (T, N) raw, zeros kept
     timestamps = pd.DatetimeIndex(df.index)
@@ -424,9 +487,11 @@ def load_st_benchmark(
     splits = dcrnn_window_splits(T, in_steps, out_steps, split_ratios)
     fit_end = int(splits["train"][-1]) + in_steps     # raw steps seen as train inputs
     train_vals = values[:fit_end]
-    scaler = ZScoreScaler(train_vals.mean(), train_vals.std())
+    if scaler == "observed":
+        train_vals = train_vals[train_vals != 0]
+    zscore = ZScoreScaler(train_vals.mean(), train_vals.std())
 
-    x = scaler.transform(values)[..., None].astype(np.float32)   # (T, N, 1)
+    x = zscore.transform(values)[..., None].astype(np.float32)   # (T, N, 1)
 
     tensors = {
         "x": torch.from_numpy(x),
@@ -434,6 +499,9 @@ def load_st_benchmark(
         "dow": torch.from_numpy(dow),
         "y": torch.from_numpy(values),
     }
+    if day_input:
+        tensors["day"] = torch.from_numpy(
+            last_day_channels(x[..., 0], values == 0, timestamps, steps_per_day, in_steps))
 
     exo_names: list[str] = []
     if use_weather:
@@ -493,6 +561,14 @@ def load_st_benchmark(
         batch_splits = {k: v[v >= min_start] for k, v in splits.items()}
         if len(batch_splits["val"]) != len(splits["val"]) or len(batch_splits["test"]) != len(splits["test"]):
             raise ValueError("history lags longer than the training period would drop val/test windows")
+    if holdout_days > 0:
+        train = batch_splits["train"]
+        size, gap = holdout_days * steps_per_day, in_steps + out_steps - 1
+        left = len(train) - size - gap
+        if left < batch_size:
+            raise ValueError(f"holdout_days={holdout_days} leaves {max(left, 0)} of {len(train)} training windows, "
+                             f"fewer than one batch ({batch_size})")
+        batch_splits |= {"train": train[:left], "holdout": train[-size:]}
 
     ebs = eval_batch_size or max(batch_size, 64)
 
@@ -502,11 +578,12 @@ def load_st_benchmark(
         return WindowBatcher(tensors, batch_splits[name], in_steps, out_steps, bs, shuffle=shuffle,
                              drop_last=shuffle, seed=seed, history_lags=history_lags)
 
+    val = make("val", ebs, False)
     return STDataBundle(
         train=make("train", batch_size, True),
-        val=make("val", ebs, False),
+        val=val,
         test=make("test", ebs, False),
-        scaler=scaler,
+        scaler=zscore,
         num_nodes=N,
         steps_per_day=steps_per_day,
         num_day_types=num_day_types,
@@ -521,9 +598,10 @@ def load_st_benchmark(
             "dataset": dataset_name, "timesteps": T, "nodes": N,
             "zero_fraction": float((values == 0).mean()),
             "train_windows": len(batch_splits["train"]), "val_windows": len(batch_splits["val"]),
-            "test_windows": len(batch_splits["test"]),
+            "test_windows": len(batch_splits["test"]), "holdout_windows": len(batch_splits.get("holdout", ())),
             "test_start": str(timestamps[splits["test"][0] + in_steps]),
             "history_lags": list(history_lags),
-            "scaler": scaler.state_dict(),
+            "scaler": zscore.state_dict(), "scaler_readings": scaler,
         },
+        holdout=val.at(batch_splits["holdout"]) if "holdout" in batch_splits else None,
     )
