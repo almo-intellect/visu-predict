@@ -4,6 +4,9 @@ V19 is a node-level spatio-temporal Transformer from the STAEformer family
 (Liu et al., CIKM 2023), re-implemented with a few extensions. The code is in
 [`src/visu_predict/model.py`](../src/visu_predict/model.py).
 
+How V19, the second model, the correction and the average fit together is drawn on the
+[front page](../README.md#how-it-works).
+
 ## The model
 
 ```mermaid

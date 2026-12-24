@@ -39,6 +39,7 @@ All new options are off by default.
   Averaged with one V19 it lowers the test error from 2.925 to 2.850 on METR-LA, from 1.542 to 1.493 on PEMS-BAY
   and from 1.469 to 1.440 on PEMS-BAY with history (three seeds). With one hour of input an average of two D2STGNN does as well.
 - `ensemble --weights`: one weight per run instead of a plain average.
+- Flowchart of the whole system on the front page, in English and Portuguese.
 - `--curriculum-after`: near steps first only after some epochs on all steps, with a fresh start of the learning
   rate, as D2STGNN's authors train it on PEMS-BAY.
 - Two experimental changes to the network. Neither improves V19 on METR-LA (validation, two seeds):
