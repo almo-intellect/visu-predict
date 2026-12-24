@@ -22,7 +22,7 @@ O repositório inclui:
 ## Como funciona
 
 ```mermaid
-%%{init: {"flowchart": {"rankSpacing": 32, "nodeSpacing": 40, "subGraphTitleMargin": {"top": 0, "bottom": 10}}}}%%
+%%{init: {"flowchart": {"wrappingWidth": 260, "rankSpacing": 32, "nodeSpacing": 40, "subGraphTitleMargin": {"top": 0, "bottom": 10}}}}%%
 flowchart TB
     accTitle: Arquitetura do VISU Predict
     accDescr: As leituras da última hora entram no V19, que prevê a hora seguinte. As leituras anteriores, um segundo modelo baseado na rede viária, uma correção e a média das duas previsões são opcionais.
@@ -34,7 +34,7 @@ flowchart TB
     subgraph V19["V19, o modelo principal"]
         V1["<b>Um token por leitura</b><br/>com hora, dia e sensor"]
         V2["<b>Atenção temporal</b><br/>3 camadas, em cada sensor"]
-        V3["<b>Atenção espacial</b><br/>3 camadas, entre sensores"]
+        V3["<b>Atenção espacial</b><br/>3 camadas, em cada passo"]
         V4["<b>Camada de saída</b><br/>12 passos por sensor"]
         V1 ==> V2 ==> V3 ==> V4
     end
@@ -43,7 +43,7 @@ flowchart TB
         D1["<b>Porta</b><br/>passa o que se propaga"]
         D3["<b>Convoluções em grafo</b><br/>ao longo das estradas"]
         D4["<b>Rede recorrente, atenção</b><br/>o resto, em cada sensor"]
-        D5["<b>Camada de saída</b><br/>soma de 5 destas camadas"]
+        D5["<b>Camada de saída</b><br/>soma 5 rondas destes passos"]
         D1 -.-> D3 -.-> D4 -.-> D5
         D3 -.-> D5
     end
@@ -71,13 +71,13 @@ flowchart TB
 
 A azul está o caminho normal, da última hora para a próxima. As partes a tracejado são opcionais:
 
-- **Leituras anteriores** (`train --history-lags 288 2016`): cada token recebe também as leituras da mesma hora
-  do dia anterior e da semana anterior.
+- **Leituras anteriores** (`train --history-lags 288 2016`): cada token recebe também uma leitura do dia anterior e
+  uma da semana anterior, à hora que se quer prever.
 - **D2STGNN** (`train --model d2stgnn`): uma [segunda rede](docs/architecture.md#a-second-model-d2stgnn), que
   segue o grafo da rede viária.
 - **Correção** (`calibrate --history on`): uma [pequena rede](docs/architecture.md#correction-after-training)
-  ajusta as previsões de um modelo já treinado com os últimos 14 dias.
-- **Média** (`ensemble`): a média das duas previsões.
+  usa os últimos 14 dias para ajustar as previsões de um modelo já treinado.
+- **Média** (`ensemble`, ou `ensemble --corrected` depois de uma correção): a média das duas previsões.
 
 No V19, cada token (passo, sensor) junta a leitura, a hora do dia, o dia da semana e uma
 representação aprendida de cada sensor. Seguem-se três camadas de atenção temporal e três de

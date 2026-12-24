@@ -21,7 +21,7 @@ The repository includes:
 ## How it works
 
 ```mermaid
-%%{init: {"flowchart": {"rankSpacing": 32, "nodeSpacing": 40, "subGraphTitleMargin": {"top": 0, "bottom": 10}}}}%%
+%%{init: {"flowchart": {"wrappingWidth": 260, "rankSpacing": 32, "nodeSpacing": 40, "subGraphTitleMargin": {"top": 0, "bottom": 10}}}}%%
 flowchart TB
     accTitle: Architecture of VISU Predict
     accDescr: The last hour of readings goes into V19, which forecasts the next hour. Older readings, a second model that follows the road graph, a correction and the average of both forecasts are optional.
@@ -42,7 +42,7 @@ flowchart TB
         D1["<b>Gate</b><br/>passes on what spreads"]
         D3["<b>Graph convolutions</b><br/>follow it along the roads"]
         D4["<b>Recurrent unit, attention</b><br/>the rest, sensor by sensor"]
-        D5["<b>Output layer</b><br/>sum of 5 such layers"]
+        D5["<b>Output layer</b><br/>sums 5 rounds of the above"]
         D1 -.-> D3 -.-> D4 -.-> D5
         D3 -.-> D5
     end
@@ -70,13 +70,13 @@ flowchart TB
 
 Blue is the standard way, from the last hour to the next. The dashed parts are optional:
 
-- **Older readings** (`train --history-lags 288 2016`): every token also gets the readings from the same time
-  yesterday and last week.
+- **Older readings** (`train --history-lags 288 2016`): every token also gets one reading from yesterday and one
+  from last week, at the time of day to be forecast.
 - **D2STGNN** (`train --model d2stgnn`): a [second network](docs/architecture.md#a-second-model-d2stgnn) that
   follows the road graph.
 - **Correction** (`calibrate --history on`): a [small network](docs/architecture.md#correction-after-training)
-  adjusts the forecasts of a finished model with the last 14 days.
-- **Average** (`ensemble`): the mean of both forecasts.
+  uses the last 14 days to adjust the forecasts of a finished model.
+- **Average** (`ensemble`, or `ensemble --corrected` after a correction): the mean of both forecasts.
 
 In V19, each (time step, sensor) token combines the reading with time-of-day and day-of-week
 embeddings and a learned per-sensor embedding. Three temporal and three spatial attention
