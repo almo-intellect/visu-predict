@@ -146,8 +146,17 @@ def build_train_config(a: argparse.Namespace) -> STTrainConfig:
     )
 
 
+def remove_files(folder: str, *names: str) -> None:
+    """Delete what an earlier run left in its folder, if it is there."""
+    for path in (os.path.join(folder, name) for name in names):
+        if os.path.exists(path):
+            os.remove(path)
+
+
 def default_run_name(a: argparse.Namespace) -> str:
     tag = a.model
+    if a.model == "v20":
+        tag += "_hist" if a.history_lags else ""
     if a.model == "st_transformer":
         tag += ("_gb" if a.graph_bias else "") + ("_wx" if a.weather else "") + ("_hol" if a.holidays else "")
         tag += ("_hist" if a.history_lags else "") + ("_dec" if a.decoupled else "") + ("_day" if a.day_branch else "")
@@ -182,6 +191,10 @@ def run_train(a: argparse.Namespace) -> dict:
         if a.no_test:
             raise SystemExit("the baselines are scored on the test split, which --no-test keeps unseen")
         return run_baselines(a)
+    if a.model == "v20":        # it comes back here for each of its two networks
+        from .v20 import run_train_v20
+
+        return run_train_v20(a)
     if a.model == "d2stgnn":
         if a.compile:
             raise SystemExit("--compile has been checked for V19 only, and PyTorch can compile a wrong training pass "
@@ -193,6 +206,8 @@ def run_train(a: argparse.Namespace) -> dict:
     run_name = a.run_name or default_run_name(a)
     run_dir = os.path.join(a.out_dir, run_name)
     os.makedirs(run_dir, exist_ok=True)
+    if not a.resume:                    # a correction from an earlier training in this folder belongs to other weights
+        remove_files(run_dir, "correction.pt", "correction.json")
     log = RunLogger(run_dir)
     log(f"=== {run_name} ===")
     log("args: " + json.dumps(vars(a), default=str))
@@ -228,9 +243,50 @@ def _training_args(run_dir: str) -> dict[str, Any]:
         return json.load(f).get("args", {}) or {}
 
 
+def chosen_split(a: argparse.Namespace, no_test: bool) -> str:
+    """The split to score: test, but a model trained with ``--no-test`` needs an explicit choice."""
+    if a.split is None and no_test:
+        raise SystemExit("this run was trained with --no-test, so the test split may still be unseen: "
+                         "choose with --split val or --split test")
+    return a.split or "test"
+
+
+def report_scores(a: argparse.Namespace, dataset: str, run: str, split: str, metrics: dict, preds: torch.Tensor,
+                  labels: torch.Tensor, results_path: str) -> dict:
+    """Print the metrics, compare them with those in ``results_path`` or add them there (``--record``), and write
+    the files that ``evaluate`` was asked for."""
+    split_name = "test" if split == "test" else "validation"
+    print(format_horizon_table(metrics, title=f"{dataset} {split_name} | {run}"))
+    out = {k: v for k, v in metrics.items() if k != "per_step"}
+    if os.path.exists(results_path):
+        with open(results_path, encoding="utf-8") as f:
+            results = json.load(f)
+        ref = results.get(split)
+        if ref and "all" in ref:                # a recorded result is compared, never replaced
+            diff = out["all"]["mae"] - ref["all"]["mae"]
+            print(f"recorded {split_name} MAE {ref['all']['mae']:.4f}, now {out['all']['mae']:.4f} ({diff:+.4f})")
+        elif a.record:
+            results |= {split: out, f"{split}_per_step": metrics["per_step"]}
+            with open(results_path + ".tmp", "w") as f:
+                json.dump(results, f, indent=1)
+            os.replace(results_path + ".tmp", results_path)
+            print(f"{split_name} metrics added to {results_path}")
+    if a.save_predictions:
+        save_predictions(a.save_predictions, preds, labels, split)
+        print(f"predictions -> {a.save_predictions}")
+    if a.json:
+        with open(a.json, "w") as f:
+            json.dump(out, f, indent=1)
+    return out
+
+
 def run_evaluate(a: argparse.Namespace) -> dict:
     """Re-score a trained run (or checkpoint) on the test or validation split. ``--record`` adds
     the metrics to its results.json, unless they are there already."""
+    from .v20 import is_v20, run_evaluate_v20
+
+    if is_v20(a.run):
+        return run_evaluate_v20(a)
     ckpt = a.run if a.run.endswith((".pt", ".pth")) else os.path.join(a.run, "best.pt")
     if not os.path.exists(ckpt):
         raise SystemExit(f"checkpoint not found: {ckpt}")
@@ -241,10 +297,7 @@ def run_evaluate(a: argparse.Namespace) -> dict:
     ck = torch.load(ckpt, map_location="cpu", weights_only=False)
     saved = {**MODEL_DEFAULTS, **_training_args(run_dir)}
     info = ck.get("data", {}) or {}
-    if a.split is None and saved.get("no_test", ck.get("no_test")):
-        raise SystemExit("this run was trained with --no-test, so the test split may still be unseen: "
-                         "choose with --split val or --split test")
-    split = a.split or "test"
+    split = chosen_split(a, saved.get("no_test", ck.get("no_test")))
 
     # data options must match training; take them from the run unless overridden
     ns = argparse.Namespace(**saved)
@@ -272,27 +325,5 @@ def run_evaluate(a: argparse.Namespace) -> dict:
 
     precision = a.precision or ("tf32" if a.device.startswith("cuda") else "fp32")
     metrics, preds, labels = evaluate(model, data, a.device, precision, split=split)
-    split_name = "test" if split == "test" else "validation"
-    print(format_horizon_table(metrics, title=f"{ns.dataset} {split_name} | {os.path.basename(run_dir)} "
-                                              f"(epoch {ck.get('epoch', -1) + 1})"))
-    out = {k: v for k, v in metrics.items() if k != "per_step"}
-    if os.path.exists(results_path):
-        with open(results_path, encoding="utf-8") as f:
-            results = json.load(f)
-        ref = results.get(split)
-        if ref and "all" in ref:                # a recorded result is compared, never replaced
-            diff = out["all"]["mae"] - ref["all"]["mae"]
-            print(f"recorded {split_name} MAE {ref['all']['mae']:.4f}, now {out['all']['mae']:.4f} ({diff:+.4f})")
-        elif a.record:
-            results |= {split: out, f"{split}_per_step": metrics["per_step"]}
-            with open(results_path + ".tmp", "w") as f:
-                json.dump(results, f, indent=1)
-            os.replace(results_path + ".tmp", results_path)
-            print(f"{split_name} metrics added to {results_path}")
-    if a.save_predictions:
-        save_predictions(a.save_predictions, preds, labels, split)
-        print(f"predictions -> {a.save_predictions}")
-    if a.json:
-        with open(a.json, "w") as f:
-            json.dump(out, f, indent=1)
-    return out
+    run = f"{os.path.basename(run_dir)} (epoch {ck.get('epoch', -1) + 1})"
+    return report_scores(a, ns.dataset, run, split, metrics, preds, labels, results_path)

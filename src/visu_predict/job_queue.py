@@ -46,6 +46,12 @@ def last_epoch_line(run_dir: str) -> str:
     return (ep[-1] if ep else (lines[-1] if lines else "(empty)"))[:150]
 
 
+def _files(run_dir: str, name: str) -> list[str]:
+    """``name`` in the folder of a run and, for a V20, in those of its two trainings."""
+    paths = [os.path.join(run_dir, part, name) for part in ("", "v19", "d2stgnn")]
+    return [p for p in paths if os.path.exists(p)]
+
+
 def build_command(name: str, args: str, common: str, data_dir: str, out_dir: str, resume: bool) -> list[str]:
     # common options first, so a run's own args can override them
     cmd = [sys.executable, "-W", "ignore", "-m", "visu_predict", "train",
@@ -89,9 +95,9 @@ def run_queue(queue_path: str, data_dir: str, out_dir: str, max_concurrent: int 
                 continue
             if attempts.get(name, 0) >= 2:
                 continue
-            log = os.path.join(run_dir, "train_log.txt")
-            if (name not in attempts and os.path.exists(log)
-                    and time.time() - os.path.getmtime(log) < busy_minutes * 60):
+            logs = _files(run_dir, "train_log.txt")
+            if (name not in attempts and logs
+                    and time.time() - max(map(os.path.getmtime, logs)) < busy_minutes * 60):
                 continue  # being trained by another process
             pending.append((name, args))
         for name, args in pending:
@@ -99,7 +105,7 @@ def run_queue(queue_path: str, data_dir: str, out_dir: str, max_concurrent: int 
                 break
             run_dir = os.path.join(out_dir, name)
             os.makedirs(run_dir, exist_ok=True)
-            resume = os.path.exists(os.path.join(run_dir, "last.pt"))
+            resume = bool(_files(run_dir, "last.pt"))
             cmd = build_command(name, args, common, data_dir, out_dir, resume)
             logf = open(os.path.join(run_dir, "stdout.txt"), "a")  # closed when the run is reaped
             running[name] = (subprocess.Popen(cmd, stdout=logf, stderr=subprocess.STDOUT), logf)

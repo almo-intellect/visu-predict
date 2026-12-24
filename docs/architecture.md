@@ -1,13 +1,41 @@
-# How V19 works
+# How VISU Predict works
+
+The parts and how they fit together are drawn on the [front page](../README.md#how-it-works).
+
+## V20: two networks in one model
+
+V20 is the mean of two forecasts, one from V19 and one from [D2STGNN](#a-second-model-d2stgnn), half each. The two networks
+work in different ways, so their errors differ and partly cancel out. The code is in
+[`src/visu_predict/v20.py`](../src/visu_predict/v20.py).
+
+```bash
+visu-predict train --dataset METR-LA --model v20 --precision bf16
+visu-predict train --dataset PEMS-BAY --model v20 --history-lags 288 2016 --precision bf16      # with history
+visu-predict evaluate runs/<run>
+visu-predict forecast runs/<run> --readings latest.csv --out next_hour.csv
+```
+
+- **Training.** One command trains both networks one after the other: V19 with the schedule of the
+  [published runs](../configs/v19_runs.json), D2STGNN with its authors' settings in full precision. With `--history-lags`,
+  V19 also reads those lags, and both networks get a [correction](#correction-after-training) with the last 14 days. Then the
+  model is joined and scored on validation and test (`--no-test`: validation only). `--resume` goes on after an interruption.
+  Options that belong to one of the networks are refused.
+- **One file.** `v20.pt` has all it needs: weights, scaling, corrections, road graph and the names of the sensors. It holds only
+  numbers and text, so opening it runs no code.
+- **Forecasting.** `forecast` and `V20.forecast` take a table like the training data. An hour of readings is enough, with history
+  it must reach back 14 days and two steps. 0, an empty cell and a missing row all mean "no reading". `--at` forecasts from an
+  earlier time and ignores what came later. The forecasts are those of the benchmark, which a test checks.
+- **From trained runs.** `visu-predict combine runs/<V19 run> runs/<D2STGNN run> --out v20.pt` joins networks that are trained
+  already, and takes their corrections with history along. It also takes more than two runs and other weights (`--weights`).
+- **What it needs.** The [adjacency matrix](../DATA.md#file-formats) of the roads. Weather and holidays cannot be used.
+- **Effect.** Average test error 2.850 mph on METR-LA and 1.493 on PEMS-BAY, with history 1.440 there
+  ([all numbers](results.md)). When to use history: it helps on PEMS-BAY and not on METR-LA, so try both on validation.
+
+## V19
 
 V19 is a node-level spatio-temporal Transformer from the STAEformer family
 (Liu et al., CIKM 2023), re-implemented with a few extensions. The code is in
 [`src/visu_predict/model.py`](../src/visu_predict/model.py).
-
-How V19, the second model, the correction and the average fit together is drawn on the
-[front page](../README.md#how-it-works).
-
-## The model
 
 ```mermaid
 flowchart LR
@@ -169,11 +197,12 @@ In Python: `fit_correction(...)`, `Correction.apply(...)`, `save` and `load`, in
 
 [D2STGNN](https://arxiv.org/abs/2206.09112) (Shao et al., VLDB 2022) works differently from V19. V19 compares
 all steps and all sensors with attention and forecasts all steps at once. D2STGNN follows the road graph and
-moves through time step by step. So its errors differ, and the two can be averaged:
+moves through time step by step. So its errors differ, and the mean of the two is better than either:
+[V20](#v20-two-networks-in-one-model). It can also be trained alone:
 
 ```bash
 visu-predict train --dataset METR-LA --model d2stgnn --save-predictions
-visu-predict ensemble runs/<D2STGNN run> runs/<V19 run> --weights 0.5 0.5
+visu-predict ensemble runs/<D2STGNN run> runs/<V19 run>      # score the mean of the saved forecasts
 ```
 
 - **How it works.** Five layers split the signal of every sensor in two. A gate (clock time, weekday, sensor)

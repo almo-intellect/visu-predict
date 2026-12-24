@@ -83,8 +83,9 @@ class _History:
     def __init__(self, data: STDataBundle) -> None:
         values = data.val.t["y"]
         self.day = data.steps_per_day
-        self.midnight, self.slot = data.timestamps[0].normalize(), pd.Timedelta("1D") / self.day
-        self.rows = torch.tensor(self.row(data.timestamps).to_numpy(), device=values.device)        # file -> grid
+        times = data.timestamps.tz_localize(None)       # the local clock, also where the file names its time zone
+        self.midnight, self.slot = times[0].normalize(), pd.Timedelta("1D") / self.day
+        self.rows = torch.tensor(self.row(times).to_numpy(), device=values.device)                  # file -> grid
         grid = values.new_zeros(int(self.rows[-1]) + 1, values.shape[1])
         grid[self.rows] = torch.where(_valid(values), values, 0.0)
         clock = torch.arange(len(grid), device=values.device)
@@ -170,16 +171,23 @@ class Correction:
             corrected.append((p + change.transpose(1, 2)).cpu())
         return torch.cat(corrected)
 
+    def state(self) -> dict[str, Any]:
+        """All of it as numbers, text and tensors, for a file."""
+        return {"settings": self.settings, "tensors": self.tensors, "networks": self.networks.state_dict()}
+
+    @classmethod
+    def from_state(cls, state: dict[str, Any], device: str = "cpu") -> "Correction":
+        settings, tensors = state["settings"], state["tensors"]
+        networks = nn.ModuleList(_network(len(tensors["mean"]), settings["out_steps"]) for _ in settings["seeds"])
+        networks.load_state_dict(state["networks"])
+        return cls(settings, tensors, networks.to(device))
+
     def save(self, path: str) -> None:
-        torch.save({"settings": self.settings, "tensors": self.tensors, "networks": self.networks.state_dict()}, path)
+        torch.save(self.state(), path)
 
     @classmethod
     def load(cls, path: str, device: str = "cpu") -> "Correction":
-        saved = torch.load(path, map_location=device, weights_only=True)
-        settings, tensors = saved["settings"], saved["tensors"]
-        networks = nn.ModuleList(_network(len(tensors["mean"]), settings["out_steps"]) for _ in settings["seeds"])
-        networks.load_state_dict(saved["networks"])
-        return cls(settings, tensors, networks.to(device))
+        return cls.from_state(torch.load(path, map_location=device, weights_only=True), device)
 
     def _inputs(self, data: STDataBundle, history: _History | None, starts: torch.Tensor,
                 forecast: torch.Tensor) -> torch.Tensor:
@@ -197,7 +205,7 @@ class Correction:
         if history is not None:
             times = history.rows[rows[:, in_steps - 1:]]                                    # forecast time, targets
             average = self.tensors["average_sum"], self.tensors["average_count"]
-            average_end = history.row(pd.Timestamp(self.settings["average_end"]))
+            average_end = history.row(pd.Timestamp(self.settings["average_end"]).tz_localize(None))
             for source in history.sources(times, average, average_end):
                 now, then = source[:, :1], source[:, 1:]
                 known = then > 0
@@ -330,7 +338,8 @@ def _load_run(run: str, a: argparse.Namespace) -> tuple[nn.Module, STDataBundle]
     """The best weights of a finished run, and its data with the options it was trained with."""
     path, options = os.path.join(run, "best.pt"), _training_args(run)
     if not options or not os.path.exists(path):
-        raise SystemExit(f"{run} is not a finished run: best.pt or the training options in results.json are missing")
+        raise SystemExit(f"{run} is not a finished run of one network: best.pt or the training options in results.json are "
+                         "missing (a V20 holds two such runs, v19 and d2stgnn; join them again after a new correction)")
     ns = argparse.Namespace(**{**MODEL_DEFAULTS, **options, "data_dir": a.data_dir, "device": a.device})
     data = load_data(ns)
     if ns.weather and not data.exo_dim:

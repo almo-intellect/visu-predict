@@ -35,15 +35,16 @@ Test MAE:
 | Average of all 10 models above | 2.599 | 2.901 | 3.267 | 2.874 |
 | **D2STGNN**, trained here (3 seeds) | 2.557 ± 0.001 | 2.907 ± 0.004 | 3.347 ± 0.002 | **2.875 ± 0.003** |
 | D2STGNN, average of the 3 models | 2.520 | 2.864 | 3.284 | 2.829 |
-| **V19 + D2STGNN**, average of 2 models (3 pairs) | 2.555 ± 0.003 | 2.884 ± 0.003 | 3.277 ± 0.003 | **2.850 ± 0.003** |
+| **V20**: V19 + D2STGNN (3 pairs) | 2.555 ± 0.003 | 2.884 ± 0.003 | 3.277 ± 0.003 | **2.850 ± 0.003** |
 | V19 + D2STGNN, average of all 13 models | 2.518 | 2.854 | 3.260 | 2.820 |
 | V18 (previous VISU model) | 3.639 | 3.788 | 4.115 | 3.822 |
 | Historical average (training data) | 4.187 | 4.187 | 4.187 | 4.187 |
 | Persistence (repeat the last reading) | 4.017 | 5.094 | 6.795 | 5.140 |
 
-**V19 + D2STGNN** averages the forecasts of two different networks. "2 models" is one of each with the same seed, half
-each. "13 models" is all ten V19 and the three D2STGNN, which together have the weight 0.8, chosen on validation. On
-average, two D2STGNN do at least as well as such a pair here, see [Which models to average](#which-models-to-average).
+**V20** averages the forecasts of two different networks, one V19 and one D2STGNN with the same seed, half each
+([one model, one command](architecture.md#v20-two-networks-in-one-model)). "13 models" is all ten V19 and the three D2STGNN,
+which together have the weight 0.8, chosen on validation. On average, two D2STGNN do at least as well as such a pair here, see
+[Which models to average](#which-models-to-average).
 
 RMSE / MAPE:
 
@@ -55,7 +56,7 @@ RMSE / MAPE:
 | Average of all 10 models above | 4.96 / 6.71% | 5.82 / 7.98% | 6.81 / 9.56% | 5.80 / 7.91% |
 | **D2STGNN**, trained here | 4.91 / 6.51% | 5.93 / 7.91% | 7.04 / 9.58% | 5.89 / 7.78% |
 | D2STGNN, average of the 3 models | 4.79 / 6.41% | 5.77 / 7.79% | 6.82 / 9.42% | 5.73 / 7.67% |
-| **V19 + D2STGNN**, average of 2 models | 4.85 / 6.56% | 5.79 / 7.90% | 6.81 / 9.51% | 5.75 / 7.79% |
+| **V20**: V19 + D2STGNN | 4.85 / 6.56% | 5.79 / 7.90% | 6.81 / 9.51% | 5.75 / 7.79% |
 | V19 + D2STGNN, average of all 13 models | 4.77 / 6.42% | 5.72 / 7.79% | 6.75 / 9.40% | 5.68 / 7.67% |
 | V18 | 6.84 / 10.18% | 7.22 / 10.73% | 7.95 / 11.96% | 7.30 / 10.86% |
 | Persistence | 8.69 / 9.39% | 11.13 / 12.21% | 14.21 / 16.71% | 11.27 / 12.34% |
@@ -75,9 +76,9 @@ Test MAE:
 | D2STGNN, average of the 3 models | 1.236 | 1.542 | 1.814 | 1.484 |
 | D2STGNN + history (3 seeds) | 1.241 ± 0.004 | 1.541 ± 0.003 | 1.797 ± 0.005 | 1.480 ± 0.002 |
 | D2STGNN + history, average of the 3 models | 1.223 | 1.515 | 1.764 | 1.455 |
-| **V19 + D2STGNN**, average of 2 models (3 pairs) | 1.253 ± 0.001 | 1.551 ± 0.001 | 1.819 ± 0.004 | **1.493 ± 0.002** |
+| **V20**: V19 + D2STGNN (3 pairs) | 1.253 ± 0.001 | 1.551 ± 0.001 | 1.819 ± 0.004 | **1.493 ± 0.002** |
 | V19 + D2STGNN, average of all 6 models | 1.236 | 1.533 | 1.797 | 1.476 |
-| **V19 + D2STGNN, both with history**, average of 2 models (3 pairs) | 1.227 ± 0.002 | 1.499 ± 0.002 | 1.728 ± 0.002 | **1.440 ± 0.002** |
+| **V20 with history** (3 pairs) | 1.227 ± 0.002 | 1.499 ± 0.002 | 1.728 ± 0.002 | **1.440 ± 0.002** |
 | V19 + D2STGNN, both with history, average of all 6 models | 1.217 | 1.489 | 1.718 | 1.430 |
 | D2STGNN + history, also as input (3 seeds) | 1.231 ± 0.002 | 1.528 ± 0.008 | 1.779 ± 0.010 | 1.467 ± 0.006 |
 | D2STGNN + history, also as input, average of the 3 models | 1.212 | 1.499 | 1.743 | 1.440 |
@@ -90,7 +91,8 @@ Test MAE:
 "V19 + history" reads the same time yesterday and last week (`--history-lags 288 2016`), and its forecasts
 are then [corrected](architecture.md#correction-after-training) with the last 14 days. "D2STGNN + history" is
 trained on one hour of input and only gets that correction. "Also as input" means that D2STGNN was trained with the same lags as
-V19. All of them must be compared with models that also read days of history. The averages work as on METR-LA. In those of all 6
+V19. "V20 with history" is one "V19 + history" and one "D2STGNN + history". All of them must be compared with models that also read
+days of history. The averages work as on METR-LA. In those of all 6
 models the three D2STGNN together have the weight 0.7, and 0.6 with history only in the correction, chosen on validation.
 
 D2STGNN with history as input was meant to replace the pair of two models. It gets better, but by less than the marks that were set
@@ -192,7 +194,7 @@ Test MAE at 15 / 30 / 60 minutes, as reported in each paper under the same proto
 | **V19 (mean over seeds)** | this repo | 12 steps | **2.64 / 2.95 / 3.33** | **1.30 / 1.60 / 1.87** |
 | V19, average of 5 and 3 models | this repo | 12 steps | 2.61 / 2.91 / 3.27 | 1.29 / 1.58 / 1.84 |
 | **D2STGNN, trained here (mean over seeds)** | this repo | 12 steps | **2.56 / 2.91 / 3.35** | **1.26 / 1.57 / 1.86** |
-| **V19 + D2STGNN**, average of 2 models | this repo | 12 steps | **2.55 / 2.88 / 3.28** | **1.25 / 1.55 / 1.82** |
+| **V20**, average of 2 networks | this repo | 12 steps | **2.55 / 2.88 / 3.28** | **1.25 / 1.55 / 1.82** |
 | V19 + D2STGNN, average of 13 and 6 models | this repo | 12 steps | 2.52 / 2.85 / 3.26 | 1.24 / 1.53 / 1.80 |
 | ST-SSDL | NeurIPS 2025 | 12 steps + weekly anchor | 2.60 / 2.96 / 3.37 | 1.26 / 1.57 / 1.86 |
 | STEP | KDD 2022 | 1 week | 2.61 / 2.96 / 3.37 | 1.26 / 1.55 / 1.79 |
@@ -201,7 +203,7 @@ Test MAE at 15 / 30 / 60 minutes, as reported in each paper under the same proto
 | kNN-MTS | TNNLS 2024 | 1 week + training data | | 1.23 / 1.52 / 1.74 |
 | **V19 + history (mean over seeds)** | this repo | 12 steps + lags, 14 days | | **1.27 / 1.53 / 1.75** |
 | V19 + history, average of 3 models | this repo | 12 steps + lags, 14 days | | 1.26 / 1.52 / 1.73 |
-| **V19 + D2STGNN, both with history**, average of 2 models | this repo | 12 steps + lags, 14 days | | **1.23 / 1.50 / 1.73** |
+| **V20 with history**, average of 2 networks | this repo | 12 steps + lags, 14 days | | **1.23 / 1.50 / 1.73** |
 | V19 + D2STGNN, both with history, average of 6 models | this repo | 12 steps + lags, 14 days | | 1.22 / 1.49 / 1.72 |
 
 ¹ STAEformer's re-run; STID reports no METR-LA results itself.
@@ -212,7 +214,7 @@ Test MAE at 15 / 30 / 60 minutes, as reported in each paper under the same proto
 - **METR-LA.** A single V19 model is 0.01 to 0.02 mph ahead of STAEformer, which has the same network
   design, at every horizon. At 60 minutes only MLCAFormer is ahead among the models with one hour of
   input. At 15 minutes V19 is still behind, by 0.08 mph against D2STGNN.
-- **METR-LA, V19 + D2STGNN.** The average of the two is lower than every single model with a comparable scoring
+- **METR-LA, V20.** Its error is lower than every single model with a comparable scoring
   rule and one hour of input at 30 and 60 minutes (best: 2.90 and 3.30), and level with the best at 15 (TESTAM
   2.54, D2STGNN 2.56).
 - **D2STGNN repeats its paper here** on METR-LA: 2.557 / 2.907 / 3.347 against 2.56 / 2.90 / 3.35. On PEMS-BAY it ends
@@ -222,7 +224,7 @@ Test MAE at 15 / 30 / 60 minutes, as reported in each paper under the same proto
   D2STGNN leads by 0.06 / 0.05 / 0.02 mph.
 - **PEMS-BAY with history.** V19 is level with STD-MAE at 30 minutes and better at 60. Only kNN-MTS
   reports lower values there. At 15 minutes STD-MAE and kNN-MTS lead by 0.04 mph.
-- **PEMS-BAY, V19 + D2STGNN.** With one hour of input the average of the two is within about 0.01 mph of the best at every
+- **PEMS-BAY, V20.** With one hour of input it is within about 0.01 mph of the best at every
   horizon (D2STGNN 1.24 and 1.55, AutoSTF 1.81). With history it is lower than every single model with a comparable
   scoring rule at 30 and 60 minutes (best: kNN-MTS, 1.52 and 1.74), and level with the best at 15 (1.23).
 - **Averages of models** combine two to thirteen models, while the papers report one. They do not count for
@@ -351,7 +353,11 @@ visu-predict aggregate runs/ --corrected
 # averages of models
 visu-predict ensemble runs/METR-LA_v19_s*
 
-# V19 + D2STGNN: seed 42 here, the others with --seed 43 and --seed 44
+# V20 in one command (the published numbers come from single trainings, as below)
+visu-predict train --dataset METR-LA --model v20 --precision bf16
+visu-predict train --dataset PEMS-BAY --model v20 --history-lags 288 2016 --precision bf16
+
+# V20 step by step, V19 + D2STGNN: seed 42 here, the others with --seed 43 and --seed 44
 visu-predict train --dataset METR-LA --model d2stgnn --precision fp32 --save-predictions --run-name METR-LA_d2stgnn_s42
 visu-predict ensemble runs/METR-LA_d2stgnn_s42 runs/METR-LA_v19_s42
 

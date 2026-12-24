@@ -110,15 +110,20 @@ class ZScoreScaler:
 # Loading helpers
 # =============================================================================
 
+def read_readings(path: str) -> pd.DataFrame:
+    """Read a CSV of readings: first column = timestamps, one column per sensor."""
+    df = pd.read_csv(path, index_col=0)
+    df.index = pd.to_datetime(df.index)
+    df = df.sort_index()
+    return df.astype(np.float32)
+
+
 def load_traffic_frame(input_dir: str, dataset_name: str) -> pd.DataFrame:
     """Read ``<input_dir>/<dataset_name>.csv`` (index = timestamps)."""
     path = os.path.join(input_dir, f"{dataset_name}.csv")
     if not os.path.exists(path):
         raise FileNotFoundError(f"{path} not found - {DOWNLOAD_HINT}")
-    df = pd.read_csv(path, index_col=0)
-    df.index = pd.to_datetime(df.index)
-    df = df.sort_index()
-    return df.astype(np.float32)
+    return read_readings(path)
 
 
 def load_adjacency(path: str) -> tuple[np.ndarray, list[str]]:

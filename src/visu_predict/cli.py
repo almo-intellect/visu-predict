@@ -3,7 +3,10 @@ Command-line interface: ``visu-predict <command> [options]`` (or ``python -m vis
 
     visu-predict download                              # METR-LA + PEMS-BAY into ./data
     visu-predict baselines --dataset METR-LA           # persistence / historical average
-    visu-predict train --dataset METR-LA               # train + test the V19 model (or --model d2stgnn)
+    visu-predict train --dataset METR-LA --model v20   # train + test V20, a V19 and a D2STGNN in one model
+    visu-predict forecast runs/<run> --readings x.csv  # the next hour of every sensor, with a V20
+    visu-predict train --dataset METR-LA               # one network: V19 (or --model d2stgnn)
+    visu-predict combine runs/<V19> runs/<D2STGNN>     # make a V20 from trained runs
     visu-predict evaluate runs/<run>                   # re-score a trained run
     visu-predict calibrate runs/<run>                  # correct a trained run's forecasts
     visu-predict aggregate runs/                       # mean +/- sd over seeds
@@ -21,6 +24,9 @@ from . import __version__
 EPILOG = """examples:
   visu-predict download --dest data
   visu-predict baselines --dataset METR-LA
+  visu-predict train --dataset METR-LA --model v20 --precision bf16
+  visu-predict train --dataset PEMS-BAY --model v20 --history-lags 288 2016 --precision bf16
+  visu-predict forecast runs/<v20-run> --readings latest.csv --out next_hour.csv
   visu-predict train --dataset METR-LA --precision bf16 --save-predictions
   visu-predict train --dataset PEMS-BAY --history-lags 288 2016 --seed 43
   visu-predict evaluate runs/<run-name>
@@ -69,9 +75,12 @@ def add_data_args(p: argparse.ArgumentParser) -> None:
 
 
 def add_train_args(p: argparse.ArgumentParser) -> None:
-    p.add_argument("--model", choices=["st_transformer", "d2stgnn", "legacy", "baselines"], default="st_transformer",
-                   help="st_transformer = V19; d2stgnn = D2STGNN, a graph network to average with V19 (needs "
-                        "adj_<dataset>.pkl or .npy, takes --dropout, --history-lags and the training options); "
+    p.add_argument("--model", choices=["v20", "st_transformer", "d2stgnn", "legacy", "baselines"], default="st_transformer",
+                   help="v20 = V20: trains a V19 and a D2STGNN and joins them in one file (by their recipes, but the V19 for "
+                        "24 epochs on METR-LA and 16 on PEMS-BAY, as in the published runs; with --history-lags both also get "
+                        "a correction with the last 14 days; --precision is for V19, --epochs for a short trial); "
+                        "st_transformer = V19; d2stgnn = D2STGNN, a graph network (it and v20 need "
+                        "adj_<dataset>.pkl or .npy; it takes --dropout, --history-lags and the training options); "
                         "legacy = V18 (needs the [legacy] extra)")
     m = p.add_argument_group("model (st_transformer)")
     m.add_argument("--dim-input", type=int, default=24, help="value embedding size")
@@ -100,7 +109,7 @@ def add_train_args(p: argparse.ArgumentParser) -> None:
     lg.add_argument("--legacy-heads", type=int, default=8, help="V18 attention heads")
     t = p.add_argument_group("training (unset options follow the recipe of the model and dataset)")
     t.add_argument("--epochs", type=int, default=None,
-                   help="maximum epochs (recipe: 200 METR-LA, 300 PEMS-BAY, d2stgnn 79)")
+                   help="maximum epochs (recipe: 200 METR-LA, 300 PEMS-BAY, d2stgnn 79; the V19 of a v20: 24 and 16)")
     t.add_argument("--patience", type=int, default=None,
                    help="early-stopping patience (recipe: 30 METR-LA, 20 PEMS-BAY, d2stgnn 79)")
     t.add_argument("--lr", type=float, default=None, help="learning rate (recipe: 1e-3, d2stgnn 2e-3)")
@@ -169,13 +178,34 @@ def build_parser() -> argparse.ArgumentParser:
     add_train_args(p)
     p.set_defaults(func=cmd_train)
 
+    p = command("combine", "make a V20 from runs that are trained already")
+    p.add_argument("runs", nargs="+", metavar="RUN", help="run folders of the same dataset, normally one V19 and one D2STGNN; "
+                                                          "their corrections with history are taken along")
+    p.add_argument("--data", "--data-dir", dest="data_dir", default="data", help="folder with the input files")
+    p.add_argument("--out", default="v20.pt", help="file to write")
+    p.add_argument("--weights", type=float, nargs="+", default=None, metavar="W",
+                   help="one weight per run, in the same order (default: all equal)")
+    p.add_argument("--device", default=None, help="cuda, cpu, ... (default: cuda if available)")
+    p.set_defaults(func=cmd_combine)
+
+    p = command("forecast", "forecast the next steps of every sensor from the latest readings, with a V20")
+    p.add_argument("model", help="a V20 file, or the folder of a V20 run")
+    p.add_argument("--readings", required=True, metavar="CSV",
+                   help="table like the training data: local time in the first column, one column per sensor, 0 or empty = "
+                        "missing. One hour is enough, a V20 with history needs the last 15 days")
+    p.add_argument("--at", default=None, metavar="TIME",
+                   help='forecast from this time, e.g. "2017-06-30 08:00", without looking at later rows (default: the last row)')
+    p.add_argument("--out", default=None, metavar="CSV", help="write the forecast to this file (default: print it)")
+    p.add_argument("--device", default=None, help="cuda, cpu, ... (default: cuda if available)")
+    p.set_defaults(func=cmd_forecast)
+
     p = command("evaluate", "re-score a trained run on the test or validation split")
-    p.add_argument("run", help="run folder (uses its best.pt) or a checkpoint file")
+    p.add_argument("run", help="run folder (uses its best.pt or v20.pt) or a checkpoint file")
     p.add_argument("--data", "--data-dir", dest="data_dir", default="data", help="folder with the input files")
     p.add_argument("--dataset", default=None, help="override the dataset recorded in the run")
     p.add_argument("--device", default=None, help="cuda, cpu, ... (default: cuda if available)")
     p.add_argument("--precision", choices=["fp32", "tf32", "bf16"], default=None,
-                   help="default: tf32 on GPU, fp32 on CPU")
+                   help="default: tf32 on GPU, fp32 on CPU; a V20 is always scored in fp32")
     p.add_argument("--split", choices=["test", "val"], default=None,
                    help="which windows to score (default: test; must be given for runs trained with --no-test)")
     p.add_argument("--batch-size", type=int, default=64, help="evaluation batch size")
@@ -286,6 +316,22 @@ def cmd_train(a) -> int:
 
     a.device = _device(a)
     run_train(a)
+    return 0
+
+
+def cmd_combine(a) -> int:
+    from .v20 import run_combine
+
+    a.device = _device(a)
+    run_combine(a)
+    return 0
+
+
+def cmd_forecast(a) -> int:
+    from .v20 import run_forecast
+
+    a.device = _device(a)
+    run_forecast(a)
     return 0
 
 

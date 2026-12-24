@@ -80,9 +80,11 @@ Weather does not improve the benchmark scores, even with correct data. See
    ```bash
    visu-predict baselines --dataset MYCITY
    ```
-3. Train:
+3. Train V20, or V19 alone if there is no adjacency matrix, and forecast:
    ```bash
+   visu-predict train --dataset MYCITY --model v20
    visu-predict train --dataset MYCITY
+   visu-predict forecast runs/<V20 run> --readings latest.csv      # same format as MYCITY.csv
    ```
 4. Optional extras:
    - **Weather:** give the network's location and the time zone of its timestamps.
