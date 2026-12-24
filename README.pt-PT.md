@@ -6,6 +6,8 @@
 [![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg)](https://www.python.org/downloads/)
 [![Licença: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Abrir no Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/almo-intellect/visu-predict/blob/main/notebooks/benchmark_colab.ipynb)
+[![Modelos no Hugging Face](https://img.shields.io/badge/Hugging%20Face-modelos-FFD21E?logo=huggingface)](https://huggingface.co/almointellect/visu-predict)
+[![Demonstração no Hugging Face](https://img.shields.io/badge/Hugging%20Face-demo-FFD21E?logo=huggingface)](https://huggingface.co/spaces/almointellect/visu-predict-demo)
 
 **Previsão de tráfego para redes de sensores rodoviários.** O VISU Predict lê a última hora
 de leituras de cada sensor (12 passos de 5 minutos) e prevê a hora seguinte para todos ao
@@ -18,6 +20,10 @@ O repositório inclui:
   diretamente com os publicados.
 - **As ferramentas para os reproduzir:** transferência dos dados, receitas de treino,
   estatísticas entre sementes e ensembles.
+
+**No Hugging Face:** os [modelos V19 e D2STGNN treinados](https://huggingface.co/almointellect/visu-predict) que deram os resultados
+abaixo, e uma [demonstração](https://huggingface.co/spaces/almointellect/visu-predict-demo) no browser, com um dia
+de tráfego em Los Angeles.
 
 ## Como funciona
 

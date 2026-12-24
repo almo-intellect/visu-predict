@@ -6,6 +6,8 @@
 [![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/almo-intellect/visu-predict/blob/main/notebooks/benchmark_colab.ipynb)
+[![Models on Hugging Face](https://img.shields.io/badge/Hugging%20Face-models-FFD21E?logo=huggingface)](https://huggingface.co/almointellect/visu-predict)
+[![Demo on Hugging Face](https://img.shields.io/badge/Hugging%20Face-demo-FFD21E?logo=huggingface)](https://huggingface.co/spaces/almointellect/visu-predict-demo)
 
 **Traffic forecasting for road sensor networks.** VISU Predict reads the last hour of
 readings from every sensor (12 five-minute steps) and forecasts the next hour for all of
@@ -17,6 +19,10 @@ The repository includes:
   published results.
 - **The tools to reproduce them:** data download, training recipes, seed statistics and
   ensembles.
+
+**On Hugging Face:** the [trained V19 and D2STGNN models](https://huggingface.co/almointellect/visu-predict) behind the results
+below, and a [demo](https://huggingface.co/spaces/almointellect/visu-predict-demo) in your browser, with one day
+of traffic in Los Angeles.
 
 ## How it works
 
