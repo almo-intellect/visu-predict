@@ -170,8 +170,9 @@ D2STGNN" are means over all pairs of the seeds, as in the table above.
 - **Less than history as input, but without a new training:** the correction with the last 14 days alone brings V20 from 1.493
   to 1.466 on PEMS-BAY, about half of the way to 1.440.
 
-The rules were published before the runs; only the choice of the wider interval came later. Forecasts of all networks were made
-again for it
+The rules were published before the runs, and the forecasts of all networks were made again for this section. Added when the
+results were known: the choice of the wider interval, the counts of days, the comparison of V19 with D2STGNN by traffic, and the
+errors by the last reading alone
 ([stage J](research/2026-12-v19-vs-sota/experiments.md#stage-j-25-december-2026-v20-by-day-by-traffic-state-and-from-the-inside)).
 
 ## In another city: Cape Town and Maputo
@@ -404,6 +405,13 @@ visu-predict train --dataset PEMS-BAY --model d2stgnn --precision fp32 --save-pr
 visu-predict calibrate runs/PEMS-BAY_d2stgnn_s42 --history on --score test
 visu-predict ensemble runs/PEMS-BAY_d2stgnn_s42 runs/PEMS-BAY_v19_lags_s42 --corrected
 visu-predict ensemble runs/PEMS-BAY_v19_lags_s* --corrected
+
+# the same on METR-LA, seed 42: first with the correction alone, then with a V19 that also reads older days
+visu-predict calibrate runs/METR-LA_v19_s42 runs/METR-LA_d2stgnn_s42 --history on --score test
+visu-predict ensemble runs/METR-LA_v19_s42 runs/METR-LA_d2stgnn_s42 --corrected
+visu-predict queue --queue configs/experiments_2026_12/stage_j.json --max-concurrent 1      # three V19 with older readings
+visu-predict calibrate runs/METR-LA_v19_lags_s42 --history on --score test
+visu-predict ensemble runs/METR-LA_v19_lags_s42 runs/METR-LA_d2stgnn_s42 --corrected
 
 # D2STGNN with history also as input: seed 42 here, the others with --seed 43 and --seed 44
 visu-predict train --dataset PEMS-BAY --model d2stgnn --history-lags 288 2016 --precision fp32 --save-predictions \

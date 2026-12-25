@@ -32,9 +32,9 @@ from it are in [experiments.md](experiments.md), and their outcome comes first.
    | PEMS-BAY with history, against STEP | 1.227 / 1.499 / 1.728 | -0.035 / -0.049 / -0.053 |
 
    They are averages of two models, so they do not count as single models in a ranking.
-5. **As a partner for D2STGNN, V19 is better than a second D2STGNN only on PEMS-BAY, and only when it reads older days.** Average
-   test error of one of each against two D2STGNN: 1.440 against 1.462 with history. On METR-LA two D2STGNN are better even then
-   (2.831 against 2.855). With one hour of input there is little between them: 1.493 against 1.492 on PEMS-BAY, 2.850 against
+5. **On average over the hour, V19 is a better partner for D2STGNN than a second D2STGNN only on PEMS-BAY, and only when it reads
+   older days.** Average test error of one of each against two D2STGNN: 1.440 against 1.462 with history. On METR-LA two D2STGNN
+   are better even then (2.831 against 2.855). With one hour of input there is little between them: 1.493 against 1.492 on PEMS-BAY, 2.850 against
    2.841 on METR-LA. They were compared after the test set had been scored, but validation says the same.
 6. **History as input helps D2STGNN only a little.** One model gets from 1.480 to 1.467, the pair with V19 from 1.440 to 1.437.
    Both miss the marks that were set before

@@ -37,7 +37,9 @@ python intervals.py . intervals_again.json
 python intervals.py test                     # made-up errors with a known answer: do the intervals cover it in 95% of the cases?
 ```
 
-Everything else needs a graphics card, the data and the trainings:
+`intervals.json` holds the same numbers, rounded to five decimals. So compare values, not files.
+
+Everything else needs a graphics card, the data and the trainings. `hf` comes with `pip install huggingface_hub`:
 
 ```bash
 export J_ROOT=/workspace

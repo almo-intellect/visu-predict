@@ -779,7 +779,7 @@ was trained on one hour of input.
 
 **In short.** The gain of stages E and F was not luck. With three seeds the average errors move by at most 0.004 mph. But the
 new seeds also show what one seed could not: with one hour of input, a second D2STGNN is worth as much as a V19. The two
-networks belong together when days of history are used.
+networks belong together when days of history are used on PEMS-BAY. On METR-LA they do not, as stage J showed later.
 
 **Training.** Four trainings at once on an RTX 5090, with NVIDIA's sharing service: 166 minutes, where one after the other
 would take about 230. USD 1.44 with set-up and scoring. In all four models 50.0 to 50.4% of the training readings lie above
@@ -1041,19 +1041,21 @@ The same 60 minutes ahead:
   at 15 minutes (by 0.025) and one of each at 60 (by 0.024), on validation two D2STGNN on average, too (by 0.019, resolved). With
   history on PEMS-BAY one of each is better. This comes from the older readings of V19: with the corrections only, so with the
   same history for both, the difference is 0.005 (-0.006 to 0.015) on PEMS-BAY and **0.011 (0.001 to 0.022)** on METR-LA.
-- **At 60 minutes** V19 has the lower error in three of the four settings. Against two networks of the better kind, one of each is
-  ahead by 0.006 to 0.017, in no setting resolved on the test period.
+- **At 60 minutes** V19 has the lower error in three of the four settings on the test period, resolved only on PEMS-BAY with
+  history. On validation it has it in the two settings with older readings, both resolved. Against two networks of the better
+  kind, one of each is ahead by 0.006 to 0.017, in no setting resolved on the test period.
 - **The extra saving is above zero everywhere:** in all four settings, on average and at every horizon, and in both periods. It is
   so on every single day of the validation and test periods, and at 99 to 100% of the sensors on test. Only one of the 32 values
   is not resolved (METR-LA, 60 minutes, validation). With history on METR-LA it is even 0.025 and 0.030, but V19 is so far behind
   there that two D2STGNN are better by 0.042 and 0.024 (validation and test, resolved).
 - **Errors in opposite directions:** one of each in 9.6% of the forecasts on METR-LA and 12.1% on PEMS-BAY, two D2STGNN in 7.8 and
   9.6%, two V19 in 7.2 and 9.1% (one hour of input).
-- **Blocks of three days** give another answer than single days for 9 of 992 differences, 8 of them on validation. None of them is
-  in a table on this page. The intervals are the wider ones of the two (change 20 below).
+- **Blocks of three days** give another answer than single days for 9 of the 992 differences of the plan, 8 of them on validation,
+  and for 3 of the 456 added later. None of them is in a table on this page. The intervals are the wider ones of the two (change
+  20 below).
 - **Repeating the last reading** of the hour has an error of 4.21 mph on METR-LA and 2.17 on PEMS-BAY. This leaves out the 0.8% of
   the METR-LA readings that have no reading in the hour before. The 5.14 for METR-LA on the [results page](../../results.md)
-  include them and take every missing last reading as 0 mph.
+  includes them and takes every missing last reading as 0 mph.
 
 **J1. In which traffic does the gain arise?** Test error over the whole hour. METR-LA with one hour of input:
 
@@ -1076,8 +1078,9 @@ PEMS-BAY with history:
 - **D2STGNN is ahead where traffic slows down.** Its error there is lower than V19's in all four settings, by 0.29 to 0.53, all
   resolved. In recovering traffic it is lower, too (by 0.22 to 0.61), but this is resolved only on PEMS-BAY with one hour and with
   history. On METR-LA it is also ahead in congestion that stays (0.22, 0.01 to 0.42). On the test period V20 is close to D2STGNN
-  where traffic changes (0.07 better to 0.13 worse). On validation it is worse in two cases: in slowing traffic on METR-LA (0.26,
-  0.11 to 0.42) and in recovering traffic on PEMS-BAY with one hour of input (0.16, 0.01 to 0.31).
+  where traffic changes (0.07 better to 0.13 worse). On validation it is worse in 4 of the 8 cases, and in two of them this is
+  resolved: in slowing traffic on METR-LA (0.26, 0.11 to 0.42) and in recovering traffic on PEMS-BAY with one hour of input (0.16,
+  0.01 to 0.31).
 - **V19 adds most where traffic stays as it is.** On METR-LA, 71% of what V20 gains over D2STGNN comes from free traffic and 28%
   from congestion that stays. On PEMS-BAY it is 47 and 70%, with history 64 and 34% (more than 100% together means that V20 loses
   a little where traffic changes). On validation the gain on METR-LA comes from free traffic (150%), and congestion that stays
@@ -1137,8 +1140,9 @@ the 1,494 on PEMS-BAY. The entries of the list thin out beyond 10 km.
   5 km away (by chance 3.5%).
 - **Attention across sensors is worth much less there** (next table), and two trainings of V19 agree less on which sensors count.
 - **With older readings as input** the picture stays the same on PEMS-BAY, but two V19 are then more alike (correlation 0.46 to
-  0.61). On METR-LA the V19 of J5 use the other sensors as with one hour: 29 to 36% of the influence from at most 5 km away,
-  correlation of two trainings 0.78 to 0.84 ([`maps.json`](stage_j/maps.json)).
+  0.61). On METR-LA the other sensors move the forecasts of the V19 of J5 less than with one hour (in sum by 24 to 32%), but the
+  pattern is the same: 29 to 36% of the influence from at most 5 km away, correlation of two trainings 0.78 to 0.84
+  ([`maps.json`](stage_j/maps.json)).
 - **Attention along time.** On METR-LA the first of the three layers spreads it evenly in all three V19, on PEMS-BAY in none.
 
 **J3. What do the networks rely on?** Rise of the average validation error in mph when one part carries no information, mean and
