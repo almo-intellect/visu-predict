@@ -206,7 +206,8 @@ class V20:
         for m in self.members:
             data = self._window(table, m)
             total += m.weight * m.forecast(data, data.val, self.device)[0][0]
-        return pd.DataFrame(total.numpy(), index=table.index[-self.out_steps:], columns=self.sensors)
+        # as 64-bit numbers: a 32-bit one would still print as 62.599998 after round(1)
+        return pd.DataFrame(total.double().numpy(), index=table.index[-self.out_steps:], columns=self.sensors)
 
     def _table(self, readings: pd.DataFrame, at: str | pd.Timestamp | None) -> pd.DataFrame:
         """The readings that a forecast uses, without gaps in time, followed by the steps to forecast (0 = missing)."""

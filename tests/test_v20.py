@@ -244,6 +244,11 @@ def test_a_live_forecast_equals_the_one_in_the_test_split(town, model):
         np.testing.assert_allclose(live.to_numpy(), forecasts[window].numpy(), atol=1e-3)
 
 
+def test_a_rounded_forecast_prints_rounded(town, model):
+    table = model.forecast(town[1]).round(1)
+    assert all(str(float(speed)) == f"{speed:.1f}" for speed in table.to_numpy().ravel())      # 62.6, not 62.599998
+
+
 def test_only_the_readings_up_to_the_forecast_time_are_used(town, model):
     readings, now = town[1], pd.Timestamp("2024-02-01 08:00")
     changed = readings.copy()
