@@ -63,6 +63,7 @@ Transformers_Input/
 # ... but the small tables behind the research reports belong to them
 !docs/research/*/data/
 !docs/research/*/data/*.csv
+!docs/research/*/stage_j/*.npz
 
 # Internal scratch
 _extracted/

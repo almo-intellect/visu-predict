@@ -15,13 +15,12 @@ All numbers below use the **test split of the standard protocol**:
 > is repaired. The old numbers are [further down](#v19-as-published-in-version-020), the full story is in the
 > [experiments of December 2026](research/2026-12-v19-vs-sota/experiments.md).
 
-Rows with ± are the mean and the sample standard deviation over training seeds. V19 was trained with seeds 42 to
-46 on METR-LA and 42 to 44 on PEMS-BAY, the [second model](architecture.md#a-second-model-d2stgnn), D2STGNN, with
-42 to 44 on both. An "average of models" scores the mean of their forecasts. All setups were chosen on validation
-and scored on the test split once. Only the comparison in [Which models to average](#which-models-to-average) was
-added afterwards. Every run, with its options and metrics, is in
-[`results/experiments_2026_12.json`](../results/experiments_2026_12.json). See [Reproducing](#reproducing) to train
-them again.
+Rows with ± are the mean and the sample standard deviation over training seeds. V19 was trained with seeds 42 to 46 on METR-LA and
+42 to 44 on PEMS-BAY, the [second model](architecture.md#a-second-model-d2stgnn), D2STGNN, with 42 to 44 on both. An "average of
+models" scores the mean of their forecasts. All setups were chosen on validation and scored on the test split once. Added
+afterwards, and nothing was chosen with them: the comparison in [Which models to average](#which-models-to-average) and, for
+METR-LA, the two rows with history. Every run, with its options and metrics, is in
+[`results/experiments_2026_12.json`](../results/experiments_2026_12.json). See [Reproducing](#reproducing) to train them again.
 
 ## METR-LA (207 sensors)
 
@@ -37,14 +36,18 @@ Test MAE:
 | D2STGNN, average of the 3 models | 2.520 | 2.864 | 3.284 | 2.829 |
 | **V20**: V19 + D2STGNN (3 pairs) | 2.555 ± 0.003 | 2.884 ± 0.003 | 3.277 ± 0.003 | **2.850 ± 0.003** |
 | V19 + D2STGNN, average of all 13 models | 2.518 | 2.854 | 3.260 | 2.820 |
+| V19 + day/week lags (3 seeds) | 2.683 ± 0.013 | 3.006 ± 0.017 | 3.392 ± 0.016 | 2.972 ± 0.015 |
+| V20, corrected with history (3 pairs) | 2.551 ± 0.004 | 2.881 ± 0.004 | 3.260 ± 0.002 | 2.842 ± 0.004 |
 | V18 (previous VISU model) | 3.639 | 3.788 | 4.115 | 3.822 |
 | Historical average (training data) | 4.187 | 4.187 | 4.187 | 4.187 |
 | Persistence (repeat the last reading) | 4.017 | 5.094 | 6.795 | 5.140 |
 
-**V20** averages the forecasts of two different networks, one V19 and one D2STGNN with the same seed, half each
-([one model, one command](architecture.md#v20-two-networks-in-one-model)). "13 models" is all ten V19 and the three D2STGNN,
-which together have the weight 0.8, chosen on validation. On average, two D2STGNN do at least as well as such a pair here, see
-[Which models to average](#which-models-to-average).
+**V20** averages the forecasts of two different networks, one V19 and one D2STGNN with the same seed, half each ([one model,
+one command](architecture.md#v20-two-networks-in-one-model)). "13 models" is all ten V19 and the three D2STGNN, which together
+have the weight 0.8, chosen on validation. The two rows with history come from [stage
+J](research/2026-12-v19-vs-sota/experiments.md#stage-j-25-december-2026-v20-by-day-by-traffic-state-and-from-the-inside):
+yesterday and last week as input make V19 worse here, the correction with the last 14 days helps V20 a little. On average, two
+D2STGNN do at least as well as such a pair here, see [Which models to average](#which-models-to-average).
 
 RMSE / MAPE:
 
@@ -133,14 +136,43 @@ Average test error of two models, half each (mean over all pairs of the seeds 42
 | PEMS-BAY with history | 1.458 | **1.440** | 1.462 |
 | PEMS-BAY with history, also as input of D2STGNN | 1.458 | **1.437** | 1.447 |
 
-- **With history, take one of each.** The two networks are about equally good there.
+- **With history on PEMS-BAY, take one of each.** The two networks are about equally good there. The lead comes from the older
+  readings of V19: with the correction alone, two D2STGNN are as good. On METR-LA two D2STGNN are better with history, too: 2.831
+  against 2.855, and against 2.842 with the correction alone.
 - **With one hour of input, V19 adds little to D2STGNN.** Two D2STGNN are as good as the mix on PEMS-BAY and 0.009 mph
-  better on METR-LA. There they are ahead at 15 and 30 minutes, and the mix at 60 (3.277 against 3.300).
+  better on METR-LA, which is within the uncertainty ([see below](#how-sure-is-the-gain)). There they are ahead at 15 minutes, and the
+  mix at 60 (3.277 against 3.300).
 - **Why.** Mixing always gains most: 0.050 mph over its members on METR-LA, against 0.033 with two D2STGNN and 0.027 with
   two V19. But with one hour of input D2STGNN alone is so much better than V19 that a second one is worth as much.
 - **Limits.** This comparison was made after the test split had been scored, and nothing was chosen with it. Validation
   shows the same: 2.713 / 2.658 / 2.639, 1.518 / 1.488 / 1.489, 1.476 / 1.450 / 1.464 and
   1.476 / 1.450 / 1.455.
+
+### How sure is the gain?
+
+Differences in average test error, in mph, with 95% intervals that cover both the choice of the test days and the training seeds
+(the wider one of two, from single days and from blocks of three days). Bold: the interval excludes zero. "One of each" and "two
+D2STGNN" are means over all pairs of the seeds, as in the table above.
+
+| | V20 against V19 | V20 against D2STGNN | One of each against two D2STGNN |
+|---|---|---|---|
+| METR-LA | **-0.075 (-0.093 to -0.057)** | **-0.025 (-0.035 to -0.014)** | 0.009 (-0.001 to 0.018) |
+| PEMS-BAY | **-0.049 (-0.068 to -0.030)** | **-0.019 (-0.032 to -0.006)** | 0.002 (-0.010 to 0.013) |
+| PEMS-BAY with history | **-0.030 (-0.038 to -0.022)** | **-0.040 (-0.050 to -0.030)** | **-0.022 (-0.030 to -0.014)** |
+| PEMS-BAY with history, also as input of D2STGNN | **-0.032 (-0.043 to -0.022)** | **-0.030 (-0.041 to -0.018)** | **-0.009 (-0.018 to -0.0004)** |
+
+- **V20 is better than each of its networks in all four settings,** on average over the hour. With one hour of input
+  the mean of the three pairs is better than both networks on every single test day (24 on METR-LA, 37 on PEMS-BAY), a single pair on
+  21 to 24 and on 35 of them. Its gain over D2STGNN is not certain at 15 minutes with one
+  hour of input (0.002 on both datasets), nor on the validation period of METR-LA (0.010, -0.005 to 0.024).
+- **Where the gain arises.** D2STGNN is ahead of V19 where traffic slows down. V19 adds most where traffic stays free or stays
+  congested. For sensors that are free when the forecast is made and for congested ones, V20 is better than both networks.
+- **Less than history as input, but without a new training:** the correction with the last 14 days alone brings V20 from 1.493
+  to 1.466 on PEMS-BAY, about half of the way to 1.440.
+
+The rules were published before the runs; only the choice of the wider interval came later. Forecasts of all networks were made
+again for it
+([stage J](research/2026-12-v19-vs-sota/experiments.md#stage-j-25-december-2026-v20-by-day-by-traffic-state-and-from-the-inside)).
 
 ## In another city: Cape Town and Maputo
 

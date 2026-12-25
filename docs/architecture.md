@@ -29,7 +29,8 @@ visu-predict forecast runs/<run> --readings latest.csv --out next_hour.csv
   already, and takes their corrections with history along. It also takes more than two runs and other weights (`--weights`).
 - **What it needs.** The [adjacency matrix](../DATA.md#file-formats) of the roads. Weather and holidays cannot be used.
 - **Effect.** Average test error 2.850 mph on METR-LA and 1.493 on PEMS-BAY, with history 1.440 there
-  ([all numbers](results.md)). When to use history: it helps on PEMS-BAY and not on METR-LA, so try both on validation.
+  ([all numbers](results.md)). When to use history: it helps on PEMS-BAY. On METR-LA older readings as input make V20
+  worse (2.673 instead of 2.658 on validation), and the history correction alone helps a little (2.653). So try it on validation.
 
 ## V19
 
@@ -235,9 +236,9 @@ visu-predict ensemble runs/<D2STGNN run> runs/<V19 run>      # score the mean of
   | PEMS-BAY | 1.542 | 1.512 | 1.525 | 1.493 | 1.492 |
   | PEMS-BAY with history | 1.469 | 1.480 | 1.458 | **1.440** | 1.462 |
 
-- **Which two to train.** With history one of each, with one hour of input two D2STGNN or one of each. On METR-LA two D2STGNN
-  are better at 15 and 30 minutes and the mix at 60. The pairs were compared after the test split had been scored, but
-  validation says the same.
+- **Which two to train.** On PEMS-BAY with history one of each, with one hour of input two D2STGNN or one of each. On METR-LA two
+  D2STGNN are as good or better on average, with history, too; with one hour of input they are ahead at 15 minutes and the mix
+  at 60. The pairs were compared after the test split had been scored, but validation says the same.
 
 ## Choosing on validation, scoring test once
 

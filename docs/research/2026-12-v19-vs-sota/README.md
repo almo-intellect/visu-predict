@@ -4,7 +4,7 @@ Research of 22 and 23 December 2026. It asks why V19 is behind the best publishe
 what the next version should change. No model was trained for it. The experiments that followed
 from it are in [experiments.md](experiments.md), and their outcome comes first.
 
-## Outcome of the experiments, 23 and 24 December 2026
+## Outcome of the experiments, 23 to 25 December 2026
 
 1. **The training fault (finding 2) was `--compile`.** PyTorch 2.11 compiled a wrong training pass for V19
    ([the proof](experiments.md#stage-a-23-december-2026---compile-spoilt-the-training)).
@@ -32,19 +32,32 @@ from it are in [experiments.md](experiments.md), and their outcome comes first.
    | PEMS-BAY with history, against STEP | 1.227 / 1.499 / 1.728 | -0.035 / -0.049 / -0.053 |
 
    They are averages of two models, so they do not count as single models in a ranking.
-5. **V19 clearly helps D2STGNN only when history is used.** Average test error of one of each against two D2STGNN:
-   1.440 against 1.462 with history. With one hour of input there is little between them: 1.493 against 1.492 on
-   PEMS-BAY, 2.850 against 2.841 on METR-LA. They were compared after the test set had been scored, but validation says
-   the same.
+5. **As a partner for D2STGNN, V19 is better than a second D2STGNN only on PEMS-BAY, and only when it reads older days.** Average
+   test error of one of each against two D2STGNN: 1.440 against 1.462 with history. On METR-LA two D2STGNN are better even then
+   (2.831 against 2.855). With one hour of input there is little between them: 1.493 against 1.492 on PEMS-BAY, 2.850 against
+   2.841 on METR-LA. They were compared after the test set had been scored, but validation says the same.
 6. **History as input helps D2STGNN only a little.** One model gets from 1.480 to 1.467, the pair with V19 from 1.440 to 1.437.
    Both miss the marks that were set before
    ([stage H](experiments.md#stage-h-24-december-2026-d2stgnn-with-days-of-history-as-input)).
 7. **In another city a start from California is worth it while data are scarce.** In Cape Town it lowers the test error by 15%
    with one week of local readings, by 4% with two, and with nine only for forecasts of 24 hours, by 3%
    ([stage I](experiments.md#stage-i-24-december-2026-from-california-to-cape-town-and-maputo)).
-8. **V19 and D2STGNN use the other sensors differently.** V19 draws more on distant sensors, D2STGNN more on near ones, and two
-   trainings of the same network are more alike than one of each. Both react more to a slowdown downstream than upstream
-   ([measurements inside the networks](inside/README.md)).
+8. **V19 and D2STGNN use the other sensors differently,** on both datasets. V19 draws more on distant sensors, D2STGNN more on
+   near ones, and two trainings of the same network are more alike than one of each. A slowdown downstream counts for more
+   than one upstream in D2STGNN, and in V19 only on METR-LA. On PEMS-BAY, V19 hardly follows the road
+   ([METR-LA](inside/README.md), [stage
+   J](experiments.md#stage-j-25-december-2026-v20-by-day-by-traffic-state-and-from-the-inside)).
+9. **The gain of V20 holds on the test period.** There it is better than each of its two networks in all four settings, with 95%
+   intervals that cover the choice of the test days and the trainings: by 0.025 mph (0.014 to 0.035) against the better one on
+   METR-LA, by 0.019 mph (0.006 to 0.032) on PEMS-BAY and by 0.030 mph (0.022 to 0.038) there with history. On the validation
+   period of METR-LA its gain over D2STGNN is not certain (0.010 mph (-0.005 to 0.024)), nor is it at 15 minutes with one hour of
+   input. D2STGNN is ahead where traffic slows down, V19 adds most where it stays as it is.
+10. **Days of history do not help on METR-LA as input.** V20 gets worse with them on validation, from 2.658 to 2.673. The
+    correction with history alone helps a little (2.653). On PEMS-BAY that correction alone brings about half of what history
+    brings.
+11. **The weights of the learned graph bring nothing in the finished D2STGNN.** They are almost even, and with exactly even ones in
+    their place the error stays the same. Whether the branch itself is of use was not tested. What counts are the gate, the two
+    subtractions, the vectors of the sensors and of the time of day, and the roads.
 
 Expected and measured gain in average MAE (minus: worse). Changes were judged on validation:
 
@@ -379,12 +392,14 @@ The notes are kept as written. These points in them are out of date or wrong:
 ## 9. Files
 
 - [experiments.md](experiments.md): what was run, the decision rules and the results.
-- [results/experiments_2026_12.json](../../../results/experiments_2026_12.json): every run of stages B to H with its options and
-  metrics.
+- [results/experiments_2026_12.json](../../../results/experiments_2026_12.json): every run of stages B to H and J with its options
+  and metrics.
 - [results/transfer_2026_12.json](../../../results/transfer_2026_12.json): the errors of stage I, Cape Town and Maputo.
 - [notes/](notes): the nine research notes.
 - [data/leaderboard.json](data/leaderboard.json): 232 published results and re-runs, with sources
   and remarks.
 - [data/forecast_bias_by_speed.csv](data/forecast_bias_by_speed.csv): data behind the figure.
 - [data/pairs_of_two.json](data/pairs_of_two.json): errors of the averages of two networks, for every pair of trainings.
-- [inside/](inside/README.md): measurements inside the trained networks, with maps, logs and scripts.
+- [inside/](inside/README.md): measurements inside the trained networks on METR-LA, with maps, logs and scripts.
+- [stage_j/](stage_j/README.md): V20 by day and by traffic state, and measurements inside the networks on PEMS-BAY, with
+  intervals, maps and scripts.

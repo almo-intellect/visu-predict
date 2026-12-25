@@ -1,0 +1,33 @@
+{
+ "42": {
+  "most similar vector within 5 km": 0.72308,
+  "first five within 5 km": 0.536,
+  "largest departure from even weights by layer along time": [1.6795, 6.0108, 2.8822],
+  "Monday to Thursday": 0.28946,
+  "Friday with them": -0.14338,
+  "Friday with the weekend": -0.13317,
+  "weekend": 0.61681,
+  "Monday to Thursday with the weekend": -0.57415
+ },
+ "43": {
+  "most similar vector within 5 km": 0.75077,
+  "first five within 5 km": 0.52554,
+  "largest departure from even weights by layer along time": [4.0675, 5.7301, 2.9344],
+  "Monday to Thursday": 0.18083,
+  "Friday with them": -0.06323,
+  "Friday with the weekend": -0.34134,
+  "weekend": 0.39699,
+  "Monday to Thursday with the weekend": -0.44574
+ },
+ "44": {
+  "most similar vector within 5 km": 0.75077,
+  "first five within 5 km": 0.528,
+  "largest departure from even weights by layer along time": [2.6499, 10.4033, 3.178],
+  "Monday to Thursday": 0.20907,
+  "Friday with them": -0.09765,
+  "Friday with the weekend": -0.27014,
+  "weekend": 0.55625,
+  "Monday to Thursday with the weekend": -0.50211
+ },
+ "by chance": 0.03483
+}

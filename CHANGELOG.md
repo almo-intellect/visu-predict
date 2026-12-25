@@ -12,6 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   which parts of V19 matter, and how alike two trainings are. With maps, logs and scripts.
 - The errors of the averages of two networks for every pair of trainings
   ([pairs_of_two.json](docs/research/2026-12-v19-vs-sota/data/pairs_of_two.json)).
+- **[V20 by day, by traffic state and from the
+  inside](docs/research/2026-12-v19-vs-sota/experiments.md#stage-j-25-december-2026-v20-by-day-by-traffic-state-and-from-the-inside).**
+  The gain of V20 over each of its networks, now with intervals over days and trainings: it holds on the test period in all four
+  settings. Where it arises, what D2STGNN relies on, and the same look inside the networks for PEMS-BAY. Days of history do not
+  help on METR-LA as input. The plan was published before the runs. [Data and
+  scripts](docs/research/2026-12-v19-vs-sota/stage_j/README.md).
 
 ### Fixed
 - **Leaderboard.** Reviewed models were missing: Traffic Transformer (2020) and AutoSTS (2022) are now 1st and 2nd on METR-LA,

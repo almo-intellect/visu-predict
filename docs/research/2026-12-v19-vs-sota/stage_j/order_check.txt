@@ -1,0 +1,6 @@
+PEMS-BAY correlation of speeds (network mean removed) by road distance 0-1, 1-2, 2-5, 5-10 km: [0.557 0.493 0.268 0.023] | no entry: -0.006
+   the same with 200 shuffled orders, 0-1 km: highest 0.074
+   the most similar sensor by speed lies within 5 km for 0.782 of the sensors; by chance 0.035
+METR-LA correlation of speeds (network mean removed) by road distance 0-1, 1-2, 2-5, 5-10 km: [0.648 0.428 0.168 0.041] | no entry: -0.034
+   the same with 200 shuffled orders, 0-1 km: highest 0.091
+   the most similar sensor by speed lies within 5 km for 0.913 of the sensors; by chance 0.093
