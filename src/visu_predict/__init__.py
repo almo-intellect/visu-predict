@@ -23,7 +23,7 @@ Train V19 from Python::
 The previous model (V18 ``TrafficTransformer``) lives in :mod:`visu_predict.legacy`.
 """
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 
 from .calibration import Correction, fit_correction
 from .d2stgnn import D2STGNN

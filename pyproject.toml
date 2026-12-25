@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "visu-predict"
-version = "0.3.0"
+version = "0.3.1"
 description = "Traffic forecasting for road sensor networks: a spatio-temporal Transformer and a graph network in one model, with a reproducible METR-LA / PEMS-BAY benchmark."
 readme = "README.md"
 license = { file = "LICENSE" }
