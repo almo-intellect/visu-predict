@@ -342,8 +342,8 @@ come without positions.
 
 ## Stage J. V20 by day, by traffic state and from the inside
 
-**Planned on 25 December 2026 at 13:26 UTC, before any of its runs.** The networks of V20 are finished and stay as they are, with
-one exception (J5). So far they were compared by averages over whole test periods, and looked into on METR-LA only. This stage asks
+**Planned on 25 December 2026 at 13:26 UTC, before any of its runs** (measure of J4 changed at 13:29, also before). The
+networks of V20 are finished and stay as they are, with one exception (J5). So far they were compared by averages over whole test periods, and looked into on METR-LA only. This stage asks
 how sure the gain of V20 is, in which traffic it arises, and what both networks rely on.
 
 **What is done**
@@ -415,9 +415,9 @@ how sure the gain of V20 is, in which traffic it arises, and what both networks 
   in (2) is that of the absolute changes, and the distance is the shorter of the two ways by road. In (3) the mean falls over
   two groups of pairs are compared: a sensor lies downstream if the drive to it is at most 5 km and the way back more than 5 km
   longer, and upstream if it is the other way round. Each point is judged on its own.
-- **J4:** with these two groups, the direction of the influence is (downstream - upstream) / (|downstream| + |upstream|), where both
-  are mean falls over all pairs and windows of the group, 30 minutes ahead. It is 1 if only downstream counts and -1 if only
-  upstream does. The direction follows the traffic if, in all three trainings of a network, it is larger when the slowed sensor
+- **J4:** with these two groups, the direction of the influence is the angle atan2(downstream, upstream), where both are mean
+  falls over all pairs and windows of the group, 30 minutes ahead. It is 45 degrees if both sides count alike, 90 if only
+  downstream counts, and more if a slower sensor upstream even raises the forecast. The direction follows the traffic if, in all three trainings of a network, it is larger when the slowed sensor
   is congested at its last reading than when it is in free traffic.
 - **Mark for J5.** V20 uses history on METR-LA if the average error of the three pairs of equal seeds with history (V19 with
   older readings and correction, D2STGNN with correction) is at least 0.015 lower on validation than that of today's pairs
