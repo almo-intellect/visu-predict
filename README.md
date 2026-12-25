@@ -22,8 +22,8 @@ The repository includes:
 - **The tools to reproduce them:** data download, training recipes, seed statistics and
   ensembles.
 
-**On Hugging Face:** [V20 ready to use](https://huggingface.co/almointellect/visu-predict), with all trained networks behind the
-results below, and a [demo](https://huggingface.co/spaces/almointellect/visu-predict-demo) in your browser, with one day
+**On Hugging Face:** [V20 ready to use](https://huggingface.co/almointellect/visu-predict), with the V19 and D2STGNN trainings behind
+the results below, and a [demo](https://huggingface.co/spaces/almointellect/visu-predict-demo) in your browser, with one day
 of traffic in Los Angeles.
 
 ## How it works

@@ -38,7 +38,7 @@ For a dataset called `NAME`, the commands look in the data folder (`--data`, def
 | File | Required | Content |
 |---|---|---|
 | `NAME.csv` | yes | First column: timestamps. Then one column per sensor. One row per time step, at a regular interval (5 minutes for the benchmarks; any interval works). |
-| `adj_NAME.pkl` or `adj_NAME.npy` | for `--graph-bias` and `--model d2stgnn` | N × N adjacency matrix, sensors in the same order as the CSV columns. Pickles can hold the bare array or the DCRNN list `[sensor_ids, {sensor_id: index}, matrix]`. |
+| `adj_NAME.pkl` or `adj_NAME.npy` | for `--model v20`, `--model d2stgnn` and `--graph-bias` | N × N adjacency matrix, sensors in the same order as the CSV columns. Pickles can hold the bare array or the DCRNN list `[sensor_ids, {sensor_id: index}, matrix]`. |
 | `weather_NAME_era5_local.csv` | for `--weather` | Hourly weather in the same local time as the traffic, from `visu-predict weather`. |
 
 Readings equal to `0` mean "missing" (sensor faults). They stay in the data, are never
