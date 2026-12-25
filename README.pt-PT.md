@@ -116,10 +116,10 @@ diferentes: três no V20 e no D2STGNN; no V19, cinco no METR-LA e três no PEMS-
 
 - **Face ao V18:** o erro médio do V20 é 25% menor no METR-LA e 34% menor no PEMS-BAY, com cerca de dois terços dos
   parâmetros.
-- **Face à literatura:** no METR-LA, e com histórico no PEMS-BAY, o V20 tem erros menores a 30 e a 60 minutos do que
-  qualquer modelo individual revisto por pares e comparável, e está ao nível dos melhores a 15. Como é a média de duas
-  redes, não conta numa classificação de modelos individuais. Nessa, o V19 sozinho está entre os melhores a 60 minutos
-  no METR-LA e cerca de 0,1 mph atrás dos melhores a 15.
+- **Face à literatura:** na média dos três erros, o V20 fica à frente de 23 dos 24 modelos individuais revistos por pares
+  e comparáveis no METR-LA, onde o Traffic Transformer (2020) tem um valor menor, e com histórico à frente de todos os 34
+  no PEMS-BAY. Como é a média de duas redes, não conta numa classificação de modelos individuais. Nessa, o V19 sozinho
+  partilha o 9.º lugar no METR-LA.
 - **Sem histórico,** a média de dois treinos do D2STGNN tem um erro médio
   [igual ou inferior](docs/results.md#which-models-to-average) ao do par do V20.
 - **Treinado de novo em dezembro de 2026.** Para o V19, a versão 0.2.0 indicava 2,70 / 3,01 / 3,38 e
@@ -133,25 +133,26 @@ comparação do V19 com o estado da arte, e o que se tentou para o melhorar, est
 
 ## Tabela classificativa
 
-Os dez melhores modelos publicados em cada conjunto de dados, e o lugar do V20 e do V19 entre eles. MAE de teste em mph (quanto
+Os melhores modelos publicados em cada conjunto de dados (lugares 1 a 10), e o lugar do V20 e do V19 entre eles. MAE de teste em mph (quanto
 menor, melhor), por ordem da média dos três erros. Situação em dezembro de 2026.
 
 **METR-LA**
 
 | N.º | Modelo | Entrada | 15 / 30 / 60 min | Média |
 |:-:|---|---|:-:|:-:|
+| 1 | [Traffic Transformer](https://doi.org/10.1111/tgis.12644) (Transactions in GIS 2020) | 1 hora, 1 dia, 7 dias | 2,43 / 2,79 / 3,28 | 2,83 |
 | – | **V20** (este projeto, duas redes) | 1 hora | **2,55 / 2,88 / 3,28** | **2,90** |
-| 1 | [D2STGNN](https://arxiv.org/abs/2206.09112) (VLDB 2022) | 1 hora | 2,56 / 2,90 / 3,35 | 2,94 |
-| 1 | [FUSE-Traffic](https://arxiv.org/abs/2510.16053) (ACM SIGSPATIAL 2025) | 1 hora, relatos de ocorrências | 2,53 / 2,90 / 3,39 | 2,94 |
-| 3 | [MLCAFormer](https://doi.org/10.1371/journal.pone.0331139) (PLOS One 2025) | 1 hora | 2,62 / 2,93 / 3,30 | 2,95 |
-| 3 | [ST-MambaSync](https://arxiv.org/abs/2404.15899) (Information Fusion 2025) | 1 hora | 2,63 / 2,91 / 3,31 | 2,95 |
-| 3 | [TESTAM](https://arxiv.org/abs/2403.02600) (ICLR 2024) | 1 hora | 2,54 / 2,96 / 3,36 | 2,95 |
-| 6 | [LHMformer](https://github.com/viciousness-light/LHMformer) (CIKM 2025) | 1 dia | 2,62 / 2,95 / 3,31 | 2,96 |
-| 7 | [HimNet](https://arxiv.org/abs/2405.10800) (KDD 2024) | 1 hora | 2,60 / 2,95 / 3,37 | 2,97 |
+| 2 | [AutoSTS](https://doi.org/10.1145/3511808.3557243) (CIKM 2022) | 1 hora | 2,57 / 2,89 / 3,28 | 2,91 |
+| 3 | [D2STGNN](https://arxiv.org/abs/2206.09112) (VLDB 2022) | 1 hora | 2,56 / 2,90 / 3,35 | 2,94 |
+| 3 | [FUSE-Traffic](https://arxiv.org/abs/2510.16053) (ACM SIGSPATIAL 2025) | 1 hora, relatos de ocorrências | 2,53 / 2,90 / 3,39 | 2,94 |
+| 5 | [MLCAFormer](https://doi.org/10.1371/journal.pone.0331139) (PLOS One 2025) | 1 hora | 2,62 / 2,93 / 3,30 | 2,95 |
+| 5 | [ST-MambaSync](https://arxiv.org/abs/2404.15899) (Information Fusion 2025) | 1 hora | 2,63 / 2,91 / 3,31 | 2,95 |
+| 5 | [TESTAM](https://arxiv.org/abs/2403.02600) (ICLR 2024) | 1 hora | 2,54 / 2,96 / 3,36 | 2,95 |
+| 8 | [LHMformer](https://github.com/viciousness-light/LHMformer) (CIKM 2025) | 1 dia | 2,62 / 2,95 / 3,31 | 2,96 |
+| 9 | [HimNet](https://arxiv.org/abs/2405.10800) (KDD 2024) | 1 hora | 2,60 / 2,95 / 3,37 | 2,97 |
 | – | **V19** (este projeto) | 1 hora | **2,64 / 2,95 / 3,33** | **2,97** |
-| 8 | [ST-SSDL](https://arxiv.org/abs/2510.04908) (NeurIPS 2025) | 1 hora, médias semanais | 2,60 / 2,96 / 3,37 | 2,98 |
-| 8 | [STEP](https://arxiv.org/abs/2206.09113) (KDD 2022) | 7 dias | 2,61 / 2,96 / 3,37 | 2,98 |
-| 10 | [STAEformer](https://arxiv.org/abs/2308.10425) (CIKM 2023) | 1 hora | 2,65 / 2,97 / 3,34 | 2,99 |
+| 10 | [ST-SSDL](https://arxiv.org/abs/2510.04908) (NeurIPS 2025) | 1 hora, médias semanais | 2,60 / 2,96 / 3,37 | 2,98 |
+| 10 | [STEP](https://arxiv.org/abs/2206.09113) (KDD 2022) | 7 dias | 2,61 / 2,96 / 3,37 | 2,98 |
 
 **PEMS-BAY**
 
@@ -162,20 +163,22 @@ menor, melhor), por ordem da média dos três erros. Situação em dezembro de 2
 | 2 | [LMHR](https://arxiv.org/abs/2505.14737) (IEEE TAI 2025) | 7 dias | 1,25 / 1,53 / 1,75 | 1,51 |
 | 2 | [STD-MAE](https://arxiv.org/abs/2312.00516) (IJCAI 2024) | 3 dias | 1,23 / 1,53 / 1,77 | 1,51 |
 | – | **V19 com histórico** (este projeto) | 14 dias | **1,27 / 1,53 / 1,75** | **1,52** |
+| 4 | [Traffic Transformer](https://doi.org/10.1111/tgis.12644) (Transactions in GIS 2020) | 1 hora, 1 dia, 7 dias | 1,22 / 1,59 / 1,77 | 1,53 |
 | 4 | [STEP](https://arxiv.org/abs/2206.09113) (KDD 2022) | 7 dias | 1,26 / 1,55 / 1,79 | 1,53 |
 | – | **V20** (este projeto, duas redes) | 1 hora | **1,25 / 1,55 / 1,82** | **1,54** |
-| 5 | [AutoSTF](https://arxiv.org/abs/2409.16586) (KDD 2025) | 1 hora | 1,27 / 1,56 / 1,81 | 1,55 |
-| 5 | [D2STGNN](https://arxiv.org/abs/2206.09112) (VLDB 2022) | 1 hora | 1,24 / 1,55 / 1,85 | 1,55 |
-| 5 | [LHMformer](https://github.com/viciousness-light/LHMformer) (CIKM 2025) | 1 dia | 1,28 / 1,57 / 1,80 | 1,55 |
-| 8 | [HimNet](https://arxiv.org/abs/2405.10800) (KDD 2024) | 1 hora | 1,27 / 1,57 / 1,84 | 1,56 |
-| 8 | [ST-SSDL](https://arxiv.org/abs/2510.04908) (NeurIPS 2025) | 1 hora, médias semanais | 1,26 / 1,57 / 1,86 | 1,56 |
-| 8 | [STGM](https://github.com/Mouradost/STGM) (Expert Systems with Applications 2023) | 1 hora | 1,25 / 1,58 / 1,86 | 1,56 |
+| 6 | [AutoSTF](https://arxiv.org/abs/2409.16586) (KDD 2025) | 1 hora | 1,27 / 1,56 / 1,81 | 1,55 |
+| 6 | [D2STGNN](https://arxiv.org/abs/2206.09112) (VLDB 2022) | 1 hora | 1,24 / 1,55 / 1,85 | 1,55 |
+| 6 | [LHMformer](https://github.com/viciousness-light/LHMformer) (CIKM 2025) | 1 dia | 1,28 / 1,57 / 1,80 | 1,55 |
+| 9 | [AutoSTS](https://doi.org/10.1145/3511808.3557243) (CIKM 2022) | 1 hora | 1,28 / 1,57 / 1,83 | 1,56 |
+| 9 | [HimNet](https://arxiv.org/abs/2405.10800) (KDD 2024) | 1 hora | 1,27 / 1,57 / 1,84 | 1,56 |
+| 9 | [ST-SSDL](https://arxiv.org/abs/2510.04908) (NeurIPS 2025) | 1 hora, médias semanais | 1,26 / 1,57 / 1,86 | 1,56 |
+| 9 | [STGM](https://github.com/Mouradost/STGM) (Expert Systems with Applications 2023) | 1 hora | 1,25 / 1,58 / 1,86 | 1,56 |
 
 - **As posições** contam só modelos publicados: revistos por pares, com os valores dos próprios artigos e a mesma regra de
-  avaliação. A [tabela completa](docs/leaderboard.md) (em inglês) tem os 21 do METR-LA e os 30 do PEMS-BAY.
+  avaliação. A [tabela completa](docs/leaderboard.md) (em inglês) tem os 24 do METR-LA e os 34 do PEMS-BAY.
 - **As nossas linhas não têm posição.** O V20 junta duas redes, enquanto os outros são modelos individuais, e os nossos
   resultados não foram revistos por pares.
-- **Alguns artigos indicam erros menores do que os do V20,** por exemplo o [ST-Hyper](https://arxiv.org/abs/2509.02217) (CIKM 2025), com
+- **Outros artigos indicam erros menores do que os do V20,** por exemplo o [ST-Hyper](https://arxiv.org/abs/2509.02217) (CIKM 2025), com
   2,49 / 2,86 / 3,27 no METR-LA. Não têm posição porque não foram revistos por pares, usam outra regra de avaliação ou não se
   podem verificar. A tabela completa [indica todos, com as razões](docs/leaderboard.md#not-ranked).
 - **As pequenas diferenças dizem pouco.** Uma ou duas centésimas de mph separam muitos vizinhos. Quando outra equipa volta a
