@@ -99,16 +99,16 @@ another title, and an erratum to Weaver was published in December 2026.<br>
 On PEMS-BAY hardly any readings are missing, so the rule for missing readings makes no difference there. That is why some of
 these models have a position on PEMS-BAY only.
 
-| Model | Dataset | 15 / 30 / 60 min | Why it has no position |
+| Model | Dataset | 15&nbsp;/&nbsp;30&nbsp;/&nbsp;60&nbsp;min | Why it has no position |
 |---|---|:-:|---|
-| [ST-Hyper](https://arxiv.org/abs/2509.02217) (CIKM 2025) | METR-LA | 2.49 / 2.86 / 3.27 | Unusually low on METR-LA but not on PEMS-BAY, as with MegaCRN. The scoring cannot be checked: the code folder of the paper holds nothing but a one-line README |
-| [HIEST](https://arxiv.org/abs/2309.11284) (CIKM 2023) | METR-LA | 2.46 / 2.89 / 3.37 | All METR-LA errors in the paper are lower than elsewhere: MTGNN has 2.49 / 2.91 / 3.38 there and 2.69 / 3.05 / 3.49 in its own paper. The reason is not known |
-| [MegaCRN](https://arxiv.org/abs/2211.14701) (AAAI 2023) | METR-LA | 2.52 / 2.93 / 3.38 | The code counts batches without a valid reading as free of error. Re-runs with the usual rule give 2.62 to 2.65 / 3.01 to 3.04 / 3.48 to 3.51 |
-| SAGDFN (ICDE 2024) | METR-LA | 2.56 / 2.94 / 3.37 | Same rule as MegaCRN |
-| [GTS](https://arxiv.org/abs/2101.06861) (ICLR 2021) | METR-LA | 2.64 / 3.01 / 3.41 | Same rule as MegaCRN. The usual rule gives about 2.75 / 3.13 / 3.55 |
-| [STGM](https://github.com/Mouradost/STGM) (Expert Systems with Applications 2023) | METR-LA | 2.57 / 2.86 / 3.23 | The public code counts missing readings as free of error. Whether this holds for the paper's table is not confirmed |
-| LSTTN (Knowledge-Based Systems 2024) | METR-LA<br>PEMS-BAY | 2.42 / 2.65 / 2.96<br>1.06 / 1.26 / 1.48 | Each error seems to be the mean over all steps up to that time. This follows from the values given for other models |
-| COOL (Information Fusion 2024) | METR-LA<br>PEMS-BAY | 2.57 / 3.01 / 3.43<br>1.13 / 1.53 / 1.84 | The values look shifted by one step. This follows from the numbers, not from code |
+| [ST-Hyper](https://arxiv.org/abs/2509.02217) (CIKM 2025) | METR&#8209;LA | 2.49&nbsp;/&nbsp;2.86&nbsp;/&nbsp;3.27 | Unusually low on METR-LA but not on PEMS-BAY, as with MegaCRN. The scoring cannot be checked: the code folder of the paper holds nothing but a one-line README |
+| [HIEST](https://arxiv.org/abs/2309.11284) (CIKM 2023) | METR&#8209;LA | 2.46&nbsp;/&nbsp;2.89&nbsp;/&nbsp;3.37 | All METR-LA errors in the paper are lower than elsewhere: MTGNN has 2.49 / 2.91 / 3.38 there and 2.69 / 3.05 / 3.49 in its own paper. The reason is not known |
+| [MegaCRN](https://arxiv.org/abs/2211.14701) (AAAI 2023) | METR&#8209;LA | 2.52&nbsp;/&nbsp;2.93&nbsp;/&nbsp;3.38 | The code counts batches without a valid reading as free of error. Re-runs with the usual rule give 2.62 to 2.65 / 3.01 to 3.04 / 3.48 to 3.51 |
+| SAGDFN (ICDE 2024) | METR&#8209;LA | 2.56&nbsp;/&nbsp;2.94&nbsp;/&nbsp;3.37 | Same rule as MegaCRN |
+| [GTS](https://arxiv.org/abs/2101.06861) (ICLR 2021) | METR&#8209;LA | 2.64&nbsp;/&nbsp;3.01&nbsp;/&nbsp;3.41 | Same rule as MegaCRN. The usual rule gives about 2.75 / 3.13 / 3.55 |
+| [STGM](https://github.com/Mouradost/STGM) (Expert Systems with Applications 2023) | METR&#8209;LA | 2.57&nbsp;/&nbsp;2.86&nbsp;/&nbsp;3.23 | The public code counts missing readings as free of error. Whether this holds for the paper's table is not confirmed |
+| LSTTN (Knowledge-Based Systems 2024) | METR&#8209;LA<br>PEMS&#8209;BAY | 2.42&nbsp;/&nbsp;2.65&nbsp;/&nbsp;2.96<br>1.06&nbsp;/&nbsp;1.26&nbsp;/&nbsp;1.48 | Each error seems to be the mean over all steps up to that time. This follows from the values given for other models |
+| COOL (Information Fusion 2024) | METR&#8209;LA<br>PEMS&#8209;BAY | 2.57&nbsp;/&nbsp;3.01&nbsp;/&nbsp;3.43<br>1.13&nbsp;/&nbsp;1.53&nbsp;/&nbsp;1.84 | The values look shifted by one step. This follows from the numbers, not from code |
 
 How much the rule matters: at 15 minutes, the same V19 forecasts for METR-LA score between 2.32 and 2.64 mph, depending on
 the rule ([table](research/2026-12-v19-vs-sota/README.md#5-published-numbers-that-cannot-be-compared-with-ours)).
