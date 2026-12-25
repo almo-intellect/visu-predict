@@ -22,8 +22,8 @@ The repository includes:
 - **The tools to reproduce them:** data download, training recipes, seed statistics and
   ensembles.
 
-**On Hugging Face:** the [trained V19 and D2STGNN models](https://huggingface.co/almointellect/visu-predict) behind the results
-below, and a [demo](https://huggingface.co/spaces/almointellect/visu-predict-demo) in your browser, with one day
+**On Hugging Face:** [V20 ready to use](https://huggingface.co/almointellect/visu-predict), with all trained networks behind the
+results below, and a [demo](https://huggingface.co/spaces/almointellect/visu-predict-demo) in your browser, with one day
 of traffic in Los Angeles.
 
 ## How it works
@@ -128,6 +128,56 @@ Full tables (RMSE, MAPE, seed spread), the comparison with published models, the
 the ablations are in **[docs/results.md](docs/results.md)**. How V19 compares with the state of the art, and
 what was tried to improve it, is in the
 [research of December 2026](docs/research/2026-12-v19-vs-sota/README.md).
+
+## Leaderboard
+
+The ten best published models on each benchmark, and where V20 and V19 stand. Test MAE in mph (lower is better), sorted by the
+mean of the three errors. As of December 2026.
+
+**METR-LA**
+
+| # | Model | Input | 15 / 30 / 60 min | Mean |
+|:-:|---|---|:-:|:-:|
+| – | **V20** (this project, two networks) | 1 hour | **2.55 / 2.88 / 3.28** | **2.90** |
+| 1 | [D2STGNN](https://arxiv.org/abs/2206.09112) (VLDB 2022) | 1 hour | 2.56 / 2.90 / 3.35 | 2.94 |
+| 1 | [FUSE-Traffic](https://arxiv.org/abs/2510.16053) (ACM SIGSPATIAL 2025) | 1 hour, event reports | 2.53 / 2.90 / 3.39 | 2.94 |
+| 3 | [MLCAFormer](https://doi.org/10.1371/journal.pone.0331139) (PLOS One 2025) | 1 hour | 2.62 / 2.93 / 3.30 | 2.95 |
+| 3 | [ST-MambaSync](https://arxiv.org/abs/2404.15899) (Information Fusion 2025) | 1 hour | 2.63 / 2.91 / 3.31 | 2.95 |
+| 3 | [TESTAM](https://arxiv.org/abs/2403.02600) (ICLR 2024) | 1 hour | 2.54 / 2.96 / 3.36 | 2.95 |
+| 6 | [LHMformer](https://github.com/viciousness-light/LHMformer) (CIKM 2025) | 1 day | 2.62 / 2.95 / 3.31 | 2.96 |
+| 7 | [HimNet](https://arxiv.org/abs/2405.10800) (KDD 2024) | 1 hour | 2.60 / 2.95 / 3.37 | 2.97 |
+| – | **V19** (this project) | 1 hour | **2.64 / 2.95 / 3.33** | **2.97** |
+| 8 | [ST-SSDL](https://arxiv.org/abs/2510.04908) (NeurIPS 2025) | 1 hour, weekly means | 2.60 / 2.96 / 3.37 | 2.98 |
+| 8 | [STEP](https://arxiv.org/abs/2206.09113) (KDD 2022) | 7 days | 2.61 / 2.96 / 3.37 | 2.98 |
+| 10 | [STAEformer](https://arxiv.org/abs/2308.10425) (CIKM 2023) | 1 hour | 2.65 / 2.97 / 3.34 | 2.99 |
+
+**PEMS-BAY**
+
+| # | Model | Input | 15 / 30 / 60 min | Mean |
+|:-:|---|---|:-:|:-:|
+| – | **V20 with history** (this project, two networks) | 14 days | **1.23 / 1.50 / 1.73** | **1.49** |
+| 1 | [kNN-MTS](https://arxiv.org/abs/2505.11625) (IEEE TNNLS 2024) | 7 days, training data | 1.23 / 1.52 / 1.74 | 1.50 |
+| 2 | [LMHR](https://arxiv.org/abs/2505.14737) (IEEE TAI 2025) | 7 days | 1.25 / 1.53 / 1.75 | 1.51 |
+| 2 | [STD-MAE](https://arxiv.org/abs/2312.00516) (IJCAI 2024) | 3 days | 1.23 / 1.53 / 1.77 | 1.51 |
+| – | **V19 with history** (this project) | 14 days | **1.27 / 1.53 / 1.75** | **1.52** |
+| 4 | [STEP](https://arxiv.org/abs/2206.09113) (KDD 2022) | 7 days | 1.26 / 1.55 / 1.79 | 1.53 |
+| – | **V20** (this project, two networks) | 1 hour | **1.25 / 1.55 / 1.82** | **1.54** |
+| 5 | [AutoSTF](https://arxiv.org/abs/2409.16586) (KDD 2025) | 1 hour | 1.27 / 1.56 / 1.81 | 1.55 |
+| 5 | [D2STGNN](https://arxiv.org/abs/2206.09112) (VLDB 2022) | 1 hour | 1.24 / 1.55 / 1.85 | 1.55 |
+| 5 | [LHMformer](https://github.com/viciousness-light/LHMformer) (CIKM 2025) | 1 day | 1.28 / 1.57 / 1.80 | 1.55 |
+| 8 | [HimNet](https://arxiv.org/abs/2405.10800) (KDD 2024) | 1 hour | 1.27 / 1.57 / 1.84 | 1.56 |
+| 8 | [ST-SSDL](https://arxiv.org/abs/2510.04908) (NeurIPS 2025) | 1 hour, weekly means | 1.26 / 1.57 / 1.86 | 1.56 |
+| 8 | [STGM](https://github.com/Mouradost/STGM) (Expert Systems with Applications 2023) | 1 hour | 1.25 / 1.58 / 1.86 | 1.56 |
+
+- **Positions** count published models only: peer-reviewed, with the values of their own papers and the same scoring rule. The
+  [full leaderboard](docs/leaderboard.md) has all 21 on METR-LA and all 30 on PEMS-BAY.
+- **Our rows have no position.** V20 is two networks in one, while the others are single models, and our results are not
+  peer-reviewed.
+- **Some papers report lower errors than V20,** for example [ST-Hyper](https://arxiv.org/abs/2509.02217) (CIKM 2025) with
+  2.49 / 2.86 / 3.27 on METR-LA. They have no position because they are not peer-reviewed, use another scoring rule or cannot be
+  checked. The full leaderboard [names them all, with the reasons](docs/leaderboard.md#not-ranked).
+- **Small differences mean little.** One or two hundredths of a mph separate many neighbours. When another team trains the same
+  model again, the result often moves by more.
 
 ## Quick start
 
