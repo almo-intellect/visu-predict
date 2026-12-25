@@ -1,0 +1,32 @@
+{
+ "V19 42": {
+  "full": 2.7281,
+  "rise": {"vectors of step and sensor": 1.63837, "vectors of the time of day": 0.64975, "vectors of the weekday": 0.2281, "attention across sensors": 0.89245, "attention along time": 0.32314},
+  "one head switched off": {"along time, layer 1, head 1": 0.00027, "along time, layer 1, head 2": 0.00264, "along time, layer 1, head 3": 0.00362, "along time, layer 1, head 4": -3e-05, "along time, layer 2, head 1": 0.03475, "along time, layer 2, head 2": 0.1342, "along time, layer 2, head 3": -0.00012, "along time, layer 2, head 4": 0.10091, "along time, layer 3, head 1": 0.00128, "along time, layer 3, head 2": 0.03361, "along time, layer 3, head 3": 0.00903, "along time, layer 3, head 4": 0.03699, "across sensors, layer 1, head 1": 0.00664, "across sensors, layer 1, head 2": 0.26394, "across sensors, layer 1, head 3": 0.01864, "across sensors, layer 1, head 4": 0.01269, "across sensors, layer 2, head 1": 0.1826, "across sensors, layer 2, head 2": 0.00609, "across sensors, layer 2, head 3": 0.07474, "across sensors, layer 2, head 4": 0.01861, "across sensors, layer 3, head 1": 1e-05, "across sensors, layer 3, head 2": 0.00622, "across sensors, layer 3, head 3": 0.00065, "across sensors, layer 3, head 4": 0.00333}
+ },
+ "V19 43": {
+  "full": 2.73025,
+  "rise": {"vectors of step and sensor": 1.84204, "vectors of the time of day": 0.58122, "vectors of the weekday": 0.21389, "attention across sensors": 1.44388, "attention along time": 0.06942},
+  "one head switched off": {"along time, layer 1, head 1": 0.0023, "along time, layer 1, head 2": 0.00073, "along time, layer 1, head 3": 0.00203, "along time, layer 1, head 4": 0.00955, "along time, layer 2, head 1": 0.00728, "along time, layer 2, head 2": 0.04835, "along time, layer 2, head 3": -0.00074, "along time, layer 2, head 4": 0.00671, "along time, layer 3, head 1": 0.01659, "along time, layer 3, head 2": -0.00043, "along time, layer 3, head 3": 0.00864, "along time, layer 3, head 4": 0.07066, "across sensors, layer 1, head 1": 0.00893, "across sensors, layer 1, head 2": 0.00542, "across sensors, layer 1, head 3": 0.22306, "across sensors, layer 1, head 4": 0.07935, "across sensors, layer 2, head 1": 0.03016, "across sensors, layer 2, head 2": 0.03517, "across sensors, layer 2, head 3": 0.00094, "across sensors, layer 2, head 4": 0.00156, "across sensors, layer 3, head 1": -7e-05, "across sensors, layer 3, head 2": -1e-05, "across sensors, layer 3, head 3": 0.02975, "across sensors, layer 3, head 4": 0.0081}
+ },
+ "V19 44": {
+  "full": 2.73846,
+  "rise": {"vectors of step and sensor": 1.8792, "vectors of the time of day": 0.61616, "vectors of the weekday": 0.22754, "attention across sensors": 1.09286, "attention along time": 0.07646},
+  "one head switched off": {"along time, layer 1, head 1": 0.00034, "along time, layer 1, head 2": -0.00065, "along time, layer 1, head 3": 0.00323, "along time, layer 1, head 4": 0.00124, "along time, layer 2, head 1": 0.00477, "along time, layer 2, head 2": -5e-05, "along time, layer 2, head 3": 0.04004, "along time, layer 2, head 4": 0.02354, "along time, layer 3, head 1": 0.0023, "along time, layer 3, head 2": 0.01446, "along time, layer 3, head 3": 0.00627, "along time, layer 3, head 4": 0.03229, "across sensors, layer 1, head 1": 0.09248, "across sensors, layer 1, head 2": -0.00243, "across sensors, layer 1, head 3": 0.01271, "across sensors, layer 1, head 4": -0.00612, "across sensors, layer 2, head 1": 0.44417, "across sensors, layer 2, head 2": 0.00714, "across sensors, layer 2, head 3": -4e-05, "across sensors, layer 2, head 4": 0.00997, "across sensors, layer 3, head 1": 1e-05, "across sensors, layer 3, head 2": 0.02083, "across sensors, layer 3, head 3": 0.00406, "across sensors, layer 3, head 4": -1e-05}
+ },
+ "D2STGNN 42": {
+  "full": 2.67075,
+  "rise": {"vectors of the sensor": 1.84014, "vectors of the time of day": 0.86246, "vectors of the weekday": 0.22798, "road graphs": 1.59342, "learned graph": -0.00042, "all three graphs": 1.58715, "weights that the road graphs get from the window": 0.5478, "gate": 2.00244, "memory of the recurrent unit": 0.104, "attention along time": 0.00848, "first subtraction": 1.44941, "second subtraction": 0.79374},
+  "mean gate by layer": [0.1719, 0.0879, 0.1642, 0.4235, 0.3274]
+ },
+ "D2STGNN 43": {
+  "full": 2.65346,
+  "rise": {"vectors of the sensor": 1.99436, "vectors of the time of day": 0.77881, "vectors of the weekday": 0.21327, "road graphs": 1.69487, "learned graph": 0.00043, "all three graphs": 1.697, "weights that the road graphs get from the window": 0.58584, "gate": 2.28725, "memory of the recurrent unit": 0.10445, "attention along time": 0.01439, "first subtraction": 2.01555, "second subtraction": 0.85486},
+  "mean gate by layer": [0.1211, 0.2851, 0.368, 0.1609, 0.3631]
+ },
+ "D2STGNN 44": {
+  "full": 2.66783,
+  "rise": {"vectors of the sensor": 1.93479, "vectors of the time of day": 0.80496, "vectors of the weekday": 0.23099, "road graphs": 1.72379, "learned graph": 0.00013, "all three graphs": 1.7231, "weights that the road graphs get from the window": 0.68096, "gate": 2.33755, "memory of the recurrent unit": 0.08693, "attention along time": 0.01596, "first subtraction": 2.23784, "second subtraction": 0.83777},
+  "mean gate by layer": [0.2151, 0.2994, 0.177, 0.3482, 0.4]
+ }
+}

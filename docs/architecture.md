@@ -29,7 +29,8 @@ visu-predict forecast runs/<run> --readings latest.csv --out next_hour.csv
   already, and takes their corrections with history along. It also takes more than two runs and other weights (`--weights`).
 - **What it needs.** The [adjacency matrix](../DATA.md#file-formats) of the roads. Weather and holidays cannot be used.
 - **Effect.** Average test error 2.850 mph on METR-LA and 1.493 on PEMS-BAY, with history 1.440 there
-  ([all numbers](results.md)). When to use history: it helps on PEMS-BAY and not on METR-LA, so try both on validation.
+  ([all numbers](results.md)). When to use history: it helps on PEMS-BAY. On METR-LA older readings as input make V20
+  worse (2.673 instead of 2.658 on validation), and the history correction alone helps a little (2.653). So try it on validation.
 
 ## V19
 
@@ -188,7 +189,8 @@ visu-predict aggregate runs/ --split val --corrected      # compare corrected ru
   validation error has moved by more than 0.002.
 - **Effect.** Without history it repairs a fault and brings no new skill: the published models of version
   0.2.0 improve from 2.979 to 2.948 (METR-LA) and from 1.583 to 1.550 (PEMS-BAY) on test, models trained
-  without the fault do not change. With history it gains another 0.006 on PEMS-BAY (1.475 to 1.469).
+  without the fault hardly change. With history, on PEMS-BAY, it lowers the test error by 0.030 for a V19 that
+  reads the last hour only (1.542 to 1.512), and by 0.006 for one that already reads older days (1.475 to 1.469).
 
 In Python: `fit_correction(...)`, `Correction.apply(...)`, `save` and `load`, in
 [`calibration.py`](../src/visu_predict/calibration.py).
@@ -226,8 +228,9 @@ visu-predict ensemble runs/<D2STGNN run> runs/<V19 run>      # score the mean of
 - **History.** `visu-predict calibrate runs/<D2STGNN run> --history on` adds the last 14 days after training. Such a
   result must be listed with 14 days of input. Trained with `--history-lags 288 2016` on top, like V19, one D2STGNN gets better by
   another 0.013 mph on PEMS-BAY (1.467) and the average with one V19 by 0.003 (1.437).
-- **Effect.** With one hour of input D2STGNN alone is more accurate than V19 on average, with history the two are about
-  equal. The average of the two beats both. Average test error, means over the seeds ([all numbers](results.md)):
+- **Effect.** With one hour of input D2STGNN alone is more accurate than V19 on average, on PEMS-BAY with history the two
+  are about equal. In both cases the average of the two beats both. On METR-LA with history V19 falls behind by 0.11, and
+  the average is not certain to beat D2STGNN alone. Average test error, means over the seeds ([all numbers](results.md)):
 
   | | One V19 | One D2STGNN | Two V19 | V19 + D2STGNN | Two D2STGNN |
   |---|---|---|---|---|---|
@@ -235,9 +238,9 @@ visu-predict ensemble runs/<D2STGNN run> runs/<V19 run>      # score the mean of
   | PEMS-BAY | 1.542 | 1.512 | 1.525 | 1.493 | 1.492 |
   | PEMS-BAY with history | 1.469 | 1.480 | 1.458 | **1.440** | 1.462 |
 
-- **Which two to train.** With history one of each, with one hour of input two D2STGNN or one of each. On METR-LA two D2STGNN
-  are better at 15 and 30 minutes and the mix at 60. The pairs were compared after the test split had been scored, but
-  validation says the same.
+- **Which two to train.** On PEMS-BAY with history one of each, with one hour of input two D2STGNN or one of each. On METR-LA two
+  D2STGNN are as good or better on average, with history, too; with one hour of input they are ahead at 15 minutes and the mix
+  at 60. The pairs were compared after the test split had been scored, but validation says the same.
 
 ## Choosing on validation, scoring test once
 

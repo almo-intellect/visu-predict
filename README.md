@@ -79,7 +79,8 @@ flowchart TB
 
 [V20](docs/architecture.md#v20-two-networks-in-one-model) is the average of two networks that err in different ways:
 V19 compares all steps and all sensors, [D2STGNN](docs/architecture.md#a-second-model-d2stgnn) follows the roads step by
-step. The dashed parts come with history (`--history-lags 288 2016`), which helps on PEMS-BAY and not on METR-LA:
+step. The dashed parts come with history (`--history-lags 288 2016`). Together they help on PEMS-BAY and not on
+METR-LA, where the correction alone helps a little ([numbers](docs/architecture.md#v20-two-networks-in-one-model)):
 
 - **Older readings:** every token of V19 also gets one reading from yesterday and one from last week, at the time of
   day to be forecast.

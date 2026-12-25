@@ -79,8 +79,9 @@ flowchart TB
 
 O [V20](docs/architecture.md#v20-two-networks-in-one-model) é a média de duas redes que erram de maneiras diferentes: o
 V19 compara todos os passos e todos os sensores, o [D2STGNN](docs/architecture.md#a-second-model-d2stgnn) segue as
-estradas passo a passo. As partes a tracejado vêm com o histórico (`--history-lags 288 2016`), que ajuda no PEMS-BAY e
-não no METR-LA:
+estradas passo a passo. As partes a tracejado vêm com o histórico (`--history-lags 288 2016`). Juntas ajudam no PEMS-BAY e
+não no METR-LA, onde a correção, sozinha, ajuda um pouco
+([números](docs/architecture.md#v20-two-networks-in-one-model)):
 
 - **Leituras anteriores:** cada token do V19 recebe também uma leitura do dia anterior e uma da semana anterior, à hora
   que se quer prever.

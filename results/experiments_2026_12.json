@@ -1,5 +1,5 @@
 {
- "about": "Experiments of December 2026, docs/research/2026-12-v19-vs-sota/experiments.md. MAE and RMSE in mph, MAPE in %. Every started run of stages B to H that finished is here, stage I is in transfer_2026_12.json. Setups were chosen on validation and scored on the test set once. The averages of two models (seeds 42 to 44) were compared after that, and nothing was chosen with them. sd: sample standard deviation over seeds.",
+ "about": "Experiments of December 2026, docs/research/2026-12-v19-vs-sota/experiments.md. MAE and RMSE in mph, MAPE in %. Every started run of stages B to H and J that finished is here, stage I is in transfer_2026_12.json, the other results of stage J are in docs/research/2026-12-v19-vs-sota/stage_j. Setups were chosen on validation and scored on the test set once. The averages of two models (seeds 42 to 44) were compared after that, and nothing was chosen with them. sd: sample standard deviation over seeds. The environment below is that of stages B to D. The runs of stages E to H used the same package version, PyTorch, card and Python, but other states of the code: 9e8548f45b34 (E), b7e1dca5b869 (F), 0f4889a99975 (G) and a426a3e15f0f (H), each with local changes. The runs of stage J have their own.",
  "environment": {
   "package": "0.2.0",
   "torch": "2.11.0+cu128",
@@ -557,6 +557,68 @@
     "rmse_sd": 0.00904,
     "mape": 3.24982,
     "mape_sd": 0.01408
+   }
+  },
+  "METR-LA, V19 with lags": {
+   "seeds": [
+    42,
+    43,
+    44
+   ],
+   "15 min": {
+    "mae": 2.68282,
+    "mae_sd": 0.01305,
+    "rmse": 5.18619,
+    "rmse_sd": 0.03201
+   },
+   "30 min": {
+    "mae": 3.00554,
+    "mae_sd": 0.01741,
+    "rmse": 6.13052,
+    "rmse_sd": 0.04582
+   },
+   "60 min": {
+    "mae": 3.39172,
+    "mae_sd": 0.01588,
+    "rmse": 7.16177,
+    "rmse_sd": 0.0422
+   },
+   "average": {
+    "mae": 2.9722,
+    "mae_sd": 0.01468,
+    "rmse": 6.08944,
+    "rmse_sd": 0.03941
+   }
+  },
+  "METR-LA, V19 with lags and history correction": {
+   "seeds": [
+    42,
+    43,
+    44
+   ],
+   "15 min": {
+    "mae": 2.6857,
+    "mae_sd": 0.01349,
+    "rmse": 5.21344,
+    "rmse_sd": 0.02648
+   },
+   "30 min": {
+    "mae": 3.00681,
+    "mae_sd": 0.02018,
+    "rmse": 6.1482,
+    "rmse_sd": 0.06187
+   },
+   "60 min": {
+    "mae": 3.38187,
+    "mae_sd": 0.01546,
+    "rmse": 7.13211,
+    "rmse_sd": 0.04209
+   },
+   "average": {
+    "mae": 2.97032,
+    "mae_sd": 0.01552,
+    "rmse": 6.09221,
+    "rmse_sd": 0.04408
    }
   }
  },
@@ -4854,6 +4916,288 @@
      "mae": 1.47022,
      "rmse": 3.50777,
      "mape": 3.3384
+    }
+   }
+  },
+  "METR-LA_v19_lags_s42": {
+   "stage": "J",
+   "options": "--dataset METR-LA --history-lags 288 2016 --milestones 20 22 --epochs 24 --seed 42 --precision bf16 --health-windows 512 --no-test --save-predictions",
+   "seed": 42,
+   "weights": 1258980,
+   "best epoch": 23,
+   "epochs": 24,
+   "training loss at the end": 2.6624,
+   "training readings above the forecast, %": 49.4,
+   "validation": {
+    "15 min": {
+     "mae": 2.51063,
+     "rmse": 4.93963,
+     "mape": 6.58982
+    },
+    "30 min": {
+     "mae": 2.82077,
+     "rmse": 5.8782,
+     "mape": 7.90101
+    },
+    "60 min": {
+     "mae": 3.19874,
+     "rmse": 6.87758,
+     "mape": 9.44021
+    },
+    "average": {
+     "mae": 2.79239,
+     "rmse": 5.8345,
+     "mape": 7.79213
+    }
+   },
+   "environment": {
+    "package": "0.3.1",
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "python": "3.12.3",
+    "commit": "651fd6353d5b"
+   },
+   "test": {
+    "15 min": {
+     "mae": 2.69789,
+     "rmse": 5.22314
+    },
+    "30 min": {
+     "mae": 3.02402,
+     "rmse": 6.18108
+    },
+    "60 min": {
+     "mae": 3.40533,
+     "rmse": 7.20282
+    },
+    "average": {
+     "mae": 2.98758,
+     "rmse": 6.13265
+    }
+   },
+   "validation, corrected with history": {
+    "15 min": {
+     "mae": 2.51834,
+     "rmse": 4.9594
+    },
+    "30 min": {
+     "mae": 2.83013,
+     "rmse": 5.90561
+    },
+    "60 min": {
+     "mae": 3.19547,
+     "rmse": 6.84738
+    },
+    "average": {
+     "mae": 2.79695,
+     "rmse": 5.84159
+    }
+   },
+   "test, corrected with history": {
+    "15 min": {
+     "mae": 2.70127,
+     "rmse": 5.24399
+    },
+    "30 min": {
+     "mae": 3.02869,
+     "rmse": 6.21489
+    },
+    "60 min": {
+     "mae": 3.3945,
+     "rmse": 7.17148
+    },
+    "average": {
+     "mae": 2.98699,
+     "rmse": 6.14024
+    }
+   }
+  },
+  "METR-LA_v19_lags_s43": {
+   "stage": "J",
+   "options": "--dataset METR-LA --history-lags 288 2016 --milestones 20 22 --epochs 24 --seed 43 --precision bf16 --health-windows 512 --no-test --save-predictions",
+   "seed": 43,
+   "weights": 1258980,
+   "best epoch": 24,
+   "epochs": 24,
+   "training loss at the end": 2.6512,
+   "training readings above the forecast, %": 49.0,
+   "validation": {
+    "15 min": {
+     "mae": 2.49708,
+     "rmse": 4.89044,
+     "mape": 6.52986
+    },
+    "30 min": {
+     "mae": 2.80607,
+     "rmse": 5.80989,
+     "mape": 7.79186
+    },
+    "60 min": {
+     "mae": 3.19236,
+     "rmse": 6.80444,
+     "mape": 9.32491
+    },
+    "average": {
+     "mae": 2.78075,
+     "rmse": 5.77089,
+     "mape": 7.69861
+    }
+   },
+   "environment": {
+    "package": "0.3.1",
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "python": "3.12.3",
+    "commit": "651fd6353d5b"
+   },
+   "test": {
+    "15 min": {
+     "mae": 2.67507,
+     "rmse": 5.16851
+    },
+    "30 min": {
+     "mae": 2.98945,
+     "rmse": 6.09175
+    },
+    "60 min": {
+     "mae": 3.37428,
+     "rmse": 7.11851
+    },
+    "average": {
+     "mae": 2.95835,
+     "rmse": 6.05547
+    }
+   },
+   "validation, corrected with history": {
+    "15 min": {
+     "mae": 2.50383,
+     "rmse": 4.91628
+    },
+    "30 min": {
+     "mae": 2.81448,
+     "rmse": 5.81473
+    },
+    "60 min": {
+     "mae": 3.19593,
+     "rmse": 6.78398
+    },
+    "average": {
+     "mae": 2.78638,
+     "rmse": 5.77336
+    }
+   },
+   "test, corrected with history": {
+    "15 min": {
+     "mae": 2.67758,
+     "rmse": 5.19693
+    },
+    "30 min": {
+     "mae": 2.98893,
+     "rmse": 6.09268
+    },
+    "60 min": {
+     "mae": 3.36463,
+     "rmse": 7.08775
+    },
+    "average": {
+     "mae": 2.95629,
+     "rmse": 6.05361
+    }
+   }
+  },
+  "METR-LA_v19_lags_s44": {
+   "stage": "J",
+   "options": "--dataset METR-LA --history-lags 288 2016 --milestones 20 22 --epochs 24 --seed 44 --precision bf16 --health-windows 512 --no-test --save-predictions",
+   "seed": 44,
+   "weights": 1258980,
+   "best epoch": 23,
+   "epochs": 24,
+   "training loss at the end": 2.6409,
+   "training readings above the forecast, %": 49.5,
+   "validation": {
+    "15 min": {
+     "mae": 2.50001,
+     "rmse": 4.89355,
+     "mape": 6.55356
+    },
+    "30 min": {
+     "mae": 2.81347,
+     "rmse": 5.82694,
+     "mape": 7.85014
+    },
+    "60 min": {
+     "mae": 3.21761,
+     "rmse": 6.88096,
+     "mape": 9.51889
+    },
+    "average": {
+     "mae": 2.7915,
+     "rmse": 5.80077,
+     "mape": 7.77664
+    }
+   },
+   "environment": {
+    "package": "0.3.1",
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "python": "3.12.3",
+    "commit": "651fd6353d5b"
+   },
+   "test": {
+    "15 min": {
+     "mae": 2.67551,
+     "rmse": 5.16692
+    },
+    "30 min": {
+     "mae": 3.00314,
+     "rmse": 6.11873
+    },
+    "60 min": {
+     "mae": 3.39555,
+     "rmse": 7.16398
+    },
+    "average": {
+     "mae": 2.97066,
+     "rmse": 6.08021
+    }
+   },
+   "validation, corrected with history": {
+    "15 min": {
+     "mae": 2.50408,
+     "rmse": 4.9188
+    },
+    "30 min": {
+     "mae": 2.81598,
+     "rmse": 5.83828
+    },
+    "60 min": {
+     "mae": 3.21648,
+     "rmse": 6.86021
+    },
+    "average": {
+     "mae": 2.79338,
+     "rmse": 5.80316
+    }
+   },
+   "test, corrected with history": {
+    "15 min": {
+     "mae": 2.67826,
+     "rmse": 5.19941
+    },
+    "30 min": {
+     "mae": 3.00282,
+     "rmse": 6.13702
+    },
+    "60 min": {
+     "mae": 3.38647,
+     "rmse": 7.1371
+    },
+    "average": {
+     "mae": 2.96768,
+     "rmse": 6.08278
     }
    }
   }

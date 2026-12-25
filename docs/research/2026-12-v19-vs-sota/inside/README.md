@@ -50,9 +50,11 @@ Rise of V19's validation error (average over the hour, mph) when one part carrie
 
 ## Limits
 
-- METR-LA only, and one kind of change: a single sensor that is slower for a whole hour while all others stay as they are.
+- METR-LA only. PEMS-BAY, the parts of D2STGNN and the influence by traffic state followed in
+  [stage J](../experiments.md#stage-j-25-december-2026-v20-by-day-by-traffic-state-and-from-the-inside).
+- One kind of change: a single sensor that is slower for a whole hour while all others stay as they are.
 - Missing readings are stored as zero and were lowered as well.
-- The second test shows what a finished network relies on, not what a part is worth in a new training. It was made for V19 only.
+- The second test shows what a finished network relies on, not what a part is worth in a new training. Here it was made for V19 only.
 
 ## Files
 
