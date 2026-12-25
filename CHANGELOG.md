@@ -18,9 +18,9 @@ Rounded forecasts print as rounded, and there is a leaderboard. Trained models a
 ### Fixed
 - `V20.forecast` returns 64-bit numbers, so a table rounded with `round(1)` shows 62.6 and no longer 62.599998. The
   forecasts themselves are the same.
-- ST-MambaSync, LMHR and ST-MLP have been published since they were collected as preprints. The ranking in
-  [docs/results.md](docs/results.md#ranking-december-2026) counts them now, so V19 is 7th, 4th and 3rd on METR-LA at 15, 30 and
-  60 minutes, instead of 6th, 3rd and 2nd.
+- ST-MambaSync, LMHR and ST-MLP had been collected as preprints, although they were already published in journals. The
+  ranking in [docs/results.md](docs/results.md#ranking-december-2026) counts them now. On METR-LA, V19 is 7th, 4th and 3rd at
+  15, 30 and 60 minutes, instead of 6th, 3rd and 2nd. On PEMS-BAY, V19 with history is 8th at 15 minutes, instead of 7th.
 
 ## [0.3.0] - 2026-12-24 - V20
 
