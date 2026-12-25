@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Leaderboard** of the published models on METR-LA (21) and PEMS-BAY (30), and where V20 and V19 stand:
+  [docs/leaderboard.md](docs/leaderboard.md). The ten best of each are on the front page.
+
+### Fixed
+- ST-MambaSync, LMHR and ST-MLP have been published since they were collected as preprints. The ranking in
+  [docs/results.md](docs/results.md#ranking-december-2026) counts them now, so V19 is 7th, 4th and 3rd on METR-LA at 15, 30 and
+  60 minutes, instead of 6th, 3rd and 2nd.
+
 ## [0.3.0] - 2026-12-24 - V20
 
 **V20 joins V19 and D2STGNN in one model.** Average test MAE 2.850 on METR-LA (V19 alone 2.925), 1.493 on PEMS-BAY (1.542)

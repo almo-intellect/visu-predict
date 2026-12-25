@@ -1,5 +1,6 @@
 {
  "collected": "2026-12-22",
+ "corrected": "2026-12-25: ST-MambaSync, LMHR and ST-MLP have been published since (group B instead of C); note on TASSGN",
  "units": "MAE and RMSE in mph, MAPE in percent; horizons 15 / 30 / 60 minutes = steps 3 / 6 / 12",
  "tiers": {
   "A": "A: reviewed, valid metric, confirmed by an independent run or a public log",
@@ -2499,7 +2500,7 @@
    "runs_behind_the_number": "not stated",
    "value_from": "quoted in a later paper",
    "comparable": "unclear",
-   "caveat": "Own table not seen",
+   "caveat": "Own table not seen. The authors' repository lists only PEMS03, PEMS04, PEMS07 and PEMS08, so this is probably a re-run by others",
    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12404550/",
    "location": "Table 3 (quoted)",
    "id": "L-R138"
@@ -2517,15 +2518,15 @@
    "runs_behind_the_number": "not stated",
    "value_from": "quoted in a later paper",
    "comparable": "unclear",
-   "caveat": "Own table not seen",
+   "caveat": "Own table not seen. The authors' repository lists only PEMS03, PEMS04, PEMS07 and PEMS08, so this is probably a re-run by others",
    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12404550/",
    "location": "Table 3 (quoted)",
    "id": "L-R139"
   },
   {
-   "tier": "C: not peer reviewed",
+   "tier": "B: reviewed, no independent confirmation found",
    "model": "ST-MambaSync",
-   "venue_year": "arXiv 2024",
+   "venue_year": "Information Fusion 2025",
    "dataset": "METR-LA",
    "mae_15_30_60": "2.63 / 2.91 / 3.31",
    "rmse_15_30_60": "5.05 / 6.07 / 7.02",
@@ -2534,16 +2535,16 @@
    "input_length": "12 steps",
    "runs_behind_the_number": "not stated",
    "value_from": "own paper",
-   "comparable": "unclear",
-   "caveat": "Table swaps the sensor counts of the two data sets. No code link found",
+   "comparable": "yes",
+   "caveat": "Values of the arXiv version; the journal version has another title and was not seen. Public code (superca729/ST-MAMBASYNC) scores like STAEformer: pooled, missing readings left out, each step alone. Table swaps the sensor counts of the two data sets",
    "source_url": "https://arxiv.org/html/2404.15899",
    "location": "Table 3",
    "id": "L-R140"
   },
   {
-   "tier": "C: not peer reviewed",
+   "tier": "B: reviewed, no independent confirmation found",
    "model": "ST-MambaSync",
-   "venue_year": "arXiv 2024",
+   "venue_year": "Information Fusion 2025",
    "dataset": "PEMS-BAY",
    "mae_15_30_60": "1.30 / 1.63 / 1.87",
    "rmse_15_30_60": "2.75 / 3.62 / 4.30",
@@ -2552,8 +2553,8 @@
    "input_length": "12 steps",
    "runs_behind_the_number": "not stated",
    "value_from": "own paper",
-   "comparable": "unclear",
-   "caveat": "No code link found",
+   "comparable": "yes",
+   "caveat": "Values of the arXiv version; the journal version has another title and was not seen. Public code (superca729/ST-MAMBASYNC) scores like STAEformer: pooled, missing readings left out, each step alone",
    "source_url": "https://arxiv.org/html/2404.15899",
    "location": "Table 3",
    "id": "L-R141"
@@ -3711,9 +3712,9 @@
    "id": "L-R205"
   },
   {
-   "tier": "C: not peer reviewed",
+   "tier": "B: reviewed, no independent confirmation found",
    "model": "LMHR",
-   "venue_year": "arXiv May 2025",
+   "venue_year": "IEEE Transactions on Artificial Intelligence 2025",
    "dataset": "PEMS-BAY",
    "mae_15_30_60": "1.25 / 1.53 / 1.75",
    "rmse_15_30_60": "2.68 / 3.54 / 4.18",
@@ -3722,8 +3723,8 @@
    "input_length": "1 week",
    "runs_behind_the_number": "t-test reported, number of runs not stated",
    "value_from": "own paper",
-   "comparable": "unclear",
-   "caveat": "Same first author as kNN-MTS. Picks similar sensors and segments from the past week. No METR-LA result. Code not checked",
+   "comparable": "yes",
+   "caveat": "Same first author as kNN-MTS. Picks similar sensors and segments from the past week. No METR-LA result. Built on BasicTS+, and its baselines have their usual values (DCRNN 1.38 / 1.74 / 2.07)",
    "source_url": "https://arxiv.org/html/2505.14737",
    "location": "Table III",
    "id": "L-R206"
@@ -3765,9 +3766,9 @@
    "id": "L-R208"
   },
   {
-   "tier": "C: not peer reviewed",
+   "tier": "B: reviewed, no independent confirmation found",
    "model": "ST-MLP",
-   "venue_year": "arXiv 2023",
+   "venue_year": "IEEE T-ITS 2026, under another title",
    "dataset": "PEMS-BAY",
    "mae_15_30_60": "1.32 / 1.62 / 1.90",
    "rmse_15_30_60": "2.78 / 3.65 / 4.34",
@@ -3777,7 +3778,7 @@
    "runs_behind_the_number": "not stated",
    "value_from": "own paper",
    "comparable": "yes",
-   "caveat": "No METR-LA result",
+   "caveat": "No METR-LA result. Values of the arXiv version; the journal version (10.1109/tits.2026.3682251) was not seen",
    "source_url": "https://arxiv.org/html/2308.07496",
    "location": "results table",
    "id": "L-R209"

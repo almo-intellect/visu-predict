@@ -22,8 +22,8 @@ O repositório inclui:
 - **As ferramentas para os reproduzir:** transferência dos dados, receitas de treino,
   estatísticas entre sementes e ensembles.
 
-**No Hugging Face:** os [modelos V19 e D2STGNN treinados](https://huggingface.co/almointellect/visu-predict) que deram os resultados
-abaixo, e uma [demonstração](https://huggingface.co/spaces/almointellect/visu-predict-demo) no browser, com um dia
+**No Hugging Face:** o [V20 pronto a usar](https://huggingface.co/almointellect/visu-predict), com todas as redes treinadas que deram
+os resultados abaixo, e uma [demonstração](https://huggingface.co/spaces/almointellect/visu-predict-demo) no browser, com um dia
 de tráfego em Los Angeles.
 
 ## Como funciona
@@ -130,6 +130,56 @@ As tabelas completas (RMSE, MAPE, dispersão entre sementes), a comparação com
 publicados, a classificação e as ablações estão em **[docs/results.md](docs/results.md)** (em inglês). A
 comparação do V19 com o estado da arte, e o que se tentou para o melhorar, está no
 [estudo de dezembro de 2026](docs/research/2026-12-v19-vs-sota/README.md) (em inglês).
+
+## Tabela classificativa
+
+Os dez melhores modelos publicados em cada conjunto de dados, e o lugar do V20 e do V19 entre eles. MAE de teste em mph (quanto
+menor, melhor), por ordem da média dos três erros. Situação em dezembro de 2026.
+
+**METR-LA**
+
+| N.º | Modelo | Entrada | 15 / 30 / 60 min | Média |
+|:-:|---|---|:-:|:-:|
+| – | **V20** (este projeto, duas redes) | 1 hora | **2,55 / 2,88 / 3,28** | **2,90** |
+| 1 | [D2STGNN](https://arxiv.org/abs/2206.09112) (VLDB 2022) | 1 hora | 2,56 / 2,90 / 3,35 | 2,94 |
+| 1 | [FUSE-Traffic](https://arxiv.org/abs/2510.16053) (ACM SIGSPATIAL 2025) | 1 hora, relatos de ocorrências | 2,53 / 2,90 / 3,39 | 2,94 |
+| 3 | [MLCAFormer](https://doi.org/10.1371/journal.pone.0331139) (PLOS One 2025) | 1 hora | 2,62 / 2,93 / 3,30 | 2,95 |
+| 3 | [ST-MambaSync](https://arxiv.org/abs/2404.15899) (Information Fusion 2025) | 1 hora | 2,63 / 2,91 / 3,31 | 2,95 |
+| 3 | [TESTAM](https://arxiv.org/abs/2403.02600) (ICLR 2024) | 1 hora | 2,54 / 2,96 / 3,36 | 2,95 |
+| 6 | [LHMformer](https://github.com/viciousness-light/LHMformer) (CIKM 2025) | 1 dia | 2,62 / 2,95 / 3,31 | 2,96 |
+| 7 | [HimNet](https://arxiv.org/abs/2405.10800) (KDD 2024) | 1 hora | 2,60 / 2,95 / 3,37 | 2,97 |
+| – | **V19** (este projeto) | 1 hora | **2,64 / 2,95 / 3,33** | **2,97** |
+| 8 | [ST-SSDL](https://arxiv.org/abs/2510.04908) (NeurIPS 2025) | 1 hora, médias semanais | 2,60 / 2,96 / 3,37 | 2,98 |
+| 8 | [STEP](https://arxiv.org/abs/2206.09113) (KDD 2022) | 7 dias | 2,61 / 2,96 / 3,37 | 2,98 |
+| 10 | [STAEformer](https://arxiv.org/abs/2308.10425) (CIKM 2023) | 1 hora | 2,65 / 2,97 / 3,34 | 2,99 |
+
+**PEMS-BAY**
+
+| N.º | Modelo | Entrada | 15 / 30 / 60 min | Média |
+|:-:|---|---|:-:|:-:|
+| – | **V20 com histórico** (este projeto, duas redes) | 14 dias | **1,23 / 1,50 / 1,73** | **1,49** |
+| 1 | [kNN-MTS](https://arxiv.org/abs/2505.11625) (IEEE TNNLS 2024) | 7 dias, dados de treino | 1,23 / 1,52 / 1,74 | 1,50 |
+| 2 | [LMHR](https://arxiv.org/abs/2505.14737) (IEEE TAI 2025) | 7 dias | 1,25 / 1,53 / 1,75 | 1,51 |
+| 2 | [STD-MAE](https://arxiv.org/abs/2312.00516) (IJCAI 2024) | 3 dias | 1,23 / 1,53 / 1,77 | 1,51 |
+| – | **V19 com histórico** (este projeto) | 14 dias | **1,27 / 1,53 / 1,75** | **1,52** |
+| 4 | [STEP](https://arxiv.org/abs/2206.09113) (KDD 2022) | 7 dias | 1,26 / 1,55 / 1,79 | 1,53 |
+| – | **V20** (este projeto, duas redes) | 1 hora | **1,25 / 1,55 / 1,82** | **1,54** |
+| 5 | [AutoSTF](https://arxiv.org/abs/2409.16586) (KDD 2025) | 1 hora | 1,27 / 1,56 / 1,81 | 1,55 |
+| 5 | [D2STGNN](https://arxiv.org/abs/2206.09112) (VLDB 2022) | 1 hora | 1,24 / 1,55 / 1,85 | 1,55 |
+| 5 | [LHMformer](https://github.com/viciousness-light/LHMformer) (CIKM 2025) | 1 dia | 1,28 / 1,57 / 1,80 | 1,55 |
+| 8 | [HimNet](https://arxiv.org/abs/2405.10800) (KDD 2024) | 1 hora | 1,27 / 1,57 / 1,84 | 1,56 |
+| 8 | [ST-SSDL](https://arxiv.org/abs/2510.04908) (NeurIPS 2025) | 1 hora, médias semanais | 1,26 / 1,57 / 1,86 | 1,56 |
+| 8 | [STGM](https://github.com/Mouradost/STGM) (Expert Systems with Applications 2023) | 1 hora | 1,25 / 1,58 / 1,86 | 1,56 |
+
+- **As posições** contam só modelos publicados: revistos por pares, com os valores dos próprios artigos e a mesma regra de
+  avaliação. A [tabela completa](docs/leaderboard.md) (em inglês) tem os 21 do METR-LA e os 30 do PEMS-BAY.
+- **As nossas linhas não têm posição.** O V20 junta duas redes, enquanto os outros são modelos individuais, e os nossos
+  resultados não foram revistos por pares.
+- **Alguns artigos indicam erros menores do que os do V20,** por exemplo o [ST-Hyper](https://arxiv.org/abs/2509.02217) (CIKM 2025), com
+  2,49 / 2,86 / 3,27 no METR-LA. Não têm posição porque não foram revistos por pares, usam outra regra de avaliação ou não se
+  podem verificar. A tabela completa [indica todos, com as razões](docs/leaderboard.md#not-ranked).
+- **As pequenas diferenças dizem pouco.** Uma ou duas centésimas de mph separam muitos vizinhos. Quando outra equipa volta a
+  treinar o mesmo modelo, o resultado varia muitas vezes mais do que isso.
 
 ## Início rápido
 

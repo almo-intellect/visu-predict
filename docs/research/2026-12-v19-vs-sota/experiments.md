@@ -19,7 +19,7 @@ are in the [report](README.md).
    two to four. With nine it makes no difference for the next 12 hours, and 3 to 4% for the next 24. In Maputo, where there are
    only surveys of about an hour, simple smoothing is better than any network.
 7. **Cost:** stages A to G took 29 full trainings, six short ones, about 11.6 hours of rented GPU time and USD 5.27, stage H 3.1
-   hours and USD 1.44, stage I 3.0 hours and USD 1.39. That is USD 8.10 as billed. The limit was 8.77: the 5.27 already spent,
+   hours and USD 1.44, stage I 3.0 hours and USD 1.41. That is USD 8.12 as billed. The limit was 8.77: the 5.27 already spent,
    2.00 for stage H and 1.50 for stage I.
 
 ## Questions, in order
@@ -878,7 +878,7 @@ to stop. Start from a model of a large network and train all its weights further
 
 - **Runs:** 103 trainings, of which 18 on the Californian data, 63 in Cape Town and 22 at the one station, and the Maputo test with
   three seeds for each of the 16 sites.
-- **Cost:** 3.0 hours of an RTX 5090, USD 1.39 as billed.
+- **Cost:** 3.0 hours of an RTX 5090, USD 1.41 as billed.
 
 ### Changes to the plan, with reasons
 

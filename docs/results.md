@@ -177,7 +177,8 @@ METR-LA).
 
 ## Comparison with published models
 
-Test MAE at 15 / 30 / 60 minutes, as reported in each paper under the same protocol.
+Test MAE at 15 / 30 / 60 minutes, as reported in each paper under the same protocol. This is a selection: the
+[leaderboard](leaderboard.md) has all published models in order of their error.
 
 | Model | Venue | Input | METR-LA | PEMS-BAY |
 |---|---|---|---|---|
@@ -190,6 +191,7 @@ Test MAE at 15 / 30 / 60 minutes, as reported in each paper under the same proto
 | TESTAM | ICLR 2024 | 12 steps | 2.54 / 2.96 / 3.36 ³ | 1.29 / 1.59 / 1.85 |
 | HimNet | KDD 2024 | 12 steps | 2.60 / 2.95 / 3.37 | 1.27 / 1.57 / 1.84 |
 | MLCAFormer | PLOS One 2025 | 12 steps | 2.62 / 2.93 / 3.30 | 1.28 / 1.59 / 1.86 |
+| ST-MambaSync | Information Fusion 2025 | 12 steps | 2.63 / 2.91 / 3.31 | 1.30 / 1.63 / 1.87 |
 | AutoSTF | KDD 2025 | 12 steps | 2.65 / 2.99 / 3.35 | 1.27 / 1.56 / 1.81 |
 | **V19 (mean over seeds)** | this repo | 12 steps | **2.64 / 2.95 / 3.33** | **1.30 / 1.60 / 1.87** |
 | V19, average of 5 and 3 models | this repo | 12 steps | 2.61 / 2.91 / 3.27 | 1.29 / 1.58 / 1.84 |
@@ -201,6 +203,7 @@ Test MAE at 15 / 30 / 60 minutes, as reported in each paper under the same proto
 | STD-MAE | IJCAI 2024 | 3 days | 2.62 / 2.99 / 3.40 | 1.23 / 1.53 / 1.77 |
 | LHMformer | CIKM 2025 | 1 day | 2.62 / 2.95 / 3.31 | 1.28 / 1.57 / 1.80 |
 | kNN-MTS | TNNLS 2024 | 1 week + training data | | 1.23 / 1.52 / 1.74 |
+| LMHR | IEEE TAI 2025 | 1 week | | 1.25 / 1.53 / 1.75 |
 | **V19 + history (mean over seeds)** | this repo | 12 steps + lags, 14 days | | **1.27 / 1.53 / 1.75** |
 | V19 + history, average of 3 models | this repo | 12 steps + lags, 14 days | | 1.26 / 1.52 / 1.73 |
 | **V20 with history**, average of 2 networks | this repo | 12 steps + lags, 14 days | | **1.23 / 1.50 / 1.73** |
@@ -212,7 +215,7 @@ Test MAE at 15 / 30 / 60 minutes, as reported in each paper under the same proto
 ³ A three-seed re-run gets 2.69 at 15 minutes.
 
 - **METR-LA.** A single V19 model is 0.01 to 0.02 mph ahead of STAEformer, which has the same network
-  design, at every horizon. At 60 minutes only MLCAFormer is ahead among the models with one hour of
+  design, at every horizon. At 60 minutes only MLCAFormer and ST-MambaSync are ahead among the models with one hour of
   input. At 15 minutes V19 is still behind, by 0.08 mph against D2STGNN.
 - **METR-LA, V20.** Its error is lower than every single model with a comparable scoring
   rule and one hour of input at 30 and 60 minutes (best: 2.90 and 3.30), and level with the best at 15 (TESTAM
@@ -222,7 +225,7 @@ Test MAE at 15 / 30 / 60 minutes, as reported in each paper under the same proto
   1.566 / 1.881 there.
 - **PEMS-BAY with one hour of input.** V19 is ahead of STAEformer and in the middle of the field.
   D2STGNN leads by 0.06 / 0.05 / 0.02 mph.
-- **PEMS-BAY with history.** V19 is level with STD-MAE at 30 minutes and better at 60. Only kNN-MTS
+- **PEMS-BAY with history.** V19 is level with LMHR at 30 and 60 minutes, and with STD-MAE at 30. Only kNN-MTS
   reports lower values there. At 15 minutes STD-MAE and kNN-MTS lead by 0.04 mph.
 - **PEMS-BAY, V20.** With one hour of input it is within about 0.01 mph of the best at every
   horizon (D2STGNN 1.24 and 1.55, AutoSTF 1.81). With history it is lower than every single model with a comparable
@@ -241,14 +244,13 @@ position of the version 0.2.0 results.
 
 | | Models | 15 min | 30 min | 60 min |
 |---|---|---|---|---|
-| METR-LA, one hour of input | 15 | 6th (12th) | 3rd (9th) | 2nd (8th) |
-| PEMS-BAY, one hour of input | 21 | 11th (20th) | 8th (19th) | 9th (14th) |
-| PEMS-BAY, any input, V19 + history | 31 | 7th (27th) | 2nd (9th) | 2nd (4th) |
+| METR-LA, one hour of input | 16 | 7th (13th) | 4th (10th) | 3rd (9th) |
+| PEMS-BAY, one hour of input | 23 | 11th (22nd) | 8th (21st) | 9th (15th) |
+| PEMS-BAY, any input, V19 + history | 31 | 8th (30th) | 2nd (10th) | 2nd (5th) |
 
 - **How it is counted.** Errors as printed in each model's own paper, rounded to two decimals. Equal
-  values share a position. The 212 collected results with their sources are in
-  [leaderboard.json](research/2026-12-v19-vs-sota/data/leaderboard.json); this table uses its groups A
-  and B.
+  values share a position. The models are those with a position on the [leaderboard](leaderboard.md), plus V19. All 212
+  collected results with their sources are in [leaderboard.json](research/2026-12-v19-vs-sota/data/leaderboard.json).
 - **Ranks are fragile.** One or two hundredths of a mph separate many neighbours, and most papers do not
   say how many runs are behind a value.
 

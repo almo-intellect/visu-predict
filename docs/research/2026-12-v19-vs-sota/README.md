@@ -359,6 +359,7 @@ The notes are kept as written. These points in them are out of date or wrong:
 | Note | It says | Correct |
 |---|---|---|
 | 01 | V19 has 2.897 at 30 minutes under MegaCRN's rule | 2.904. Corrected in the data file |
+| 01 | LMHR, ST-MambaSync and ST-MLP are not peer-reviewed | They have been published since. Corrected in the data file, and counted on the [leaderboard](../../leaderboard.md) |
 | 02 | SpeedCast-LA has no test result | It has: 2.650 / 2.962 / 3.335, average 2.931 |
 | 02, 09 | The standard deviation of V19's METR-LA input scaler is 19.50 | 19.49 |
 | 02, 08 | V19's speed without `--compile` is unknown | Measured once on an L4 GPU: 109 against 87 ms per step (PEMS-BAY) |
