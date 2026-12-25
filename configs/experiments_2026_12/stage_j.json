@@ -1,0 +1,5 @@
+[
+ {"name": "METR-LA_v19_lags_s42", "args": "--dataset METR-LA --history-lags 288 2016 --milestones 20 22 --epochs 24 --seed 42 --precision bf16 --health-windows 512 --no-test --save-predictions"},
+ {"name": "METR-LA_v19_lags_s43", "args": "--dataset METR-LA --history-lags 288 2016 --milestones 20 22 --epochs 24 --seed 43 --precision bf16 --health-windows 512 --no-test --save-predictions"},
+ {"name": "METR-LA_v19_lags_s44", "args": "--dataset METR-LA --history-lags 288 2016 --milestones 20 22 --epochs 24 --seed 44 --precision bf16 --health-windows 512 --no-test --save-predictions"}
+]

@@ -3,7 +3,9 @@
 What was trained, how it was judged, and what came out. The plan was written before the first run. The reasons
 are in the [report](README.md).
 
-**Status, 24 December 2026: all stages are done.** What came out, in short ([all results](#results)):
+**Status, 25 December 2026: stages A to I are done,
+[stage J](#stage-j-v20-by-day-by-traffic-state-and-from-the-inside) is planned.** What came out so far, in short
+([all results](#results)):
 
 1. **What went wrong?** `--compile`. PyTorch 2.11.0 compiled a wrong training pass for V19.
 2. **How good is V19 without the fault?** Average test error 2.925 instead of 2.979 on METR-LA, 1.542 instead
@@ -30,6 +32,7 @@ are in the [report](README.md).
 4. Added after stage D: is an average with another kind of network better than V19 alone?
 5. Added after stage G: does D2STGNN get better when it also reads yesterday and last week?
 6. Added after stage G: are the models of use in another city, with little data of its own?
+7. Added after stage I: how sure is the gain of V20, in which traffic does it arise, and what do its two networks rely on?
 
 ## Overview
 
@@ -47,6 +50,7 @@ then up to 2 hours and USD 1.00, inside the same limit.
 Stage G, two more seeds of D2STGNN on each dataset, followed on 24 December: four runs, up to 4.4 GPU hours and USD 2.05.
 Stage H, D2STGNN with days of history as input, has a limit of its own: three runs, USD 2.00.
 Stage I, the test in Cape Town and Maputo, has USD 1.50 more: about a hundred small trainings on a second machine.
+Stage J, the closer look at V20, has a limit of its own, too: three trainings and many forecasts, about 2 hours, USD 1.50.
 
 **Where the times come from.** They are calculated, not measured on the card that will be used.
 Known: 109 ms per PEMS-BAY step without `--compile` on an L4 GPU, and 64 s per PEMS-BAY epoch
@@ -76,8 +80,10 @@ epochs 10 and 14, 16 epochs. The old runs show no validation gain beyond that po
 schedule itself is new.
 
 **Run lists.** [`configs/experiments_2026_12/`](../../../configs/experiments_2026_12) has the exact options of
-stages B to H. The scripts of stage I read private tables and are not here. Its starting models, learning rates and schedules are in
-[`results/transfer_2026_12.json`](../../../results/transfer_2026_12.json). The rest was not as above:
+stages B to H and J. The scripts of stage I read private tables and are not here. Its starting
+models, learning rates and schedules are in
+[`results/transfer_2026_12.json`](../../../results/transfer_2026_12.json). The rest was not as
+above:
 
 - **Every training in Cape Town.** fp32, input scaler without the zeros, weight decay 3e-4, batch 16 (64 at the one station), at
   most 200 epochs, stopped after 30 without a gain. With 1, 2 or 4 weeks the settings found with all data were kept, and the
@@ -333,6 +339,110 @@ come without positions.
 - **Goal 3.** Maputo after 15 minutes: the better pretrained variant beats the best simple forecast, and the 95% interval over
   sites excludes zero.
 - **Test period of Cape Town.** Once, after the choice is written down here.
+
+## Stage J. V20 by day, by traffic state and from the inside
+
+**Planned on 25 December 2026 at 13:26 UTC, before any of its runs.** The networks of V20 are finished and stay as they are, with
+one exception (J5). So far they were compared by averages over whole test periods, and looked into on METR-LA only. This stage asks
+how sure the gain of V20 is, in which traffic it arises, and what both networks rely on.
+
+**What is done**
+
+- **J1. Every network forecasts again,** validation and test period of both datasets: V19 and D2STGNN, seeds 42 to 44, in the
+  settings below, and their averages of two within each setting (two V19, two D2STGNN, one of each). Check: the recorded MAE of
+  every single network (15, 30 and 60 minutes and average) comes back within 0.0005 mph. Kept are the sums of the absolute and
+  of the squared errors and the number of readings, by day, forecast step, traffic state and part of the day, and the absolute
+  errors by sensor. For every average of two it is also kept how often the two errors have opposite signs, and their squared
+  difference. Repeating the last reading is scored as well, for comparison.
+- **J2. Inside the networks on PEMS-BAY,** with the [measurements made on METR-LA](inside/README.md): influence maps of V19 and
+  D2STGNN with one hour and with older readings as input (60 windows, networks without correction; only the last hour is slowed,
+  the older readings stay as they are), V19 with parts that carry no information, its learned vectors and its attention along
+  time. Road distances come from the list released with DCRNN. The same scripts measure METR-LA again as a check, and there also
+  the maps of the three V19 of J5.
+- **J3. D2STGNN with parts that carry no information,** both datasets, the three trainings with one hour, on every fourth
+  validation window. Nothing is trained again. What counts is the rise of the average error. One at a time is replaced: the
+  vectors of the sensors, of the time of day and of the weekday by their mean; the two road graphs, the learned graph, and all
+  three, by a graph in which every sensor listens to all others alike; the weights that the road graphs get from the window by
+  even ones; the gate by its mean; the recurrent unit by one that starts anew at every step; attention along time by even
+  weights; what each of the two subtractions takes away by its mean.
+- **J4. Influence by traffic state,** both datasets, networks with one hour: the maps for slowed sensors in free and in
+  congested traffic, from 240 windows. They are drawn like the 60 of J2: at random from the test period, Monday to Friday, last
+  reading between 6:00 and 20:00. Only windows count in which the slowed sensor has all twelve readings and the sensor that is
+  forecast has its last one. The maps are also kept by the state of the sensor that is forecast.
+- **J5. Days of history on METR-LA.** V19 with `--history-lags 288 2016`, seeds 42 to 44, everything else as in B1
+  ([stage_j.json](../../../configs/experiments_2026_12/stage_j.json)). As for B4, the windows of the first week drop out (8% of
+  the training windows). Corrections with 14 days of history for these three, for B1 with the same seeds and for the three
+  D2STGNN.
+- **J6. What the correction alone brings.** Corrections with history for the three B3 on PEMS-BAY, so that a V20 can be made
+  from corrections only, without older readings as input. On METR-LA the corrections of J5 allow the same. As a control, every
+  network of both datasets also gets a correction that is fitted in the same way (60,000 pairs of window and sensor, 10 passes)
+  without the four sources of history.
+
+**How it is read**
+
+- **Settings.** V20 is the average of a V19 and a D2STGNN with the same seed, half each. *One hour:* both read the last hour,
+  without correction. *History:* V19 with older readings as input, D2STGNN without them, both with the history correction (on
+  METR-LA with the V19 of J5). *Older readings for both:* the same with the D2STGNN of stage H, on PEMS-BAY only. *Corrections
+  only:* both read the last hour, both have the history correction. *Control:* both read the last hour, both have the control
+  correction of J6.
+- **What is compared,** in MAE and RMSE, over the whole hour and at 15, 30 and 60 minutes, in every setting and in both periods:
+  V20 with each of its networks; one V19 and one D2STGNN (mean of all nine pairs) with two D2STGNN and with two V19 (mean of
+  three pairs each); V20 in every other setting with V20 in the setting *one hour*; and the *extra saving*. Averaging two
+  networks saves the mean of their errors minus the error of their average. The extra saving is what one of each saves more than
+  two D2STGNN. There are many such differences and no correction for their number, so the expectations below name the ones that
+  count.
+- **Intervals.** An error is always a sum over all readings divided by their number. The variance of a difference is the sum of
+  two. *Days:* its variance over 10,000 draws of whole days with replacement, with the networks as they are. A day is the
+  calendar day of the reading to be forecast, and every draw has as many days as the period. *Trainings:* the squared standard
+  error of the mean over the three pairs of equal seeds. Where pairs share networks, it is the jackknife for two samples of
+  three: one of the six networks at a time is left out with all its pairs. The 95% interval uses Student's t with the degrees of
+  freedom after Satterthwaite, from 2 for the trainings (in both cases) and the number of days minus 1 for the days. It is never
+  narrower than the interval from the trainings alone. A difference counts as resolved if the interval excludes zero. As a
+  check, blocks of three calendar days are drawn instead of single days. If they give another answer, this is reported and the
+  difference does not count as resolved.
+- **Traffic states.** A sensor is in free traffic if its speed is at least 75% of the 85th percentile of its training readings
+  (without the missing ones), otherwise congested. Two readings count: the last one there is in the hour before the forecast,
+  and the one to be forecast. *Free:* both free. *Slowing:* free, then congested. *Congested:* both congested. *Recovering:*
+  congested, then free. Where a sensor has no reading in that hour, the state is *unknown*; these cases count in the totals and
+  are listed on their own. The share of a state in a gain is its part of the absolute errors that V20 saves, summed over the
+  whole hour and the three pairs. Intervals are given for states that occur on at least ten days. Parts of the day: Monday to
+  Friday from 6:00 to 9:00 and from 15:00 to 19:00, public holidays included, against all other hours. Day and part of the day
+  are those of the reading to be forecast.
+- **J2 confirms METR-LA** if, for the six networks with one hour and 30 minutes ahead, (1) the lowest correlation between the
+  maps of two trainings of one network lies above the highest between V19 and D2STGNN, (2) sensors at most 5 km away have a
+  larger share of the influence in every D2STGNN than in every V19, and (3) the forecast falls more for a slower sensor
+  downstream than for one upstream in each network. A sensor's influence on its own forecast is left out everywhere. The share
+  in (2) is that of the absolute changes, and the distance is the shorter of the two ways by road. In (3) the mean falls over
+  two groups of pairs are compared: a sensor lies downstream if the drive to it is at most 5 km and the way back more than 5 km
+  longer, and upstream if it is the other way round. Each point is judged on its own.
+- **J4:** with these two groups, the direction of the influence is (downstream - upstream) / (|downstream| + |upstream|), where both
+  are mean falls over all pairs and windows of the group, 30 minutes ahead. It is 1 if only downstream counts and -1 if only
+  upstream does. The direction follows the traffic if, in all three trainings of a network, it is larger when the slowed sensor
+  is congested at its last reading than when it is in free traffic.
+- **Mark for J5.** V20 uses history on METR-LA if the average error of the three pairs of equal seeds with history (V19 with
+  older readings and correction, D2STGNN with correction) is at least 0.015 lower on validation than that of today's pairs
+  (2.658, computed again in J1). Otherwise it stays with one hour.
+- **Test period.** The networks of stages B to H have been scored on it before. New on it are the three V19 of J5 and all
+  forecasts with the new corrections of J5 and J6. They are scored once: on PEMS-BAY after its validation results stand in the
+  log of the runs, on METR-LA after its validation results and the outcome of J5 stand there. No network, correction or weight
+  is chosen with the test period. Only one worked example is taken from it, by a fixed rule: V20 with history on PEMS-BAY, seed
+  42; of all cases with all 24 readings, free at the last one before the forecast and congested 30 minutes later, the one whose
+  error (mean over the twelve steps) is closest to their median and whose four sources of history are known at all steps.
+
+**Expectations before the runs.** If no period is named, the test period is meant. Average MAE is the MAE over the whole hour.
+
+| | Chance |
+|---|---|
+| The extra saving in average MAE is above zero and resolved in all four settings (METR-LA with one hour; PEMS-BAY with one hour, with history, with older readings for both) | 85% |
+| METR-LA, one hour: one of each against two D2STGNN is not resolved in average MAE | 60% |
+| METR-LA, one hour: the same at 60 minutes is resolved, in favour of one of each | 65% |
+| METR-LA, one hour: more than half of V20's gain over D2STGNN comes from slowing, congested and recovering traffic together | 75% |
+| J2: all three points hold on PEMS-BAY | 80% |
+| J3: in D2STGNN, even road graphs raise the average error more than an even learned graph, in all three trainings and on both datasets | 60% |
+| J4: the direction follows the traffic, in both networks on METR-LA | 60% |
+| J5: the mark is reached | 35% |
+| J6: the pairs of equal seeds from corrections only are less than 0.010 worse on validation than today's V20 with history (1.450), in average MAE | 60% |
+| J6: the control lowers the average MAE on validation by less than 0.003, mean over all 21 networks of both datasets | 80% |
 
 ## Not in this round
 
@@ -911,4 +1021,5 @@ to stop. Start from a model of a large network and train all its weights further
     when the results were known. Nothing was chosen with them.
 16. **The test with 24 hours in and out in Cape Town** was planned before the first result, without a goal, but was left out of
     the plan on this page.
-
+17. **Stage J was added after stage I,** to see how sure the gain of V20 is, in which traffic it arises, and what its two networks
+    rely on. Its rules and expectations were written into this file before its first run.
