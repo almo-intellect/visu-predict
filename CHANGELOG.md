@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-25
+
+Rounded forecasts print as rounded, and there is a leaderboard. Trained models and their forecasts stay the same.
+
 ### Added
 - **Leaderboard** of the published models on METR-LA (21) and PEMS-BAY (30), and where V20 and V19 stand:
   [docs/leaderboard.md](docs/leaderboard.md). The ten best of each are on the front page.
@@ -14,9 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Fixed
 - `V20.forecast` returns 64-bit numbers, so a table rounded with `round(1)` shows 62.6 and no longer 62.599998. The
   forecasts themselves are the same.
-- ST-MambaSync, LMHR and ST-MLP have been published since they were collected as preprints. The ranking in
-  [docs/results.md](docs/results.md#ranking-december-2026) counts them now, so V19 is 7th, 4th and 3rd on METR-LA at 15, 30 and
-  60 minutes, instead of 6th, 3rd and 2nd.
+- ST-MambaSync, LMHR and ST-MLP had been collected as preprints, although they were already published in journals. The
+  ranking in [docs/results.md](docs/results.md#ranking-december-2026) counts them now. On METR-LA, V19 is 7th, 4th and 3rd at
+  15, 30 and 60 minutes, instead of 6th, 3rd and 2nd. On PEMS-BAY, V19 with history is 8th at 15 minutes, instead of 7th.
 
 ## [0.3.0] - 2026-12-24 - V20
 
@@ -146,6 +150,8 @@ is available under the `v0.1.0` tag.
 - GitHub Actions CI matrix on Python 3.10 / 3.11 / 3.12.
 - Bilingual README (English and European Portuguese).
 
-[Unreleased]: https://github.com/almo-intellect/visu-predict/compare/v0.2.0...HEAD
-[0.2.0]: https://github.com/almo-intellect/visu-predict/compare/v0.1.0...v0.2.0
+[Unreleased]: https://github.com/almo-intellect/visu-predict/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/almo-intellect/visu-predict/compare/v0.3.0...v0.3.1
+[0.3.0]: https://github.com/almo-intellect/visu-predict/compare/992f763...v0.3.0
+[0.2.0]: https://github.com/almo-intellect/visu-predict/compare/v0.1.0...992f763
 [0.1.0]: https://github.com/almo-intellect/visu-predict/releases/tag/v0.1.0

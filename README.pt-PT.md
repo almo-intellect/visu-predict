@@ -338,7 +338,7 @@ tests/                    # testes pytest (CPU, 1 a 2 min)
 
 ## Versões
 
-- **`main`**: V20, versão 0.3.0 do pacote ([CHANGELOG](CHANGELOG.md)). O V19 saiu na versão 0.2.0.
+- **`main`**: V20, versão 0.3.1 do pacote ([CHANGELOG](CHANGELOG.md)). O V19 saiu na versão 0.2.0.
 - **Etiqueta [`v0.1.0`](https://github.com/almo-intellect/visu-predict/tree/v0.1.0)**: o
   pacote anterior (Transformer codificador-descodificador V14, com pré-codificador GNN
   opcional).

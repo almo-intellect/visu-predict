@@ -333,7 +333,7 @@ tests/                    # pytest suite (CPU, 1 to 2 min)
 
 ## Versions
 
-- **`main`**: V20, package version 0.3.0 ([CHANGELOG](CHANGELOG.md)). V19 came with version 0.2.0.
+- **`main`**: V20, package version 0.3.1 ([CHANGELOG](CHANGELOG.md)). V19 came with version 0.2.0.
 - **Tag [`v0.1.0`](https://github.com/almo-intellect/visu-predict/tree/v0.1.0)**: the
   previous package (V14 encoder-decoder Transformer with optional GNN pre-encoder).
 - **`COLAB_NOBASELINE_V*` branches**: snapshots of the Colab working folders. V19 there is

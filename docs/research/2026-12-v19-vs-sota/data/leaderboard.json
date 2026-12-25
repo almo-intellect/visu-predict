@@ -1,6 +1,6 @@
 {
  "collected": "2026-12-22",
- "corrected": "2026-12-25: ST-MambaSync, LMHR and ST-MLP have been published since (group B instead of C); note on TASSGN",
+ "corrected": "2026-12-25: ST-MambaSync, LMHR and ST-MLP were already published in journals (group B instead of C); note on TASSGN",
  "units": "MAE and RMSE in mph, MAPE in percent; horizons 15 / 30 / 60 minutes = steps 3 / 6 / 12",
  "tiers": {
   "A": "A: reviewed, valid metric, confirmed by an independent run or a public log",
