@@ -186,6 +186,7 @@ Test MAE at 15 / 30 / 60 minutes, as reported in each paper under the same proto
 | Graph WaveNet | IJCAI 2019 | 12 steps | 2.69 / 3.07 / 3.53 | 1.30 / 1.63 / 1.95 |
 | STID | CIKM 2022 | 12 steps | 2.82 / 3.19 / 3.55 ¹ | 1.30 / 1.62 / 1.89 |
 | D2STGNN | VLDB 2022 | 12 steps | 2.56 / 2.90 / 3.35 | 1.24 / 1.55 / 1.85 |
+| AutoSTS | CIKM 2022 | 12 steps | 2.57 / 2.89 / 3.28 | 1.28 / 1.57 / 1.83 |
 | MegaCRN | AAAI 2023 | 12 steps | 2.52 / 2.93 / 3.38 ² | 1.28 / 1.60 / 1.88 |
 | STAEformer | CIKM 2023 | 12 steps | 2.65 / 2.97 / 3.34 | 1.31 / 1.62 / 1.88 |
 | TESTAM | ICLR 2024 | 12 steps | 2.54 / 2.96 / 3.36 ³ | 1.29 / 1.59 / 1.85 |
@@ -198,6 +199,7 @@ Test MAE at 15 / 30 / 60 minutes, as reported in each paper under the same proto
 | **D2STGNN, trained here (mean over seeds)** | this repo | 12 steps | **2.56 / 2.91 / 3.35** | **1.26 / 1.57 / 1.86** |
 | **V20**, average of 2 networks | this repo | 12 steps | **2.55 / 2.88 / 3.28** | **1.25 / 1.55 / 1.82** |
 | V19 + D2STGNN, average of 13 and 6 models | this repo | 12 steps | 2.52 / 2.85 / 3.26 | 1.24 / 1.53 / 1.80 |
+| Traffic Transformer | Transactions in GIS 2020 | 12 steps + same hour 1 and 7 days before | 2.43 / 2.79 / 3.28 | 1.22 / 1.59 / 1.77 |
 | ST-SSDL | NeurIPS 2025 | 12 steps + weekly anchor | 2.60 / 2.96 / 3.37 | 1.26 / 1.57 / 1.86 |
 | STEP | KDD 2022 | 1 week | 2.61 / 2.96 / 3.37 | 1.26 / 1.55 / 1.79 |
 | STD-MAE | IJCAI 2024 | 3 days | 2.62 / 2.99 / 3.40 | 1.23 / 1.53 / 1.77 |
@@ -215,21 +217,23 @@ Test MAE at 15 / 30 / 60 minutes, as reported in each paper under the same proto
 ³ A three-seed re-run gets 2.69 at 15 minutes.
 
 - **METR-LA.** A single V19 model is 0.01 to 0.02 mph ahead of STAEformer, which has the same network
-  design, at every horizon. At 60 minutes only MLCAFormer and ST-MambaSync are ahead among the models with one hour of
-  input. At 15 minutes V19 is still behind, by 0.08 mph against D2STGNN.
-- **METR-LA, V20.** Its error is lower than every single model with a comparable scoring
-  rule and one hour of input at 30 and 60 minutes (best: 2.90 and 3.30), and level with the best at 15 (TESTAM
-  2.54, D2STGNN 2.56).
+  design, at every horizon. At 60 minutes only AutoSTS, MLCAFormer and ST-MambaSync are ahead among the models with one
+  hour of input. At 15 minutes V19 is still behind, by 0.08 mph against D2STGNN.
+- **METR-LA, V20.** Among the single models with one hour of input and a comparable scoring rule, none has a lower
+  error at 30 and 60 minutes (AutoSTS: 2.89 and 3.28), and only TESTAM has one at 15 (2.54). Traffic Transformer, which
+  also reads the same hour one day and one week before, is ahead at 15 and 30 minutes and level at 60.
 - **D2STGNN repeats its paper here** on METR-LA: 2.557 / 2.907 / 3.347 against 2.56 / 2.90 / 3.35. On PEMS-BAY it ends
   0.01 to 0.02 mph above it: 1.256 / 1.570 / 1.856 against 1.24 / 1.55 / 1.85. A re-run by another team has 1.253 /
   1.566 / 1.881 there.
 - **PEMS-BAY with one hour of input.** V19 is ahead of STAEformer and in the middle of the field.
   D2STGNN leads by 0.06 / 0.05 / 0.02 mph.
 - **PEMS-BAY with history.** V19 is level with LMHR at 30 and 60 minutes, and with STD-MAE at 30. Only kNN-MTS
-  reports lower values there. At 15 minutes STD-MAE and kNN-MTS lead by 0.04 mph.
+  reports lower values there. At 15 minutes STD-MAE and kNN-MTS lead by 0.04 mph and Traffic
+  Transformer by 0.05.
 - **PEMS-BAY, V20.** With one hour of input it is within about 0.01 mph of the best at every
   horizon (D2STGNN 1.24 and 1.55, AutoSTF 1.81). With history it is lower than every single model with a comparable
-  scoring rule at 30 and 60 minutes (best: kNN-MTS, 1.52 and 1.74), and level with the best at 15 (1.23).
+  scoring rule at 30 and 60 minutes (best: kNN-MTS, 1.52 and 1.74), and 0.01 above the best at 15 (Traffic
+  Transformer, 1.22).
 - **Averages of models** combine two to thirteen models, while the papers report one. They do not count for
   the ranking.
 - **Differences are small.** Since 2023 the leading models sit within about 0.05 mph of
@@ -244,12 +248,12 @@ position of the version 0.2.0 results.
 
 | | Models | 15 min | 30 min | 60 min |
 |---|---|---|---|---|
-| METR-LA, one hour of input | 16 | 7th (13th) | 4th (10th) | 3rd (9th) |
-| PEMS-BAY, one hour of input | 23 | 11th (22nd) | 8th (21st) | 9th (15th) |
-| PEMS-BAY, any input, V19 + history | 31 | 8th (30th) | 2nd (10th) | 2nd (5th) |
+| METR-LA, one hour of input | 18 | 8th (14th) | 5th (11th) | 4th (10th) |
+| PEMS-BAY, one hour of input | 26 | 12th (25th) | 9th (23rd) | 11th (17th) |
+| PEMS-BAY, any input, V19 + history | 35 | 9th (32nd) | 2nd (11th) | 2nd (6th) |
 
 - **How it is counted.** Errors as printed in each model's own paper, rounded to two decimals. Equal
-  values share a position. The models are those with a position on the [leaderboard](leaderboard.md), plus V19. All 212
+  values share a position. The models are those with a position on the [leaderboard](leaderboard.md), plus V19. All 232
   collected results with their sources are in [leaderboard.json](research/2026-12-v19-vs-sota/data/leaderboard.json).
 - **Ranks are fragile.** One or two hundredths of a mph separate many neighbours, and most papers do not
   say how many runs are behind a value.

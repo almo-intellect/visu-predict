@@ -1,0 +1,20 @@
+seed 42: validation error on 857 windows 2.7281
+  one head switched off: error rises by
+    T1 [0.0, 0.003, 0.004, -0.0]
+    T2 [0.035, 0.134, -0.0, 0.101]
+    T3 [0.001, 0.034, 0.009, 0.037]
+    S1 [0.007, 0.264, 0.019, 0.013]
+    S2 [0.183, 0.006, 0.075, 0.019]
+    S3 [0.0, 0.006, 0.001, 0.003]
+  one head looking everywhere alike: error rises by
+    T1 [0.0, -0.0, -0.0, -0.0]
+    T2 [0.035, 0.112, -0.0, 0.084]
+    T3 [0.0, 0.002, 0.0, 0.009]
+    S1 [0.058, 0.199, 0.014, 0.013]
+    S2 [0.137, 0.005, 0.032, 0.029]
+    S3 [0.0, 0.149, 0.0, 0.178]
+  without time of day: +0.650
+  without weekday: +0.228
+  without the vector of each sensor: +1.638
+  all temporal attention even: +0.323
+  all spatial attention even: +0.892

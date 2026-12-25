@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **[Measurements inside the networks](docs/research/2026-12-v19-vs-sota/inside/README.md)** on METR-LA: which sensors move a forecast,
+  which parts of V19 matter, and how alike two trainings are. With maps, logs and scripts.
+- The errors of the averages of two networks for every pair of trainings
+  ([pairs_of_two.json](docs/research/2026-12-v19-vs-sota/data/pairs_of_two.json)).
+
+### Fixed
+- **Leaderboard.** Reviewed models were missing: Traffic Transformer (2020) and AutoSTS (2022) are now 1st and 2nd on METR-LA,
+  and FC-GAGA and GMAN are ranked, too. So V20 is ahead of 23 of 24 single models on METR-LA in the mean of the three errors, not
+  of all, and with history ahead of all 34 on PEMS-BAY. Eight more models are listed without a position, with the reason.
+- The reasons for leaving out ST-Hyper, HIEST, LSTTN and COOL say only what could be checked.
+- Three values in [experiments.md](docs/research/2026-12-v19-vs-sota/experiments.md) were off by 0.001 because they had been
+  rounded twice. Two of them were also in the overview of the research.
+
 ## [0.3.1] - 2026-12-25
 
 Rounded forecasts print as rounded, and there is a leaderboard. Trained models and their forecasts stay the same.

@@ -42,6 +42,9 @@ from it are in [experiments.md](experiments.md), and their outcome comes first.
 7. **In another city a start from California is worth it while data are scarce.** In Cape Town it lowers the test error by 15%
    with one week of local readings, by 4% with two, and with nine only for forecasts of 24 hours, by 3%
    ([stage I](experiments.md#stage-i-24-december-2026-from-california-to-cape-town-and-maputo)).
+8. **V19 and D2STGNN use the other sensors differently.** V19 draws more on distant sensors, D2STGNN more on near ones, and two
+   trainings of the same network are more alike than one of each. Both react more to a slowdown downstream than upstream
+   ([measurements inside the networks](inside/README.md)).
 
 Expected and measured gain in average MAE (minus: worse). Changes were judged on validation:
 
@@ -54,10 +57,10 @@ Expected and measured gain in average MAE (minus: worse). Changes were judged on
 | Near steps first (METR-LA) | 0 to 0.03 | -0.007 |
 | Decoupled blocks inside V19 (METR-LA) | 0 to 0.05 | -0.060 |
 | One-day branch (METR-LA) | 0 to 0.03 | -0.190 trained from scratch, 0.006 added to a finished V19 |
-| One D2STGNN averaged with V19, against V19 models alone (METR-LA) | 0.02 to 0.06 | 0.040, and 0.037 on test |
+| One D2STGNN averaged with V19, against V19 models alone (METR-LA) | 0.02 to 0.06 | 0.039, and 0.037 on test |
 | The same on PEMS-BAY, with one hour of input / with history | 0.01 to 0.04 / 0 to 0.02 | 0.030 / 0.025, and 0.034 / 0.019 on test |
 | Three D2STGNN averaged with all V19, against V19 models alone: METR-LA, PEMS-BAY, PEMS-BAY with history | not stated | 0.065, 0.040 and 0.034, and on test 0.055, 0.043 and 0.024 |
-| History as input of D2STGNN, on top of the correction (PEMS-BAY) | 0.007 to 0.027 | 0.008, and 0.013 on test |
+| History as input of D2STGNN, on top of the correction (PEMS-BAY) | 0.007 to 0.027 | 0.007, and 0.013 on test |
 
 **From here on, the text is as it was before the experiments.** "V19" means the models of version 0.2.0.
 
@@ -130,8 +133,10 @@ taken alone. "Average" pools all 12 steps. V19 values are means of three seeds.
 [kNN-MTS](https://arxiv.org/abs/2505.11625) prints lower values (1.23 / 1.52 / 1.74). They look
 valid, but nobody has repeated them, and the public files do not allow it.
 
-All 212 collected results, each with its source, are in
-[data/leaderboard.json](data/leaderboard.json).
+All 232 collected results, each with its source, are in
+[data/leaderboard.json](data/leaderboard.json). On 25 December 2026, 20 results of twelve models were added after a check
+against a [review](https://arxiv.org/abs/2410.22377). One of them, Traffic Transformer (2020), has lower errors on METR-LA
+than every model named above (2.43 / 2.79 / 3.28); nobody has repeated them.
 
 ## 2. The training fault
 
@@ -378,6 +383,8 @@ The notes are kept as written. These points in them are out of date or wrong:
   metrics.
 - [results/transfer_2026_12.json](../../../results/transfer_2026_12.json): the errors of stage I, Cape Town and Maputo.
 - [notes/](notes): the nine research notes.
-- [data/leaderboard.json](data/leaderboard.json): 212 published results and re-runs, with sources
+- [data/leaderboard.json](data/leaderboard.json): 232 published results and re-runs, with sources
   and remarks.
 - [data/forecast_bias_by_speed.csv](data/forecast_bias_by_speed.csv): data behind the figure.
+- [data/pairs_of_two.json](data/pairs_of_two.json): errors of the averages of two networks, for every pair of trainings.
+- [inside/](inside/README.md): measurements inside the trained networks, with maps, logs and scripts.

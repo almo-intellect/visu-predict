@@ -223,7 +223,7 @@ V19 alone?**
 
 - **D2STGNN without correction.** The correction changes nothing (validation error 2.677 with and without).
 - **Final average: weight 0.6 for D2STGNN and 0.04 for each of the ten V19.** It passes the mark: 2.649 on
-  validation against 2.688 for the ten V19 alone, 0.040 better.
+  validation against 2.688 for the ten V19 alone, 0.039 better.
 
 ## Stage F. D2STGNN on PEMS-BAY
 
@@ -410,6 +410,7 @@ Ordinary steps repair a biased model. Compiled steps do not, and they spoil a he
 | ordinary random numbers (`fallback_random`) | 0.01 points | 0.00 points |
 | no merging of operations (`max_fusion_size=1`) | 0.02 points | 0.04 points |
 | **no loop reordering after merging (`loop_ordering_after_fusion=False`)** | **0.02 points** | **0.04 points** |
+| no split reductions (`split_reductions=False`) | 8.6 points | 9.7 points |
 | no mix-order reduction (the known fault [#193061](https://github.com/pytorch/pytorch/issues/193061)) | 8.7 points | 9.7 points |
 
 So the fault lies in the order of the loops that draw the dropout masks. In small test networks it does
@@ -728,14 +729,14 @@ chosen with it. Average error over all pairs of the three seeds, validation | te
 |---|---|---|---|---|---|
 | D2STGNN, history only in the correction (stage G) | | | | 1.482 ± 0.003 | |
 | D2STGNN with lags | 1.260 | 1.554 | 1.804 | 1.491 ± 0.010 | |
-| **D2STGNN with lags and correction** | 1.248 | 1.536 | 1.781 | **1.474 ± 0.006** | 1.467: missed |
+| **D2STGNN with lags and correction** | 1.248 | 1.536 | 1.781 | **1.475 ± 0.006** | 1.467: missed |
 | V19 with lags and correction | 1.291 | 1.554 | 1.762 | 1.487 ± 0.001 | |
 | V19 with lags and D2STGNN without, both with correction, half each (stage G) | | | | 1.450 ± 0.001 | |
 | **V19 and D2STGNN, both with lags and correction, half each** | 1.245 | 1.512 | 1.733 | **1.450 ± 0.002** | 1.445: missed |
 | Three D2STGNN with lags and correction | 1.229 | 1.508 | 1.746 | 1.448 | |
 | All six, weight 0.7 for the three D2STGNN | 1.229 | 1.497 | 1.723 | 1.437 | |
 
-- **Mark 1 is missed.** With the older readings as input, one model gets 0.008 better than with the correction alone. The mark
+- **Mark 1 is missed.** With the older readings as input, one model gets 0.007 better than with the correction alone. The mark
   asked for 0.015. So V20, the next version, is today's pair: V19 with lags and D2STGNN without them, both with the history
   correction, half each.
 - **Mark 2 is missed.** The pair with the new models is as good as the pair with the old ones.
@@ -759,7 +760,7 @@ chosen with it. Average error over all pairs of the three seeds, validation | te
   51.5%), and one typical miss of 0.28 mph (limit 0.15).
 - **V19 stays in the pair.** Two D2STGNN with lags reach 1.455 on validation and 1.447 on the test set, one of each kind 1.450 and
   1.437. This comparison came after the scoring, and nothing was chosen with it.
-- **The expectation before the runs** was 1.455 to 1.475 for one model on validation (1.474), with a chance of 60% for mark 1 and
+- **The expectation before the runs** was 1.455 to 1.475 for one model on validation (1.475), with a chance of 60% for mark 1 and
   70% for mark 2.
 - **Cost:** 3.1 hours of an RTX 5090, USD 1.44 as billed. For about 10 minutes another training slowed these three down.
 

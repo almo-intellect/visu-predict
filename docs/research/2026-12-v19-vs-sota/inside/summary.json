@@ -1,0 +1,760 @@
+{
+ "pairs of sensors": {
+  "all": 42642,
+  "up to 5 km": 3982,
+  "5 to 10 km": 9704,
+  "farther": 28956,
+  "downstream": 618,
+  "upstream": 618,
+  "each side, way back over 10 km": 268
+ },
+ "V19, 15 minutes": {
+  "own": [
+   3.8481,
+   3.4329,
+   3.5138
+  ],
+  "others, sum": [
+   5.8206,
+   5.1385,
+   4.4439
+  ],
+  "up to 5 km": [
+   0.3262,
+   0.3408,
+   0.4018
+  ],
+  "5 to 10 km": [
+   0.2276,
+   0.2218,
+   0.2368
+  ],
+  "farther": [
+   0.4462,
+   0.4374,
+   0.3614
+  ],
+  "downstream": [
+   0.1645,
+   0.1426,
+   0.1573
+  ],
+  "upstream": [
+   0.0653,
+   0.0602,
+   0.0658
+  ],
+  "downstream, way back over 10 km": [
+   0.1081,
+   0.088,
+   0.0926
+  ],
+  "upstream, way back over 10 km": [
+   0.0372,
+   0.0378,
+   0.0379
+  ],
+  "share of rises, farther": [
+   0.5603,
+   0.7081,
+   0.4275
+  ]
+ },
+ "V19, 30 minutes": {
+  "own": [
+   2.9069,
+   2.5353,
+   2.5941
+  ],
+  "others, sum": [
+   7.8814,
+   6.2181,
+   5.8594
+  ],
+  "up to 5 km": [
+   0.2909,
+   0.3241,
+   0.3558
+  ],
+  "5 to 10 km": [
+   0.2247,
+   0.2301,
+   0.2388
+  ],
+  "farther": [
+   0.4844,
+   0.4458,
+   0.4054
+  ],
+  "downstream": [
+   0.1876,
+   0.1593,
+   0.1745
+  ],
+  "upstream": [
+   0.0846,
+   0.0717,
+   0.0782
+  ],
+  "downstream, way back over 10 km": [
+   0.1218,
+   0.1072,
+   0.1091
+  ],
+  "upstream, way back over 10 km": [
+   0.0403,
+   0.0429,
+   0.0457
+  ],
+  "share of rises, farther": [
+   0.614,
+   0.6881,
+   0.4894
+  ]
+ },
+ "V19, 60 minutes": {
+  "own": [
+   1.9216,
+   1.5931,
+   1.6698
+  ],
+  "others, sum": [
+   9.6335,
+   6.3641,
+   6.8292
+  ],
+  "up to 5 km": [
+   0.2199,
+   0.2658,
+   0.2551
+  ],
+  "5 to 10 km": [
+   0.2184,
+   0.2415,
+   0.2377
+  ],
+  "farther": [
+   0.5618,
+   0.4926,
+   0.5072
+  ],
+  "downstream": [
+   0.1539,
+   0.1264,
+   0.1318
+  ],
+  "upstream": [
+   0.0816,
+   0.0628,
+   0.0687
+  ],
+  "downstream, way back over 10 km": [
+   0.1067,
+   0.0893,
+   0.0867
+  ],
+  "upstream, way back over 10 km": [
+   0.035,
+   0.0366,
+   0.0388
+  ],
+  "share of rises, farther": [
+   0.651,
+   0.6366,
+   0.5451
+  ]
+ },
+ "D2STGNN, 15 minutes": {
+  "own": [
+   5.4411,
+   4.9056,
+   4.8786
+  ],
+  "others, sum": [
+   4.9914,
+   4.8139,
+   4.8093
+  ],
+  "up to 5 km": [
+   0.5621,
+   0.5254,
+   0.5379
+  ],
+  "5 to 10 km": [
+   0.2161,
+   0.2252,
+   0.2104
+  ],
+  "farther": [
+   0.2217,
+   0.2494,
+   0.2517
+  ],
+  "downstream": [
+   0.2872,
+   0.2468,
+   0.2595
+  ],
+  "upstream": [
+   0.0854,
+   0.0559,
+   0.0294
+  ],
+  "downstream, way back over 10 km": [
+   0.2062,
+   0.1826,
+   0.1834
+  ],
+  "upstream, way back over 10 km": [
+   0.0684,
+   0.0452,
+   0.0129
+  ],
+  "share of rises, farther": [
+   0.3793,
+   0.2932,
+   0.3042
+  ]
+ },
+ "D2STGNN, 30 minutes": {
+  "own": [
+   3.9194,
+   3.388,
+   3.6196
+  ],
+  "others, sum": [
+   6.3803,
+   6.2332,
+   6.0713
+  ],
+  "up to 5 km": [
+   0.4549,
+   0.4123,
+   0.4383
+  ],
+  "5 to 10 km": [
+   0.2777,
+   0.2906,
+   0.2715
+  ],
+  "farther": [
+   0.2674,
+   0.297,
+   0.2902
+  ],
+  "downstream": [
+   0.2662,
+   0.2206,
+   0.2185
+  ],
+  "upstream": [
+   0.0739,
+   0.0365,
+   0.0253
+  ],
+  "downstream, way back over 10 km": [
+   0.2121,
+   0.1809,
+   0.1709
+  ],
+  "upstream, way back over 10 km": [
+   0.0439,
+   0.0197,
+   -0.0008
+  ],
+  "share of rises, farther": [
+   0.4483,
+   0.2919,
+   0.4263
+  ]
+ },
+ "D2STGNN, 60 minutes": {
+  "own": [
+   2.3251,
+   1.9332,
+   2.2723
+  ],
+  "others, sum": [
+   7.9816,
+   8.4186,
+   7.789
+  ],
+  "up to 5 km": [
+   0.3503,
+   0.3346,
+   0.332
+  ],
+  "5 to 10 km": [
+   0.2786,
+   0.275,
+   0.2524
+  ],
+  "farther": [
+   0.3711,
+   0.3905,
+   0.4157
+  ],
+  "downstream": [
+   0.2083,
+   0.1727,
+   0.1402
+  ],
+  "upstream": [
+   0.035,
+   -0.0077,
+   -0.0
+  ],
+  "downstream, way back over 10 km": [
+   0.1929,
+   0.1409,
+   0.1207
+  ],
+  "upstream, way back over 10 km": [
+   0.0083,
+   -0.008,
+   -0.0055
+  ],
+  "share of rises, farther": [
+   0.403,
+   0.3251,
+   0.4752
+  ]
+ },
+ "mean fall by distance, classes of 1 km from 0 to 10 km, 30 minutes": {
+  "V19, downstream": [
+   [
+    0.2581,
+    0.2646,
+    0.1876,
+    0.164,
+    0.1262,
+    0.1092,
+    0.0704,
+    0.0405,
+    0.0149,
+    0.0095
+   ],
+   [
+    0.2068,
+    0.2026,
+    0.1659,
+    0.1574,
+    0.1055,
+    0.0876,
+    0.0586,
+    0.0321,
+    0.0149,
+    0.0071
+   ],
+   [
+    0.2322,
+    0.2573,
+    0.1841,
+    0.1547,
+    0.1029,
+    0.088,
+    0.0542,
+    0.0298,
+    0.019,
+    0.015
+   ]
+  ],
+  "D2STGNN, downstream": [
+   [
+    0.2717,
+    0.3968,
+    0.2988,
+    0.2168,
+    0.1911,
+    0.1771,
+    0.1096,
+    0.0531,
+    0.0318,
+    0.0171
+   ],
+   [
+    0.2335,
+    0.3275,
+    0.1963,
+    0.2071,
+    0.176,
+    0.167,
+    0.0964,
+    0.0648,
+    0.0359,
+    0.0216
+   ],
+   [
+    0.2576,
+    0.3357,
+    0.229,
+    0.1805,
+    0.1473,
+    0.1316,
+    0.083,
+    0.0481,
+    0.0293,
+    0.0145
+   ]
+  ],
+  "V19, upstream": [
+   [
+    0.1782,
+    0.1449,
+    0.0934,
+    0.0522,
+    0.0249,
+    0.0219,
+    0.013,
+    0.0026,
+    -0.001,
+    -0.0018
+   ],
+   [
+    0.1477,
+    0.1244,
+    0.0731,
+    0.0474,
+    0.0239,
+    0.02,
+    0.0073,
+    0.004,
+    0.0009,
+    0.0
+   ],
+   [
+    0.1744,
+    0.1231,
+    0.0781,
+    0.0451,
+    0.0364,
+    0.028,
+    0.0202,
+    0.0103,
+    0.009,
+    0.0077
+   ]
+  ],
+  "D2STGNN, upstream": [
+   [
+    0.0992,
+    0.1315,
+    0.0694,
+    0.0566,
+    0.0434,
+    0.03,
+    0.024,
+    0.0151,
+    0.0076,
+    0.0059
+   ],
+   [
+    0.0482,
+    0.0729,
+    0.0413,
+    0.0164,
+    0.0205,
+    0.0159,
+    0.0199,
+    0.0157,
+    0.0138,
+    0.0133
+   ],
+   [
+    0.0577,
+    0.0692,
+    0.0287,
+    0.0129,
+    -0.0103,
+    0.0013,
+    -0.0039,
+    0.0019,
+    0.0053,
+    0.008
+   ]
+  ]
+ },
+ "correlation of two maps, all other sensors, 15 minutes": {
+  "two V19": [
+   0.7614,
+   0.839,
+   0.7754
+  ],
+  "two D2STGNN": [
+   0.8307,
+   0.7996,
+   0.796
+  ],
+  "V19 and D2STGNN": [
+   0.7043,
+   0.6882,
+   0.6672,
+   0.6343,
+   0.6297,
+   0.6105,
+   0.7312,
+   0.7178,
+   0.6957
+  ]
+ },
+ "correlation of two maps, all other sensors, 30 minutes": {
+  "two V19": [
+   0.7587,
+   0.8235,
+   0.7911
+  ],
+  "two D2STGNN": [
+   0.7427,
+   0.6947,
+   0.6981
+  ],
+  "V19 and D2STGNN": [
+   0.6197,
+   0.5908,
+   0.5515,
+   0.5798,
+   0.5627,
+   0.5289,
+   0.6548,
+   0.6245,
+   0.5959
+  ]
+ },
+ "correlation of two maps, all other sensors, 60 minutes": {
+  "two V19": [
+   0.6622,
+   0.7304,
+   0.7247
+  ],
+  "two D2STGNN": [
+   0.6138,
+   0.5386,
+   0.5553
+  ],
+  "V19 and D2STGNN": [
+   0.3979,
+   0.3622,
+   0.336,
+   0.4223,
+   0.4048,
+   0.3275,
+   0.4791,
+   0.4349,
+   0.4023
+  ]
+ },
+ "correlation of two maps, farther than 10 km, 15 minutes": {
+  "two V19": [
+   0.3383,
+   0.473,
+   0.3711
+  ],
+  "two D2STGNN": [
+   0.3422,
+   0.4133,
+   0.4701
+  ],
+  "V19 and D2STGNN": [
+   0.1485,
+   0.0593,
+   0.0663,
+   0.0981,
+   0.0317,
+   0.0248,
+   0.1219,
+   0.0833,
+   0.0439
+  ]
+ },
+ "correlation of two maps, farther than 10 km, 30 minutes": {
+  "two V19": [
+   0.3989,
+   0.5129,
+   0.4443
+  ],
+  "two D2STGNN": [
+   0.4147,
+   0.5363,
+   0.6008
+  ],
+  "V19 and D2STGNN": [
+   0.1601,
+   0.1276,
+   0.1432,
+   0.1137,
+   0.0986,
+   0.0835,
+   0.2001,
+   0.2044,
+   0.1807
+  ]
+ },
+ "correlation of two maps, farther than 10 km, 60 minutes": {
+  "two V19": [
+   0.4597,
+   0.5667,
+   0.5084
+  ],
+  "two D2STGNN": [
+   0.4185,
+   0.4886,
+   0.4783
+  ],
+  "V19 and D2STGNN": [
+   0.1458,
+   0.1827,
+   0.1358,
+   0.1402,
+   0.1936,
+   0.1299,
+   0.2005,
+   0.2813,
+   0.2166
+  ]
+ },
+ "shared among the ten strongest other sensors, 30 minutes": {
+  "two V19": [
+   0.4976,
+   0.5836,
+   0.5614
+  ],
+  "two D2STGNN": [
+   0.6014,
+   0.6198,
+   0.63
+  ],
+  "V19 and D2STGNN": [
+   0.4068,
+   0.3749,
+   0.3826,
+   0.4145,
+   0.3918,
+   0.4087,
+   0.4406,
+   0.4164,
+   0.4348
+  ]
+ },
+ "share of the ten strongest sensors in the influence from farther than 10 km, 30 minutes": {
+  "V19": [
+   0.3047,
+   0.3558,
+   0.2137
+  ],
+  "D2STGNN": [
+   0.1206,
+   0.1433,
+   0.1416
+  ]
+ },
+ "the 15 pairs of trainings": {
+  "pairs": [
+   "V19 42 and V19 43",
+   "V19 42 and V19 44",
+   "V19 43 and V19 44",
+   "D2STGNN 42 and D2STGNN 43",
+   "D2STGNN 42 and D2STGNN 44",
+   "D2STGNN 43 and D2STGNN 44",
+   "V19 42 and D2STGNN 42",
+   "V19 42 and D2STGNN 43",
+   "V19 42 and D2STGNN 44",
+   "V19 43 and D2STGNN 42",
+   "V19 43 and D2STGNN 43",
+   "V19 43 and D2STGNN 44",
+   "V19 44 and D2STGNN 42",
+   "V19 44 and D2STGNN 43",
+   "V19 44 and D2STGNN 44"
+  ],
+  "likeness, mean of three horizons": [
+   0.7275,
+   0.7977,
+   0.7637,
+   0.7291,
+   0.6776,
+   0.6831,
+   0.574,
+   0.5471,
+   0.5183,
+   0.5455,
+   0.5324,
+   0.489,
+   0.6217,
+   0.5924,
+   0.5646
+  ],
+  "saved, validation, mph": [
+   0.0229,
+   0.0218,
+   0.0221,
+   0.0287,
+   0.0298,
+   0.0279,
+   0.0416,
+   0.0422,
+   0.0439,
+   0.0421,
+   0.0439,
+   0.0448,
+   0.0432,
+   0.0452,
+   0.0457
+  ],
+  "correlation of likeness and saving, validation": {
+   "all 15": -0.94,
+   "the nine of V19 and D2STGNN": -0.13
+  },
+  "saved, test, mph": [
+   0.0268,
+   0.0267,
+   0.0278,
+   0.0334,
+   0.0337,
+   0.0333,
+   0.0476,
+   0.0475,
+   0.049,
+   0.0483,
+   0.0482,
+   0.0496,
+   0.0521,
+   0.0526,
+   0.0537
+  ],
+  "correlation of likeness and saving, test": {
+   "all 15": -0.9,
+   "the nine of V19 and D2STGNN": 0.49
+  }
+ },
+ "parts of V19 without information, rise of the validation error": {
+  "42": {
+   "without time of day": 0.65,
+   "without weekday": 0.228,
+   "without the vector of each sensor": 1.638,
+   "all temporal attention even": 0.323,
+   "all spatial attention even": 0.892,
+   "one head switched off: heads with a rise below 0.01": 13,
+   "one head switched off: largest rise": 0.264,
+   "heads": 24
+  },
+  "43": {
+   "without time of day": 0.581,
+   "without weekday": 0.214,
+   "without the vector of each sensor": 1.842,
+   "all temporal attention even": 0.069,
+   "all spatial attention even": 1.444,
+   "one head switched off: heads with a rise below 0.01": 15,
+   "one head switched off: largest rise": 0.223,
+   "heads": 24
+  },
+  "44": {
+   "without time of day": 0.616,
+   "without weekday": 0.228,
+   "without the vector of each sensor": 1.879,
+   "all temporal attention even": 0.076,
+   "all spatial attention even": 1.093,
+   "one head switched off: heads with a rise below 0.01": 15,
+   "one head switched off: largest rise": 0.444,
+   "heads": 24
+  }
+ }
+}
