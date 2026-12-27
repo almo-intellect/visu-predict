@@ -53,6 +53,14 @@ def test_scaler_uses_training_period_only(syn):
     assert np.isclose(data.scaler.mean, vals[:fit_end].astype(np.float32).mean(), atol=1e-3)
 
 
+def test_an_empty_cell_is_a_missing_reading_like_zero(syn, tmp_path):
+    frame = pd.read_csv(os.path.join(syn[0], "SYN.csv"), index_col=0)
+    frame.where(frame != 0).to_csv(tmp_path / "GAPS.csv")
+    zeros, gaps = load_st_benchmark(syn[0], "SYN"), load_st_benchmark(str(tmp_path), "GAPS")
+    assert (frame == 0).any(axis=None) and gaps.scaler.state_dict() == zeros.scaler.state_dict()
+    assert all(torch.equal(gaps.train.t[name], zeros.train.t[name]) for name in ("x", "y"))
+
+
 def test_observed_scaler_leaves_the_missing_readings_out(syn):
     root, vals = syn
     default = load_st_benchmark(root, "SYN")

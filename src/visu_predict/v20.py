@@ -6,11 +6,12 @@ The two networks err in different ways, so the mean of their forecasts is better
 graph and the names of the sensors. With history, V19 also reads the same clock time yesterday and last
 week, and both forecasts are corrected with the last 14 days (:mod:`visu_predict.calibration`)::
 
+    visu-predict forecast METR-LA --readings latest.csv                           # the trained model from Hugging Face
     visu-predict train --model v20 --dataset PEMS-BAY --history-lags 288 2016     # both networks -> runs/<run>/v20.pt
     visu-predict evaluate runs/<run>                                              # scored like any other run
     visu-predict forecast runs/<run> --readings latest.csv                        # the next hour of every sensor
 
-    model = V20.load("runs/<run>")
+    model = V20.from_pretrained("METR-LA")                                        # or V20.load("runs/<run>")
     table = model.forecast(readings)                                              # from pandas to pandas
 
 ``visu-predict combine`` makes such a file from runs that have been trained already.
@@ -44,6 +45,7 @@ from .benchmark import (
 from .calibration import Correction, run_calibrate
 from .d2stgnn import D2STGNN
 from .data import STDataBundle, WindowBatcher, ZScoreScaler, calendar_indices, load_st_benchmark, read_readings
+from .hub import MODELS, trained_model
 from .metrics import format_horizon_table, horizon_metrics
 from .model import build_model
 from .training import (
@@ -89,7 +91,7 @@ class Member:
 class V20:
     """The weighted mean of several networks, normally one V19 and one D2STGNN, half each.
 
-    Make one with :meth:`from_runs` or :meth:`load`. ``sensors`` are the names of the sensors in the order the
+    Get one with :meth:`from_pretrained`, :meth:`load` or :meth:`from_runs`. ``sensors`` are the names of the sensors in the order the
     networks know them, ``adj`` the road graph, ``about`` notes on where the model comes from.
     """
 
@@ -149,6 +151,15 @@ class V20:
         _atomic_save({"format": FORMAT, "about": self.about, "sensors": self.sensors, "steps_per_day": self.steps_per_day,
                       "in_steps": self.in_steps, "out_steps": self.out_steps,
                       "adj": None if self.adj is None else torch.as_tensor(self.adj), "members": members}, path)
+
+    @classmethod
+    def from_pretrained(cls, name: str = "METR-LA", device: str = "cpu") -> "V20":
+        """The best trained model for a benchmark network, ``"METR-LA"`` (Los Angeles) or ``"PEMS-BAY"`` (San Francisco Bay Area),
+        from Hugging Face. It is downloaded once."""
+        if name.upper() not in MODELS:
+            raise ValueError(f"there is no trained model for {name!r}, only for {' and '.join(MODELS)}. For another road network, train one: "
+                             "`visu-predict train --model v20 --dataset NAME`")
+        return cls.load(trained_model(name), device)
 
     @classmethod
     def load(cls, path: str, device: str = "cpu") -> "V20":
@@ -397,7 +408,7 @@ def run_combine(a: argparse.Namespace) -> V20:
 def run_forecast(a: argparse.Namespace) -> pd.DataFrame:
     """Forecast from a CSV of readings (``visu-predict forecast``)."""
     try:
-        table = V20.load(a.model, a.device).forecast(read_readings(a.readings), a.at)
+        table = V20.load(trained_model(a.model), a.device).forecast(read_readings(a.readings), a.at)
     except (ValueError, FileNotFoundError) as e:
         raise SystemExit(str(e)) from e
     if a.out:

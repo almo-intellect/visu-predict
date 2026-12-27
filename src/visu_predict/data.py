@@ -119,11 +119,11 @@ def read_readings(path: str) -> pd.DataFrame:
 
 
 def load_traffic_frame(input_dir: str, dataset_name: str) -> pd.DataFrame:
-    """Read ``<input_dir>/<dataset_name>.csv`` (index = timestamps)."""
+    """Read ``<input_dir>/<dataset_name>.csv`` (index = timestamps). An empty cell is a missing reading, like 0."""
     path = os.path.join(input_dir, f"{dataset_name}.csv")
     if not os.path.exists(path):
         raise FileNotFoundError(f"{path} not found - {DOWNLOAD_HINT}")
-    return read_readings(path)
+    return read_readings(path).fillna(0.0)
 
 
 def load_adjacency(path: str) -> tuple[np.ndarray, list[str]]:

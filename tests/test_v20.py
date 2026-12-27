@@ -10,9 +10,11 @@ import pandas as pd
 import pytest
 import torch
 
-from visu_predict import V20, benchmark, load_st_benchmark
+from visu_predict import V20, STTrainConfig, STTransformer, benchmark, fit, load_st_benchmark
 from visu_predict.cli import main
+from visu_predict.hub import trained_model
 from visu_predict.job_queue import run_queue
+from visu_predict.v20 import Member
 
 STEP, LAGS = pd.Timedelta("30min"), ["48", "336"]          # yesterday and last week
 
@@ -103,6 +105,69 @@ def test_without_history_there_is_no_correction(town, tmp_path):
     assert hour.forecast(readings.iloc[-12:]).shape == (12, 4)
     with pytest.raises(SystemExit, match="choose with --split"):        # the test split may still be unseen
         main(["evaluate", str(root / "runs" / "hour" / "v20.pt"), "--data", str(root), "--device", "cpu"])
+
+
+def test_one_network_without_roads_can_forecast_too(town, tmp_path):
+    readings = town[1]
+    readings.to_csv(tmp_path / "PLAIN.csv")                             # no adj_PLAIN next to it
+    assert main(["train", "--dataset", "PLAIN", "--data", str(tmp_path), "--out", str(tmp_path / "runs"), "--run-name", "alone", "--device", "cpu",
+                 "--precision", "fp32", "--epochs", "1", "--max-train-batches", "2"]) == 0
+    file, out = str(tmp_path / "plain.pt"), str(tmp_path / "next.csv")
+    assert main(["combine", str(tmp_path / "runs" / "alone"), "--data", str(tmp_path), "--out", file, "--device", "cpu"]) == 0
+    assert main(["forecast", file, "--readings", str(tmp_path / "PLAIN.csv"), "--out", out, "--device", "cpu"]) == 0
+    assert pd.read_csv(out, index_col=0).shape == (12, 4)
+
+
+def test_a_network_trained_from_python_becomes_a_file_that_forecasts(town, tmp_path):
+    """The last step of moving a model to another city (docs/architecture.md)."""
+    root, readings = town
+    data = load_st_benchmark(str(root), "TOWN", scaler="observed", batch_size=8)
+    network = STTransformer(num_nodes=4, steps_per_day=48, num_temporal_layers=1, num_spatial_layers=1)
+    fit(network, data, STTrainConfig(max_epochs=1, max_train_batches=2), run_dir=str(tmp_path / "run"), device="cpu")
+    V20([Member("v19", network, data.scaler, "observed")], data.sensor_ids, data.steps_per_day).save(str(tmp_path / "city.pt"))
+    batch = next(iter(data.test.at([data.test.starts[-1]])))
+    with torch.no_grad():
+        made = data.scaler.inverse_transform(network.eval()(batch["x"], batch["tod"], batch["dow"]))[0]
+    table = V20.load(str(tmp_path / "city.pt")).forecast(readings, at=readings.index[-13])
+    np.testing.assert_allclose(table.to_numpy(), made.numpy(), atol=1e-3)
+
+
+def test_a_service_gets_a_forecast_from_untidy_readings(town, model):
+    """The function on the front page: a silent sensor, a missing first row, an hour that comes twice."""
+    readings = town[1].iloc[-model.history_steps - 40:]
+
+    def next_hour(table):
+        table = table.where(table > 0).resample("30min").mean().rename(columns=str)
+        return model.forecast(table.reindex(columns=model.sensors))
+
+    same(next_hour(readings), model.forecast(readings), 1e-6)
+    untidy = pd.concat([readings.iloc[1:-20], readings.iloc[-24:-20], readings.iloc[-20:]]).drop(columns="b1")
+    assert next_hour(untidy).shape == (12, 4) and np.isfinite(next_hour(untidy).to_numpy()).all()
+
+
+def test_a_trained_model_is_found_by_its_name(town, model, tmp_path, monkeypatch, capsys):
+    root, readings = town
+    published, asked = V20.load(str(root / "runs" / "town")), []
+    published.about["no_test"] = True               # like the files on Hugging Face, which were scored after the choice
+    published.save(str(tmp_path / "published.pt"))
+
+    def download(repo, file, revision):
+        asked.append((repo, file, revision))
+        return str(tmp_path / "published.pt")
+
+    monkeypatch.setattr("huggingface_hub.hf_hub_download", download)
+    monkeypatch.chdir(tmp_path)
+    same(V20.from_pretrained("PEMS-BAY").forecast(readings), model.forecast(readings), 1e-6)
+    (tmp_path / "METR-LA").mkdir()                  # a folder with data only does not hide the model
+    assert main(["forecast", "metr-la", "--readings", str(root / "TOWN.csv"), "--out", "next.csv", "--device", "cpu"]) == 0
+    same(pd.read_csv("next.csv", index_col=0, parse_dates=True), model.forecast(readings), 0.006)
+    assert main(["evaluate", "METR-LA", "--data", str(root), "--dataset", "TOWN", "--device", "cpu"]) == 0
+    assert "TOWN test | published.pt (V20)" in capsys.readouterr().out
+    assert asked == [("almointellect/visu-predict", f"{name}/v20.pt", "v20") for name in ("PEMS-BAY", "METR-LA", "METR-LA")]
+    shutil.copytree(root / "runs" / "town", tmp_path / "METR-LA", dirs_exist_ok=True)       # a run of that name on this computer goes first
+    assert trained_model("METR-LA") == "METR-LA" and len(asked) == 3
+    with pytest.raises(ValueError, match="no trained model for 'TOWN', only for METR-LA and PEMS-BAY"):
+        V20.from_pretrained("TOWN")
 
 
 def test_a_new_run_in_the_same_folder_starts_from_nothing(town, monkeypatch):

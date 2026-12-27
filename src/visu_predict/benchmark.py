@@ -283,8 +283,12 @@ def report_scores(a: argparse.Namespace, dataset: str, run: str, split: str, met
 def run_evaluate(a: argparse.Namespace) -> dict:
     """Re-score a trained run (or checkpoint) on the test or validation split. ``--record`` adds
     the metrics to its results.json, unless they are there already."""
+    from .hub import trained_model
     from .v20 import is_v20, run_evaluate_v20
 
+    name, a.run = a.run, trained_model(a.run)
+    if a.run != name:                       # a published model: its test errors are on its page already
+        a.split = a.split or "test"
     if is_v20(a.run):
         return run_evaluate_v20(a)
     ckpt = a.run if a.run.endswith((".pt", ".pth")) else os.path.join(a.run, "best.pt")

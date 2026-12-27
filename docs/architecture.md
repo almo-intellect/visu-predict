@@ -267,15 +267,23 @@ visu-predict ensemble runs/<run1> runs/<run2>
 
 All weights except the sensor-specific embeddings are shared across sensors. A model
 trained on a large network can therefore be moved to a new one, for example a city with
-little history:
+little history. The model to start from is on Hugging Face:
+
+```bash
+hf download almointellect/visu-predict --include "runs/PEMS-BAY_v19_s42/*" --local-dir .
+```
 
 ```python
-from visu_predict import load_checkpoint, load_st_benchmark, fit, STTrainConfig
+from visu_predict import V20, STTrainConfig, fit, load_checkpoint, load_st_benchmark
+from visu_predict.v20 import Member
 
 model, _, _ = load_checkpoint("runs/PEMS-BAY_v19_s42/best.pt")
 target = load_st_benchmark("data", "MYCITY", scaler="observed", device="cuda")
 model.adapt_to_graph(target.num_nodes, adj=target.adj)
 fit(model, target, STTrainConfig(lr=3e-4, milestones=(60, 90)), run_dir="runs/mycity_transfer", device="cuda")
+
+# one file for `visu-predict forecast mycity.pt --readings latest.csv`
+V20([Member("v19", model, target.scaler, "observed")], target.sensor_ids, target.steps_per_day).save("mycity.pt")
 ```
 
 `adapt_to_graph` re-initialises the node and adaptive embeddings, and the two sensor embeddings
