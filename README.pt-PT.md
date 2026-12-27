@@ -5,26 +5,119 @@
 [![CI](https://github.com/almo-intellect/visu-predict/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/almo-intellect/visu-predict/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg)](https://www.python.org/downloads/)
 [![Licença: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Abrir no Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/almo-intellect/visu-predict/blob/main/notebooks/benchmark_colab.ipynb)
+[![Abrir no Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/almo-intellect/visu-predict/blob/main/notebooks/quickstart_colab.ipynb)
 [![Modelos no Hugging Face](https://img.shields.io/badge/Hugging%20Face-modelos-FFD21E?logo=huggingface)](https://huggingface.co/almointellect/visu-predict)
 [![Demonstração no Hugging Face](https://img.shields.io/badge/Hugging%20Face-demo-FFD21E?logo=huggingface)](https://huggingface.co/spaces/almointellect/visu-predict-demo)
 
 **Previsão de tráfego para redes de sensores rodoviários.** O VISU Predict lê a última hora
 de leituras de cada sensor (12 passos de 5 minutos) e prevê a hora seguinte para todos ao
-mesmo tempo. O modelo é o V20: duas redes que funcionam como uma só, um Transformer
-espácio-temporal (V19) e uma rede que segue o grafo da rede viária (D2STGNN).
+mesmo tempo. O melhor modelo é o **V20**: duas redes que funcionam como uma só, um
+Transformer espácio-temporal (V19) e uma rede que segue o grafo da rede viária (D2STGNN).
 
-O repositório inclui:
+| Objetivo | Onde |
+|---|---|
+| **usar o melhor modelo** | [três linhas de Python ou um comando](#usar-o-melhor-modelo) |
+| **treiná-lo numa rede viária própria** | [dois ficheiros e dois comandos](#treinar-na-sua-rede-viária) |
+| experimentar sem instalar nada | a [demonstração](https://huggingface.co/spaces/almointellect/visu-predict-demo) no browser ou o [início rápido no Colab](https://colab.research.google.com/github/almo-intellect/visu-predict/blob/main/notebooks/quickstart_colab.ipynb) (em inglês) |
+| integrar as redes noutro código | [as redes como módulos PyTorch](#as-redes-no-seu-código) |
+| comparar com outros modelos | [resultados](#resultados-em-resumo), [tabela classificativa](#tabela-classificativa), [todos os números](docs/results.md) (em inglês) |
 
-- **Um comando** para treinar o V20, outro para o avaliar e outro para prever com ele.
-- **O protocolo padrão do METR-LA / PEMS-BAY**, para que os resultados se comparem
-  diretamente com os publicados.
-- **As ferramentas para os reproduzir:** transferência dos dados, receitas de treino,
-  estatísticas entre sementes e ensembles.
+## Usar o melhor modelo
 
-**No Hugging Face:** o [V20 pronto a usar](https://huggingface.co/almointellect/visu-predict), com os treinos do V19 e do D2STGNN
-que deram os resultados abaixo, e uma [demonstração](https://huggingface.co/spaces/almointellect/visu-predict-demo) no browser, com um dia
-de tráfego em Los Angeles.
+```bash
+pip install "visu-predict @ git+https://github.com/almo-intellect/visu-predict"
+```
+
+```python
+import pandas as pd
+from visu_predict import V20
+
+model = V20.from_pretrained("METR-LA")       # Los Angeles; "PEMS-BAY" é a área da baía de São Francisco
+readings = pd.read_csv("leituras.csv", index_col=0, parse_dates=True)
+table = model.forecast(readings)             # a próxima hora de cada sensor, em passos de 5 minutos
+```
+
+O modelo vem do [Hugging Face](https://huggingface.co/almointellect/visu-predict) (7 MB; PEMS-BAY, 19 MB) e só é transferido uma vez.
+Uma previsão demora cerca de 0,1 segundos num processador comum. O mesmo num comando:
+
+```bash
+visu-predict forecast METR-LA --readings leituras.csv --out proxima_hora.csv
+```
+
+- **Leituras:** uma tabela com uma linha por cada cinco minutos (hora local na primeira coluna) e uma coluna por sensor, em mph. `0`,
+  uma célula vazia ou uma linha em falta significam "sem leitura". O METR-LA precisa da última hora, o PEMS-BAY dos últimos 15 dias.
+- **Sem leituras à mão?** `visu-predict download --datasets METR-LA` transfere quatro meses. Depois é possível prever a partir de
+  qualquer momento com `--readings data/METR-LA.csv --at "2012-06-20 17:00"`; em Python, `model.forecast(readings, at="2012-06-20 17:00")`.
+- **Outros sensores** precisam de um treino próprio, porque as redes aprendem como é cada sensor. É o tema da secção seguinte.
+
+## Treinar na sua rede viária
+
+Ponha dois ficheiros em `data/`:
+
+| Ficheiro | Conteúdo |
+|---|---|
+| `MINHACIDADE.csv` | as suas leituras: datas e horas na primeira coluna, depois uma coluna por sensor. Convém ter alguns meses |
+| `adj_MINHACIDADE.npy` | o grafo da rede viária, [feito a partir de uma tabela de distâncias por estrada](DATA.md#making-the-road-graph) |
+
+```bash
+visu-predict train --dataset MINHACIDADE --model v20                                      # as duas redes, treinadas e testadas
+visu-predict forecast runs/<nome-do-treino> --readings leituras.csv --out proxima_hora.csv     # ou V20.load("runs/<nome-do-treino>")
+```
+
+- **Há pelo menos 15 dias de leituras antes de cada previsão?** Acrescente `--history-lags 288 2016` (um dia e uma semana em passos de
+  cinco minutos). O V20 passa a ler também o dia e a semana anteriores e corrige as previsões com os últimos 14 dias. Isso ajudou no
+  PEMS-BAY e não no METR-LA; compare as duas formas nos seus dados de validação (`--no-test`).
+- **Sem grafo da rede viária?** Omita `--model v20`. Assim treina-se só o V19, que não precisa dele.
+- **É bom?** `visu-predict baselines --dataset MINHACIDADE` dá os erros de dois métodos simples no mesmo período de teste.
+- **Só há poucas semanas de leituras?** Compensa partir de um modelo de uma rede grande: num
+  [ensaio com a Cidade do Cabo](docs/results.md#in-another-city-cape-town-and-maputo), o erro baixou 15% com uma semana e 4% com duas.
+  Os passos estão em [transferência para outra rede](docs/architecture.md#transfer-to-another-network).
+- **Tempo e equipamento.** Um treino completo precisa de GPU: numa A100 ou L4, entre uma e algumas horas para o V19 e cerca do dobro para o
+  V20, com o tamanho do METR-LA. Se for preciso, instale primeiro uma versão do PyTorch com CUDA
+  ([pytorch.org](https://pytorch.org/get-started/locally/)) e, nessas placas, acrescente `--precision bf16`. Sem GPU, o
+  [notebook do benchmark](notebooks/benchmark_colab.ipynb) treina no Colab. Evite `--compile` por agora: com algumas versões do PyTorch,
+  [estraga o treino](docs/architecture.md#training-with---compile).
+
+Os formatos dos ficheiros, a meteorologia e os feriados estão em [DATA.md](DATA.md) (em inglês). Para a meteorologia, indique a
+localização da rede: `visu-predict weather --datasets MINHACIDADE --lat -25.97 --lon 32.57 --tz Africa/Maputo`.
+
+## Resultados em resumo
+
+MAE de teste em mph a 15 / 30 / 60 minutos (quanto menor, melhor), médias de treinos com sementes (seeds)
+diferentes: três no V20 e no D2STGNN; no V19, cinco no METR-LA e três no PEMS-BAY.
+
+| Modelo | METR-LA | PEMS-BAY |
+|---|---|---|
+| **V20** | **2,55 / 2,88 / 3,28** | **1,25 / 1,55 / 1,82** |
+| **V20 com histórico** (ontem, semana anterior, últimos 14 dias) | | **1,23 / 1,50 / 1,73** |
+| V19 sozinho | 2,64 / 2,95 / 3,33 | 1,30 / 1,60 / 1,87 |
+| V19 sozinho, com histórico | | 1,27 / 1,53 / 1,75 |
+| D2STGNN sozinho, treinado aqui | 2,56 / 2,91 / 3,35 | 1,26 / 1,57 / 1,86 |
+| D2STGNN (VLDB 2022) | 2,56 / 2,90 / 3,35 | 1,24 / 1,55 / 1,85 |
+| STAEformer (CIKM 2023) | 2,65 / 2,97 / 3,34 | 1,31 / 1,62 / 1,88 |
+| Graph WaveNet (IJCAI 2019) | 2,69 / 3,07 / 3,53 | 1,30 / 1,63 / 1,95 |
+| DCRNN (ICLR 2018) | 2,77 / 3,15 / 3,60 | 1,38 / 1,74 / 2,07 |
+| V18 (modelo VISU anterior) | 3,64 / 3,79 / 4,11 | 2,15 / 2,24 / 2,39 |
+| Repetir a última leitura | 4,02 / 5,09 / 6,80 | 1,59 / 2,17 / 3,04 |
+
+- **Face ao V18:** o erro médio do V20 é 25% menor no METR-LA e 34% menor no PEMS-BAY, com cerca de dois terços dos
+  parâmetros.
+- **Face à literatura:** na média dos três erros, o V20 fica à frente de 23 dos 24 modelos individuais revistos por pares
+  e comparáveis no METR-LA, onde o Traffic Transformer (2020) tem um valor menor, e com histórico à frente de todos os 34
+  no PEMS-BAY. Como é a média de duas redes, não conta numa classificação de modelos individuais. Nessa, o V19 sozinho
+  partilha o 9.º lugar no METR-LA.
+- **Sem histórico,** a média de dois treinos do D2STGNN tem um erro médio
+  [igual ou inferior](docs/results.md#which-models-to-average) ao do par do V20.
+- **No Hugging Face:** [os modelos treinados](https://huggingface.co/almointellect/visu-predict), um ficheiro por rede viária, e os 17
+  treinos por trás destes números.
+- **Treinado de novo em dezembro de 2026.** Para o V19, a versão 0.2.0 indicava 2,70 / 3,01 / 3,38 e
+  1,35 / 1,65 / 1,90, porque o `--compile` tinha
+  [estragado o treino](docs/architecture.md#training-with---compile).
+
+As tabelas completas (RMSE, MAPE, dispersão entre sementes), a comparação com os modelos
+publicados, a classificação e as ablações estão em **[docs/results.md](docs/results.md)** (em inglês). A
+comparação do V19 com o estado da arte, e o que se tentou para o melhorar, está no
+[estudo de dezembro de 2026](docs/research/2026-12-v19-vs-sota/README.md) (em inglês).
 
 ## Como funciona
 
@@ -96,42 +189,6 @@ O treino segue o protocolo padrão: divisão cronológica 70/10/20, MAE com más
 velocidades originais e janelas de teste iguais às da literatura. Detalhes em
 [docs/architecture.md](docs/architecture.md) (em inglês).
 
-## Resultados em resumo
-
-MAE de teste em mph a 15 / 30 / 60 minutos (quanto menor, melhor), médias de treinos com sementes (seeds)
-diferentes: três no V20 e no D2STGNN; no V19, cinco no METR-LA e três no PEMS-BAY.
-
-| Modelo | METR-LA | PEMS-BAY |
-|---|---|---|
-| **V20** | **2,55 / 2,88 / 3,28** | **1,25 / 1,55 / 1,82** |
-| **V20 com histórico** (ontem, semana anterior, últimos 14 dias) | | **1,23 / 1,50 / 1,73** |
-| V19 sozinho | 2,64 / 2,95 / 3,33 | 1,30 / 1,60 / 1,87 |
-| V19 sozinho, com histórico | | 1,27 / 1,53 / 1,75 |
-| D2STGNN sozinho, treinado aqui | 2,56 / 2,91 / 3,35 | 1,26 / 1,57 / 1,86 |
-| D2STGNN (VLDB 2022) | 2,56 / 2,90 / 3,35 | 1,24 / 1,55 / 1,85 |
-| STAEformer (CIKM 2023) | 2,65 / 2,97 / 3,34 | 1,31 / 1,62 / 1,88 |
-| Graph WaveNet (IJCAI 2019) | 2,69 / 3,07 / 3,53 | 1,30 / 1,63 / 1,95 |
-| DCRNN (ICLR 2018) | 2,77 / 3,15 / 3,60 | 1,38 / 1,74 / 2,07 |
-| V18 (modelo VISU anterior) | 3,64 / 3,79 / 4,11 | 2,15 / 2,24 / 2,39 |
-| Repetir a última leitura | 4,02 / 5,09 / 6,80 | 1,59 / 2,17 / 3,04 |
-
-- **Face ao V18:** o erro médio do V20 é 25% menor no METR-LA e 34% menor no PEMS-BAY, com cerca de dois terços dos
-  parâmetros.
-- **Face à literatura:** na média dos três erros, o V20 fica à frente de 23 dos 24 modelos individuais revistos por pares
-  e comparáveis no METR-LA, onde o Traffic Transformer (2020) tem um valor menor, e com histórico à frente de todos os 34
-  no PEMS-BAY. Como é a média de duas redes, não conta numa classificação de modelos individuais. Nessa, o V19 sozinho
-  partilha o 9.º lugar no METR-LA.
-- **Sem histórico,** a média de dois treinos do D2STGNN tem um erro médio
-  [igual ou inferior](docs/results.md#which-models-to-average) ao do par do V20.
-- **Treinado de novo em dezembro de 2026.** Para o V19, a versão 0.2.0 indicava 2,70 / 3,01 / 3,38 e
-  1,35 / 1,65 / 1,90, porque o `--compile` tinha
-  [estragado o treino](docs/architecture.md#training-with---compile).
-
-As tabelas completas (RMSE, MAPE, dispersão entre sementes), a comparação com os modelos
-publicados, a classificação e as ablações estão em **[docs/results.md](docs/results.md)** (em inglês). A
-comparação do V19 com o estado da arte, e o que se tentou para o melhorar, está no
-[estudo de dezembro de 2026](docs/research/2026-12-v19-vs-sota/README.md) (em inglês).
-
 ## Tabela classificativa
 
 Os melhores modelos publicados em cada conjunto de dados (lugares 1 a 10), e o lugar do V20 e do V19 entre eles. MAE de teste em mph (quanto
@@ -185,38 +242,46 @@ menor, melhor), por ordem da média dos três erros. Situação em dezembro de 2
 - **As pequenas diferenças dizem pouco.** Uma ou duas centésimas de mph separam muitos vizinhos. Quando outra equipa volta a
   treinar o mesmo modelo, o resultado varia muitas vezes mais do que isso.
 
-## Início rápido
+## As redes no seu código
 
-```bash
-pip install "visu-predict @ git+https://github.com/almo-intellect/visu-predict"
+`V20.from_pretrained` dá as duas redes como módulos PyTorch comuns, cada uma com a sua normalização:
 
-visu-predict download                                 # METR-LA + PEMS-BAY (160 MB) para ./data
-visu-predict train --dataset METR-LA --model v20      # treina e testa o V20; tudo em ./runs/<nome-do-treino>/
-visu-predict forecast runs/<nome-do-treino> --readings data/METR-LA.csv --out proxima_hora.csv
+```python
+import torch
+from visu_predict import V20
+
+v19, d2stgnn = V20.from_pretrained("METR-LA").members
+
+speeds = torch.full((1, 12, 207), 60.0)             # (janelas, passos, sensores) em mph; 0 = sem leitura
+slot = torch.arange(96, 108)[None]                  # intervalo de cinco minutos do dia: 96 é 08:00
+weekday = torch.zeros(1, 12, dtype=torch.long)      # 0 é segunda-feira
+
+with torch.no_grad():
+    parts = [m.scaler.inverse_transform(m.network(m.scaler.transform(speeds)[..., None], slot, weekday)) for m in (v19, d2stgnn)]
+forecast = sum(parts) / 2                           # (1, 12, 207): a próxima hora. Esta média é o V20
 ```
 
-O último comando prevê a hora que se segue à última linha de uma tabela de leituras; com `--at "2012-06-20 17:00"`, parte
-de uma hora anterior. No PEMS-BAY, treine com `--history-lags 288 2016`. Sem `--model v20`, o `train` treina só o V19.
+Para as integrar noutro projeto bastam dois ficheiros: [`model.py`](src/visu_predict/model.py) (V19, `STTransformer`) e
+[`d2stgnn.py`](src/visu_predict/d2stgnn.py) (`D2STGNN`). Só precisam do PyTorch e do NumPy. O código tem licença MIT.
 
-- **GPU.** O treino usa a GPU automaticamente. Se for preciso, instale primeiro uma versão
-  do PyTorch com CUDA (ver [pytorch.org](https://pytorch.org/get-started/locally/)). Numa
-  A100 ou L4, acrescente `--precision bf16` para treinar mais depressa. Evite `--compile` por
-  agora: com algumas versões do PyTorch, [estraga o treino](docs/architecture.md#training-with---compile).
-- **CPU.** Chega para os testes e para experimentar, mas um treino completo precisa de GPU
-  (o V19 entre uma e algumas horas, o V20 cerca do dobro).
-- **Sem GPU local?** Use o [notebook do Colab](notebooks/benchmark_colab.ipynb).
+O treino a partir do Python, uma rede de cada vez:
 
-Cada treino escreve em `runs/<nome-do-treino>/`:
+```python
+import torch
+from visu_predict import STTrainConfig, STTransformer, fit, load_checkpoint, load_st_benchmark
 
-| Ficheiro | Conteúdo |
-|---|---|
-| `results.json` | MAE / RMSE / MAPE de validação e de teste por horizonte, opções de treino, tempos |
-| `train_log.txt`, `history.json` | registo por época (gravado a cada época, para poder ser acompanhado no Google Drive) |
-| `v20.pt` | com `--model v20`: o modelo completo num só ficheiro. Os dois treinos ficam em `v19/` e `d2stgnn/` |
-| `best.pt` | melhores pesos de uma rede, autossuficiente (inclui a configuração do modelo e a normalização) |
-| `last.pt` | estado completo do treino, usado por `--resume` |
-| `val_predictions.npz`, `test_predictions.npz` | com `--save-predictions`; necessários para `visu-predict ensemble` |
-| `correction.pt`, `correction.json` | escritos por `visu-predict calibrate` |
+data = load_st_benchmark("data", "METR-LA", batch_size=16, device="cuda")
+model = STTransformer(num_nodes=data.num_nodes, steps_per_day=data.steps_per_day)
+results = fit(model, data, STTrainConfig(max_epochs=200, precision="bf16"),
+              run_dir="runs/metr-la", device="cuda")
+print(results["test"]["h12"])          # MAE / RMSE / MAPE a 60 minutos
+
+# mais tarde: reconstruir o modelo treinado e prever um lote
+model, scaler, _ = load_checkpoint("runs/metr-la/best.pt", device="cuda")
+batch = next(iter(data.test))          # x: (B, 12, N, 1) leituras normalizadas; tod / dow: índices de calendário
+with torch.no_grad():
+    forecast = scaler.inverse_transform(model(batch["x"], batch["tod"], batch["dow"]))   # (B, 12, N) mph
+```
 
 ## Comandos
 
@@ -225,7 +290,7 @@ Cada treino escreve em `runs/<nome-do-treino>/`:
 | `visu-predict download` | Transfere os ficheiros do METR-LA / PEMS-BAY ([DATA.md](DATA.md)) |
 | `visu-predict baselines --dataset D` | Avalia as referências ingénuas (repetir a última leitura, média histórica) |
 | `visu-predict train --dataset D --model v20` | Treina o V20 e mostra as métricas de teste (sem `--model`: só o V19) |
-| `visu-predict forecast runs/<treino> --readings F.csv` | Prevê com um V20 a próxima hora de cada sensor |
+| `visu-predict forecast METR-LA --readings F.csv` | Prevê a próxima hora de cada sensor, com o modelo treinado ou com um treino seu |
 | `visu-predict combine runs/a runs/b` | Faz um V20 a partir de um V19 e de um D2STGNN já treinados |
 | `visu-predict evaluate runs/<treino>` | Volta a avaliar um treino e, se pedido, guarda as previsões |
 | `visu-predict calibrate runs/<treino>` | Corrige as previsões de um treino com uma pequena rede ajustada aos dados de treino |
@@ -248,57 +313,17 @@ Todos os comandos têm `--help`. Opções frequentes do `train`:
 | `--epochs`, `--lr` | altera a receita de treino |
 | `--no-test` | avalia só na validação, para [não tocar no teste](docs/architecture.md#choosing-on-validation-scoring-test-once) enquanto se comparam variantes |
 
-## Os seus próprios dados
+Cada treino escreve em `runs/<nome-do-treino>/`:
 
-Ponha `MINHACIDADE.csv` (primeira coluna: datas e horas; depois uma coluna por sensor) em
-`data/` e corra:
-
-```bash
-visu-predict baselines --dataset MINHACIDADE
-visu-predict train --dataset MINHACIDADE --model v20      # ou sem --model v20, se não houver grafo da rede viária
-```
-
-As leituras iguais a `0` contam como em falta. O V20 precisa do grafo da rede viária, na forma de uma matriz de
-adjacência (`adj_MINHACIDADE.pkl` / `.npy`); o V19 sozinho não. Para juntar
-meteorologia, indique a localização da rede:
-`visu-predict weather --datasets MINHACIDADE --lat -25.97 --lon 32.57 --tz Africa/Maputo`.
-
-Com poucas semanas de leituras, compensa partir de um modelo de uma rede grande: num
-[ensaio com a Cidade do Cabo](docs/results.md#in-another-city-cape-town-and-maputo), o erro baixou
-15% com uma semana e 4% com duas. Os passos estão em
-[transferência para outra rede](docs/architecture.md#transfer-to-another-network). Os
-formatos dos ficheiros estão em [DATA.md](DATA.md).
-
-## API em Python
-
-```python
-import pandas as pd
-from visu_predict import V20
-
-model = V20.load("runs/<nome-do-treino>", device="cuda")                 # ou o caminho de um v20.pt
-readings = pd.read_csv("leituras.csv", index_col=0, parse_dates=True)    # uma linha por 5 minutos, uma coluna por sensor
-table = model.forecast(readings)                                         # os próximos 12 passos, na mesma forma
-```
-
-Basta uma hora de leituras; com histórico, são precisos os últimos 15 dias. As redes também podem ser treinadas e
-usadas uma a uma:
-
-```python
-import torch
-from visu_predict import STTrainConfig, STTransformer, fit, load_checkpoint, load_st_benchmark
-
-data = load_st_benchmark("data", "METR-LA", batch_size=16, device="cuda")
-model = STTransformer(num_nodes=data.num_nodes, steps_per_day=data.steps_per_day)
-results = fit(model, data, STTrainConfig(max_epochs=200, precision="bf16"),
-              run_dir="runs/metr-la", device="cuda")
-print(results["test"]["h12"])          # MAE / RMSE / MAPE a 60 minutos
-
-# mais tarde: reconstruir o modelo treinado e prever um lote
-model, scaler, _ = load_checkpoint("runs/metr-la/best.pt", device="cuda")
-batch = next(iter(data.test))          # x: (B, 12, N, 1) leituras normalizadas; tod / dow: índices de calendário
-with torch.no_grad():
-    forecast = scaler.inverse_transform(model(batch["x"], batch["tod"], batch["dow"]))   # (B, 12, N) mph
-```
+| Ficheiro | Conteúdo |
+|---|---|
+| `results.json` | MAE / RMSE / MAPE de validação e de teste por horizonte, opções de treino, tempos |
+| `train_log.txt`, `history.json` | registo por época (gravado a cada época, para poder ser acompanhado no Google Drive) |
+| `v20.pt` | com `--model v20`: o modelo completo num só ficheiro. Os dois treinos ficam em `v19/` e `d2stgnn/` |
+| `best.pt` | melhores pesos de uma rede, autossuficiente (inclui a configuração do modelo e a normalização) |
+| `last.pt` | estado completo do treino, usado por `--resume` |
+| `val_predictions.npz`, `test_predictions.npz` | com `--save-predictions`; necessários para `visu-predict ensemble` |
+| `correction.pt`, `correction.json` | escritos por `visu-predict calibrate` |
 
 ## Reproduzir os resultados publicados
 
@@ -322,6 +347,7 @@ src/visu_predict/
 ├── model.py         # STTransformer (+ informação da rede viária, transferência para outras redes)
 ├── d2stgnn.py       # D2STGNN, a segunda rede
 ├── v20.py           # V20: as duas redes num só modelo
+├── hub.py           # os modelos treinados no Hugging Face, pelo nome
 ├── training.py      # ciclo de treino, paragem antecipada, checkpoints, avaliação, referências
 ├── metrics.py       # MAE / RMSE / MAPE com máscara, por horizonte
 ├── benchmark.py     # comandos train / baselines / evaluate
@@ -332,8 +358,9 @@ src/visu_predict/
 ├── download.py      # transferência dos dados
 ├── cli.py           # comando `visu-predict`
 └── legacy/          # TrafficTransformer V18 (pip install "visu-predict[legacy]")
+DATA.md                   # formatos dos ficheiros, grafo da rede viária, dados próprios
 configs/                  # v19_runs.json: os treinos por trás de docs/results.md; paper_runs.json: os da 0.2.0
-notebooks/                # notebook do Colab
+notebooks/                # início rápido e benchmark, para o Colab
 results/                  # métricas dos treinos publicados
 tools/                    # verificação do treino compilado em treinos já terminados
 docs/                     # resultados, arquitetura e estudos

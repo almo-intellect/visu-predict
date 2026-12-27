@@ -1,10 +1,11 @@
 """
 Command-line interface: ``visu-predict <command> [options]`` (or ``python -m visu_predict``).
 
+    visu-predict forecast METR-LA --readings x.csv     # the next hour of every sensor, with the trained model from Hugging Face
     visu-predict download                              # METR-LA + PEMS-BAY into ./data
     visu-predict baselines --dataset METR-LA           # persistence / historical average
     visu-predict train --dataset METR-LA --model v20   # train + test V20, a V19 and a D2STGNN in one model
-    visu-predict forecast runs/<run> --readings x.csv  # the next hour of every sensor, with a V20
+    visu-predict forecast runs/<run> --readings x.csv  # the same with a V20 of your own
     visu-predict train --dataset METR-LA               # one network: V19 (or --model d2stgnn)
     visu-predict combine runs/<V19> runs/<D2STGNN>     # make a V20 from trained runs
     visu-predict evaluate runs/<run>                   # re-score a trained run
@@ -22,6 +23,7 @@ import sys
 from . import __version__
 
 EPILOG = """examples:
+  visu-predict forecast METR-LA --readings latest.csv --out next_hour.csv
   visu-predict download --dest data
   visu-predict baselines --dataset METR-LA
   visu-predict train --dataset METR-LA --model v20 --precision bf16
@@ -189,7 +191,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=cmd_combine)
 
     p = command("forecast", "forecast the next steps of every sensor from the latest readings, with a V20")
-    p.add_argument("model", help="a V20 file, or the folder of a V20 run")
+    p.add_argument("model", help="METR-LA or PEMS-BAY for the trained model from Hugging Face (downloaded once), or a V20 file, or the "
+                                 "folder of a V20 run")
     p.add_argument("--readings", required=True, metavar="CSV",
                    help="table like the training data: local time in the first column, one column per sensor, 0 or empty = "
                         "missing. One hour is enough, a V20 with history needs the last 15 days")
@@ -200,7 +203,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=cmd_forecast)
 
     p = command("evaluate", "re-score a trained run on the test or validation split")
-    p.add_argument("run", help="run folder (uses its best.pt or v20.pt) or a checkpoint file")
+    p.add_argument("run", help="run folder (uses its best.pt or v20.pt), a checkpoint file, or METR-LA or PEMS-BAY for the trained "
+                               "model from Hugging Face")
     p.add_argument("--data", "--data-dir", dest="data_dir", default="data", help="folder with the input files")
     p.add_argument("--dataset", default=None, help="override the dataset recorded in the run")
     p.add_argument("--device", default=None, help="cuda, cpu, ... (default: cuda if available)")

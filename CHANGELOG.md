@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **The trained models by name.** `V20.from_pretrained("METR-LA")` and `visu-predict forecast METR-LA --readings F.csv` fetch the best
+  model from [Hugging Face](https://huggingface.co/almointellect/visu-predict) and keep it; `evaluate METR-LA` scores it. Also for
+  PEMS-BAY. The package `huggingface_hub` is now installed along.
+- **[Quick start for Colab](notebooks/quickstart_colab.ipynb):** the trained model, a forecast and what happened, in two minutes and
+  without a GPU.
+- **How to make a road graph** for your own sensors from a table of driving distances ([DATA.md](DATA.md#making-the-road-graph)).
 - **[Measurements inside the networks](docs/research/2026-12-v19-vs-sota/inside/README.md)** on METR-LA: which sensors move a forecast,
   which parts of V19 matter, and how alike two trainings are. With maps, logs and scripts.
 - The errors of the averages of two networks for every pair of trainings
@@ -18,6 +24,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   settings. Where it arises, what D2STGNN relies on, and the same look inside the networks for PEMS-BAY. Days of history do not
   help on METR-LA as input. The plan was published before the runs. [Data and
   scripts](docs/research/2026-12-v19-vs-sota/stage_j/README.md).
+
+### Changed
+- **The front page starts with using the model** and training it on another road network; results and architecture follow.
+- **On Hugging Face,** the two models to use are now `METR-LA/v20.pt` and `PEMS-BAY/v20.pt`, and all trainings lie in `runs/`. The former
+  layout is kept there as revision `v0.3.1`.
 
 ### Fixed
 - **Leaderboard.** Reviewed models were missing: Traffic Transformer (2020) and AutoSTS (2022) are now 1st and 2nd on METR-LA,

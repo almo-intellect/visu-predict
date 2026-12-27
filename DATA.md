@@ -44,6 +44,44 @@ For a dataset called `NAME`, the commands look in the data folder (`--data`, def
 Readings equal to `0` mean "missing" (sensor faults). They stay in the data, are never
 used as targets, and are left out of every metric, as in the published protocol.
 
+### Making the road graph
+
+V20 needs to know which sensors are close to each other along the roads. Write down the driving distance from every sensor to the next
+ones downstream, in `roads.csv`, with one row per direction of travel:
+
+```
+from,to,metres
+S1,S2,850
+S2,S3,1200
+S3,S2,1450
+```
+
+This turns it into `adj_MYCITY.npy`. It adds up the distances along the way, so sensors that are not next to each other are covered, too:
+
+```python
+import numpy as np
+import pandas as pd
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import dijkstra
+
+REACH = 5000                    # metres: sensors farther apart than this have nothing to do with each other
+
+sensors = pd.read_csv("data/MYCITY.csv", index_col=0, nrows=0).columns
+place = {name: i for i, name in enumerate(sensors)}
+roads = pd.read_csv("roads.csv", dtype={"from": str, "to": str})
+
+links = coo_matrix((roads["metres"], (roads["from"].map(place), roads["to"].map(place))), shape=(len(sensors), len(sensors)))
+metres = dijkstra(links.tocsr())                    # from every sensor to every other one
+adj = 0.1 ** ((metres / REACH) ** 2)                # 1 at the same place, 0.1 at the end of the reach
+adj[metres > REACH] = 0
+np.save("data/adj_MYCITY.npy", adj.astype(np.float32))
+print("neighbours per sensor:", (adj > 0).sum() / len(sensors) - 1)
+```
+
+Choose `REACH` so that a sensor has about seven neighbours, as in METR-LA and PEMS-BAY (7.3 in both, and the weights fall with the distance
+along the same kind of curve). Between sensors in a city this may be one kilometre, on a motorway five or more. Without such a
+table, V19 alone does without the graph (`visu-predict train --dataset MYCITY`).
+
 ## Weather
 
 ```bash
@@ -75,12 +113,12 @@ Weather does not improve the benchmark scores, even with correct data. See
 
 ## Your own sensor network
 
-1. Write `data/MYCITY.csv` in the format above (and optionally `adj_MYCITY.pkl`).
+1. Write `data/MYCITY.csv` in the format above, and for V20 also the [road graph](#making-the-road-graph).
 2. Check the data and get reference scores:
    ```bash
    visu-predict baselines --dataset MYCITY
    ```
-3. Train V20, or V19 alone if there is no adjacency matrix, and forecast:
+3. Train V20, or V19 alone if there is no road graph, and forecast:
    ```bash
    visu-predict train --dataset MYCITY --model v20
    visu-predict train --dataset MYCITY

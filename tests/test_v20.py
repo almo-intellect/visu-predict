@@ -12,6 +12,7 @@ import torch
 
 from visu_predict import V20, benchmark, load_st_benchmark
 from visu_predict.cli import main
+from visu_predict.hub import trained_model
 from visu_predict.job_queue import run_queue
 
 STEP, LAGS = pd.Timedelta("30min"), ["48", "336"]          # yesterday and last week
@@ -103,6 +104,28 @@ def test_without_history_there_is_no_correction(town, tmp_path):
     assert hour.forecast(readings.iloc[-12:]).shape == (12, 4)
     with pytest.raises(SystemExit, match="choose with --split"):        # the test split may still be unseen
         main(["evaluate", str(root / "runs" / "hour" / "v20.pt"), "--data", str(root), "--device", "cpu"])
+
+
+def test_a_trained_model_is_found_by_its_name(town, model, tmp_path, monkeypatch, capsys):
+    root, readings = town
+    asked = []
+
+    def download(repo, file, revision):
+        asked.append((repo, file, revision))
+        return str(root / "runs" / "town" / "v20.pt")
+
+    monkeypatch.setattr("huggingface_hub.hf_hub_download", download)
+    monkeypatch.chdir(tmp_path)
+    same(V20.from_pretrained("PEMS-BAY").forecast(readings), model.forecast(readings), 1e-6)
+    assert main(["forecast", "METR-LA", "--readings", str(root / "TOWN.csv"), "--out", "next.csv", "--device", "cpu"]) == 0
+    same(pd.read_csv("next.csv", index_col=0, parse_dates=True), model.forecast(readings), 0.006)
+    assert main(["evaluate", "METR-LA", "--data", str(root), "--dataset", "TOWN", "--device", "cpu"]) == 0
+    assert "TOWN test | v20.pt (V20)" in capsys.readouterr().out
+    assert asked == [("almointellect/visu-predict", f"{name}/v20.pt", "v20") for name in ("PEMS-BAY", "METR-LA", "METR-LA")]
+    shutil.copytree(root / "runs" / "town", tmp_path / "METR-LA")       # a folder of that name on this computer goes first
+    assert trained_model("METR-LA") == "METR-LA" and len(asked) == 3
+    with pytest.raises(ValueError, match="no trained model for 'TOWN', only for METR-LA and PEMS-BAY"):
+        V20.from_pretrained("TOWN")
 
 
 def test_a_new_run_in_the_same_folder_starts_from_nothing(town, monkeypatch):
