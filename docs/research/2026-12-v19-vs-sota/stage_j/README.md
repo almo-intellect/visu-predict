@@ -44,7 +44,7 @@ Everything else needs a graphics card, the data and the trainings. `hf` comes wi
 ```bash
 export J_ROOT=/workspace
 visu-predict download --dest $J_ROOT/data
-hf download almointellect/visu-predict --local-dir $J_ROOT/v19
+hf download almointellect/visu-predict --revision v0.3.1 --local-dir $J_ROOT/v19
 for f in distances_la_2012.csv distances_bay_2017.csv; do
   curl -L https://raw.githubusercontent.com/liyaguang/DCRNN/master/data/sensor_graph/$f -o $J_ROOT/data/$f
 done

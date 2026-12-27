@@ -19,35 +19,37 @@ Transformer (V19) and a network that follows the road graph (D2STGNN).
 | **use the best model** | [three lines of Python, or one command](#use-the-best-model) |
 | **train it on your own road network** | [two files and two commands](#train-it-on-your-own-road-network) |
 | try it without installing anything | the [demo](https://huggingface.co/spaces/almointellect/visu-predict-demo) in your browser, or the [quick start in Colab](https://colab.research.google.com/github/almo-intellect/visu-predict/blob/main/notebooks/quickstart_colab.ipynb) |
-| put the networks into your own code | [the networks as plain PyTorch modules](#the-networks-in-your-own-code) |
+| forecast every five minutes in your own service | [one file and a function](#a-forecast-every-five-minutes) |
+| build the networks into another project | [the networks as plain PyTorch modules](#the-networks-in-your-own-code) |
 | compare it with other models | [results](#results-at-a-glance), [leaderboard](#leaderboard), [all numbers](docs/results.md) |
 
 ## Use the best model
 
 ```bash
 pip install "visu-predict @ git+https://github.com/almo-intellect/visu-predict"
+visu-predict download --datasets METR-LA        # readings to try it with: four months, 73 MB, into ./data
 ```
 
 ```python
 import pandas as pd
 from visu_predict import V20
 
-model = V20.from_pretrained("METR-LA")       # Los Angeles; "PEMS-BAY" is the San Francisco Bay Area
-readings = pd.read_csv("latest.csv", index_col=0, parse_dates=True)
-table = model.forecast(readings)             # the next hour of every sensor, in steps of 5 minutes
+model = V20.from_pretrained("METR-LA")          # Los Angeles; "PEMS-BAY" is the San Francisco Bay Area
+readings = pd.read_csv("data/METR-LA.csv", index_col=0, parse_dates=True)
+table = model.forecast(readings, at="2012-06-20 17:00")      # 12 rows, 17:05 to 18:00, and a column per sensor, in mph
 ```
 
 The model comes from [Hugging Face](https://huggingface.co/almointellect/visu-predict) (7 MB, PEMS-BAY 19 MB) and is downloaded once. A
 forecast takes about 0.1 seconds on a desktop processor. The same as a command:
 
 ```bash
-visu-predict forecast METR-LA --readings latest.csv --out next_hour.csv
+visu-predict forecast METR-LA --readings data/METR-LA.csv --at "2012-06-20 17:00" --out next_hour.csv
 ```
 
-- **Readings:** a table with a row per five minutes (local time in the first column) and a column per sensor, in mph. `0`, an empty
-  cell or a missing row mean "no reading". METR-LA needs the last hour, PEMS-BAY the last 15 days.
-- **No readings at hand?** `visu-predict download --datasets METR-LA` fetches four months of them. Then forecast from any moment in
-  them with `--readings data/METR-LA.csv --at "2012-06-20 17:00"`, in Python `model.forecast(readings, at="2012-06-20 17:00")`.
+- **Live readings?** Leave out `at`: the forecast then starts after the newest row. METR-LA needs the last hour, PEMS-BAY the last 15 days.
+- **The table:** a row per five minutes (local time in the first column) and a column per sensor, in mph. The columns carry the names in
+  `model.sensors`: station numbers for METR-LA, `0` to `324` for PEMS-BAY ([which is which](DATA.md#benchmark-datasets)). `0`, an empty
+  cell or a missing row mean "no reading".
 - **Other sensors than these** need a training of their own, because the networks learn what every sensor is like. That is the next section.
 
 ## Train it on your own road network
@@ -56,29 +58,54 @@ Put two files into `data/`:
 
 | File | Content |
 |---|---|
-| `MYCITY.csv` | your readings: timestamps in the first column, then one column per sensor. A few months of them are good |
+| `MYCITY.csv` | your readings, in km/h or mph (the errors come out in the same unit): a row for every five minutes, a column per sensor, `0` or empty = no reading. A few months of them are good. [Three lines make it from an export](DATA.md#making-the-table-of-readings) |
 | `adj_MYCITY.npy` | the road graph, [made from a table of driving distances](DATA.md#making-the-road-graph) |
 
 ```bash
-visu-predict train --dataset MYCITY --model v20                                         # both networks, trained and tested
-visu-predict forecast runs/<run-name> --readings latest.csv --out next_hour.csv         # or V20.load("runs/<run-name>")
+visu-predict train --dataset MYCITY --model v20 --run-name mycity                  # both networks, trained and tested -> runs/mycity/
+visu-predict forecast runs/mycity --readings data/MYCITY.csv --out next_hour.csv   # the hour after the last row
 ```
 
-- **At least 15 days of readings before every forecast?** Then add `--history-lags 288 2016` (one day and one week in steps of five
-  minutes). V20 then also reads yesterday and last week, and corrects its forecasts with the last 14 days. That helped on PEMS-BAY and
-  not on METR-LA, so compare both on your validation data (`--no-test`).
-- **No road graph?** Leave out `--model v20`. That trains V19 alone, which does without.
-- **Is it any good?** `visu-predict baselines --dataset MYCITY` gives the errors of two simple methods on the same test period.
+- **Is it any good?** The training ends with a table `TEST, V20`. `visu-predict baselines --dataset MYCITY` prints the same table for two simple
+  methods: repeating the last reading, and the usual reading at this hour and weekday. V20 should have the lower MAE. It has been tested on US
+  highways with 207 and 325 sensors, so on city streets or with few sensors this check matters.
+- **No road graph?** Leave out `--model v20`. That trains V19 alone, which does without. To forecast with it, first make a model file of the
+  run: `visu-predict combine runs/mycity --out mycity.pt`, then `visu-predict forecast mycity.pt --readings latest.csv`.
+- **At least 15 days of readings before every forecast?** Then try `--history-lags 288 2016` (one day and one week in steps of five
+  minutes) as well: V20 then also reads yesterday and last week, and corrects its forecasts with the last 14 days. That helped on PEMS-BAY and
+  not on METR-LA. So train it both ways with `--no-test`, each with a `--run-name` of its own (a second training with the same name replaces
+  the first), keep the one with the lower average MAE in the table `VALIDATION, V20`, and score that one with `visu-predict evaluate runs/<run-name> --split test`.
 - **Only a few weeks of readings?** Start from a model of a large network: in a
   [test with Cape Town](docs/results.md#in-another-city-cape-town-and-maputo) that lowered the error by 15% with one week and 4%
   with two. The steps are in [transfer to another network](docs/architecture.md#transfer-to-another-network).
 - **Time and hardware.** A full training needs a GPU: on an A100 or L4 one to a few hours for V19 and about twice as long for V20 at the
-  size of METR-LA. Install a CUDA build of PyTorch first if needed ([pytorch.org](https://pytorch.org/get-started/locally/)) and add
-  `--precision bf16` on such cards. No GPU? The [benchmark notebook](notebooks/benchmark_colab.ipynb) trains in Colab. Avoid `--compile`
-  for now: with some PyTorch versions it [spoils the training](docs/architecture.md#training-with---compile).
+  size of METR-LA. `python -c "import torch; print(torch.cuda.is_available())"` must print `True`. If not, install a CUDA build of PyTorch
+  ([pytorch.org](https://pytorch.org/get-started/locally/)), or the training runs on the processor. On such cards, add `--precision bf16`. No GPU?
+  The [benchmark notebook](notebooks/benchmark_colab.ipynb) trains in Colab, also with your own two files. Avoid `--compile` for now: with some
+  PyTorch versions it [spoils the training](docs/architecture.md#training-with---compile).
 
-File formats, weather and public holidays are in [DATA.md](DATA.md). For weather, give the location of the network:
-`visu-predict weather --datasets MYCITY --lat -25.97 --lon 32.57 --tz Africa/Maputo`.
+File formats are in [DATA.md](DATA.md). Weather and public holidays are inputs for V19 alone: V20 refuses them, and `forecast` cannot use a
+network trained with them. Weather did not lower the error on either benchmark, so start without.
+
+## A forecast every five minutes
+
+Copy `v20.pt` from the run folder to your server. Besides the package it is all you need there, no training data and no GPU:
+
+```python
+from visu_predict import V20
+
+model = V20.load("v20.pt")                      # once, when the service starts
+
+def next_hour(readings):                        # every five minutes: the last two hours, with history the last 16 days
+    table = readings.where(readings > 0).resample("5min").mean().rename(columns=str)    # also merges the hour that comes twice in autumn
+    silent = [s for s in model.sensors if s not in table.columns]
+    if len(silent) > len(model.sensors) / 2:    # so many cannot be silent: the columns have other names
+        raise ValueError(f"no column for {len(silent)} of {len(model.sensors)} sensors, for example {silent[0]!r}")
+    return model.forecast(table.reindex(columns=model.sensors))                         # a silent sensor gets an empty column
+```
+
+Hand over more rows than needed: older ones are ignored, but a table that begins too late is refused. `V20.from_pretrained("METR-LA")` works
+in place of `V20.load`.
 
 ## Results at a glance
 
@@ -241,7 +268,8 @@ mean of the three errors. As of December 2026.
 
 ## The networks in your own code
 
-`V20.from_pretrained` gives you the two networks as plain PyTorch modules, each with its scaling:
+For forecasts you do not need this: `model.forecast(table)` does it all. But a V20 also gives you its two networks as plain PyTorch modules,
+each with its scaling:
 
 ```python
 import torch
@@ -258,8 +286,19 @@ with torch.no_grad():
 forecast = sum(parts) / 2                           # (1, 12, 207): the next hour. This mean is V20
 ```
 
-To build them into another project, two files are enough: [`model.py`](src/visu_predict/model.py) (V19, `STTransformer`) and
-[`d2stgnn.py`](src/visu_predict/d2stgnn.py) (`D2STGNN`). They need PyTorch and NumPy only. The code is under the MIT License.
+This is V20 where it reads the last hour, as for METR-LA. With history (PEMS-BAY, `--history-lags`), V19 also takes the readings of yesterday
+and last week, and both forecasts are corrected afterwards.
+
+To build the networks into another project, copy [`model.py`](src/visu_predict/model.py) (V19, `STTransformer`) and
+[`d2stgnn.py`](src/visu_predict/d2stgnn.py) (`D2STGNN`) into one package folder. They need PyTorch and NumPy only, and are under the MIT
+License. The trained weights are in `v20.pt`, which opens without the package:
+
+```python
+saved = torch.load("v20.pt", map_location="cpu", weights_only=True)     # saved["sensors"]: the order of the sensors
+for m in saved["members"]:                                              # m["scaler"]: mean and standard deviation of the readings
+    network = build_model(m["model_class"], m["model_config"], adj=saved["adj"].numpy())            # from model.py
+    network.load_state_dict(m["weights"])
+```
 
 Training from Python, one network at a time:
 
@@ -287,7 +326,7 @@ with torch.no_grad():
 | `visu-predict download` | Fetch the METR-LA / PEMS-BAY input files ([DATA.md](DATA.md)) |
 | `visu-predict baselines --dataset D` | Score persistence and the historical average |
 | `visu-predict train --dataset D --model v20` | Train V20 and report test metrics (without `--model`: V19 alone) |
-| `visu-predict forecast METR-LA --readings F.csv` | Forecast the next hour of every sensor, with the trained model or with a run of yours |
+| `visu-predict forecast METR-LA --readings F.csv` | Forecast the next hour of every sensor, with the trained model or a V20 of yours |
 | `visu-predict combine runs/a runs/b` | Make a V20 from a V19 and a D2STGNN that are trained already |
 | `visu-predict evaluate runs/<run>` | Re-score a trained run, optionally saving its predictions |
 | `visu-predict calibrate runs/<run>` | Correct a trained run's forecasts with a small network fitted on training data |
@@ -303,7 +342,7 @@ Every command has `--help`. Common `train` options:
 | `--seed 43` | another training seed |
 | `--model v20` | train [V20](docs/architecture.md#v20-two-networks-in-one-model), both networks in one model |
 | `--history-lags 288 2016` | add the readings from the same time yesterday and last week (V20: and the correction) |
-| `--weather`, `--holidays` | extra inputs |
+| `--weather`, `--holidays` | extra inputs for V19 alone, not for V20 and `forecast` |
 | `--graph-bias` | road-graph attention prior |
 | `--model d2stgnn` | train [D2STGNN](docs/architecture.md#a-second-model-d2stgnn), a road-graph network to average with V19 |
 | `--model legacy` | train V18 under the same protocol |
@@ -365,7 +404,7 @@ tests/                    # pytest suite (CPU, 1 to 2 min)
 
 ## Versions
 
-- **`main`**: V20, package version 0.3.1 ([CHANGELOG](CHANGELOG.md)). V19 came with version 0.2.0.
+- **`main`**: V20, package version 0.4.0 ([CHANGELOG](CHANGELOG.md)). V19 came with version 0.2.0.
 - **Tag [`v0.1.0`](https://github.com/almo-intellect/visu-predict/tree/v0.1.0)**: the
   previous package (V14 encoder-decoder Transformer with optional GNN pre-encoder).
 - **`COLAB_NOBASELINE_V*` branches**: snapshots of the Colab working folders. V19 there is

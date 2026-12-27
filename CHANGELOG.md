@@ -7,13 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-27
+
+The best model by name, and front pages that start with using it.
+
 ### Added
 - **The trained models by name.** `V20.from_pretrained("METR-LA")` and `visu-predict forecast METR-LA --readings F.csv` fetch the best
   model from [Hugging Face](https://huggingface.co/almointellect/visu-predict) and keep it; `evaluate METR-LA` scores it. Also for
   PEMS-BAY. The package `huggingface_hub` is now installed along.
 - **[Quick start for Colab](notebooks/quickstart_colab.ipynb):** the trained model, a forecast and what happened, in two minutes and
   without a GPU.
-- **How to make a road graph** for your own sensors from a table of driving distances ([DATA.md](DATA.md#making-the-road-graph)).
+- **For your own sensors:** how to make the table of readings and the road graph ([DATA.md](DATA.md#making-the-table-of-readings)), how to forecast
+  every five minutes in a service, and how to forecast with V19 alone or with a model moved to another city.
 - **[Measurements inside the networks](docs/research/2026-12-v19-vs-sota/inside/README.md)** on METR-LA: which sensors move a forecast,
   which parts of V19 matter, and how alike two trainings are. With maps, logs and scripts.
 - The errors of the averages of two networks for every pair of trainings
@@ -31,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   layout is kept there as revision `v0.3.1`.
 
 ### Fixed
+- **Empty cells in a training file** count as missing readings, like 0. One of them used to spoil the whole training without a message.
 - **Leaderboard.** Reviewed models were missing: Traffic Transformer (2020) and AutoSTS (2022) are now 1st and 2nd on METR-LA,
   and FC-GAGA and GMAN are ranked, too. So V20 is ahead of 23 of 24 single models on METR-LA in the mean of the three errors, not
   of all, and with history ahead of all 34 on PEMS-BAY. Eight more models are listed without a position, with the reason.

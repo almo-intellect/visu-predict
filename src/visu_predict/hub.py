@@ -13,10 +13,11 @@ MODELS = {"METR-LA": "METR-LA/v20.pt", "PEMS-BAY": "PEMS-BAY/v20.pt"}
 
 
 def trained_model(name: str) -> str:
-    """The file of the best model for the benchmark network ``name``. A file or folder of that name on this computer goes first,
-    and a name without a trained model comes back as it is."""
-    if os.path.exists(name) or name not in MODELS:
+    """The file of the best model for the benchmark network ``name``. A model file or run folder of that name on this computer goes
+    first, and a name without a trained model comes back as it is."""
+    here = os.path.isfile(name) or any(os.path.exists(os.path.join(name, file)) for file in ("v20.pt", "best.pt"))
+    if here or name.upper() not in MODELS:
         return name
     from huggingface_hub import hf_hub_download
 
-    return hf_hub_download(REPO, MODELS[name], revision=REVISION)
+    return hf_hub_download(REPO, MODELS[name.upper()], revision=REVISION)

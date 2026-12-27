@@ -286,7 +286,9 @@ def run_evaluate(a: argparse.Namespace) -> dict:
     from .hub import trained_model
     from .v20 import is_v20, run_evaluate_v20
 
-    a.run = trained_model(a.run)
+    name, a.run = a.run, trained_model(a.run)
+    if a.run != name:                       # a published model: its test errors are on its page already
+        a.split = a.split or "test"
     if is_v20(a.run):
         return run_evaluate_v20(a)
     ckpt = a.run if a.run.endswith((".pt", ".pth")) else os.path.join(a.run, "best.pt")

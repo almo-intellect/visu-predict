@@ -156,7 +156,7 @@ class V20:
     def from_pretrained(cls, name: str = "METR-LA", device: str = "cpu") -> "V20":
         """The best trained model for a benchmark network, ``"METR-LA"`` (Los Angeles) or ``"PEMS-BAY"`` (San Francisco Bay Area),
         from Hugging Face. It is downloaded once."""
-        if name not in MODELS:
+        if name.upper() not in MODELS:
             raise ValueError(f"there is no trained model for {name!r}, only for {' and '.join(MODELS)}. For another road network, train one: "
                              "`visu-predict train --model v20 --dataset NAME`")
         return cls.load(trained_model(name), device)
